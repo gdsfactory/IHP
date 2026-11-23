@@ -67,7 +67,9 @@ ENABLE_ESD_TEMPLATES = True  # False → drop esd_nmos
 ENABLE_INDUCTOR_TEMPLATES = True  # False → drop inductor2/inductor3
 ENABLE_PAD_TEMPLATES = True  # False → drop bondpad
 ENABLE_DIODE_TEMPLATES = True  # False → drop dantenna/dpantenna
-ENABLE_PARAMETER_CHECK = True  # False → every template blackboxed (topology only)
+ENABLE_PARAMETER_CHECK = (
+    False  # demo: every template blackboxed (topology only); True compares parameters
+)
 HIERARCHICAL_RUN = False  # True → LVS_RUN_MODE_HIERARCHICAL, else FLAT
 VERBOSE = False  # True → LvsConfig.verbose=1
 PARAMETER_RELATIVE_TOLERANCE = 1e-3  # relative tolerance for parameter comparison
