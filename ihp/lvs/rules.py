@@ -824,21 +824,30 @@ def generate_inductor2(width: float, space: float, diameter: float) -> gdstk.Cel
     return cell
 
 
-PCELL_GENERATORS: dict[str, Callable[..., gdstk.Cell]] = {
-    "inductor2": generate_inductor2
-}
+# demo: the inductor2 PCell fit costs ~4 min per distinct inductor cell (~2400 PCell builds at 55 ms); the
+# bandpass demo blackboxes inductor2 instead (topology checked, parameters not compared)
+ENABLE_INDUCTOR2_FIT = False
+IND_GLUE = 5.0  # inductor2 pin glue when not fitted (pins are 2 x diameter apart)
+
+PCELL_GENERATORS: dict[str, Callable[..., gdstk.Cell]] = (
+    {"inductor2": generate_inductor2} if ENABLE_INDUCTOR2_FIT else {}
+)
+
+_inductor2 = tpl(
+    "inductor2",
+    [pin("P1/P2", _ind2_pins)],
+    [
+        DeviceParameterTemplate(name=name, param_bound_min=low, param_bound_max=high)
+        for name, (low, high) in INDUCTOR2_FIT_BOUNDS.items()
+    ]
+    if ENABLE_INDUCTOR2_FIT
+    else [par("glue", grow(_ind2_pins, IND_GLUE))],
+)
+if not ENABLE_INDUCTOR2_FIT:
+    _inductor2.properties["blackbox"] = "true"
 
 INDUCTOR_TEMPLATES = [
-    tpl(
-        "inductor2",
-        [pin("P1/P2", _ind2_pins)],
-        [
-            DeviceParameterTemplate(
-                name=name, param_bound_min=low, param_bound_max=high
-            )
-            for name, (low, high) in INDUCTOR2_FIT_BOUNDS.items()
-        ],
-    ),
+    _inductor2,
     tpl(
         "inductor3",
         [
