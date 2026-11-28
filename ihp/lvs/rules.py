@@ -29,6 +29,7 @@ from typing import Any, cast
 
 import gdstk
 from gflvs import (
+    LVS_EQUIVALENT_TERMINALS_PROPERTY,
     ElectricalDeviceExtractionConfig,
     LvsConfig,
     NetlistTracerConfig,
@@ -940,6 +941,15 @@ def template_layers(templates: Iterable[DeviceTemplate]) -> frozenset[LayerKey]:
     )
 
 
+# gflvs >= 0.2 compares terminal names, and a SPICE reference names an X instance's terminals
+# by position (p0, p1, ...): these symmetric devices accept either name on each terminal
+POSITIONAL_TERMINALS = {
+    "cmom": "minus,plus,p0,p1",
+    "inductor2": "p1,p2,p0",
+    "bondpad": "pad,p0",
+}
+
+
 def build_lvs_config() -> LvsConfig:
     """Build an LvsConfig from the module flags, read at call time."""
     templates = (
@@ -947,6 +957,11 @@ def build_lvs_config() -> LvsConfig:
         if ENABLE_DEVICE_EXTRACTION
         else []
     )
+    for t in templates:
+        if t.device_class_name in POSITIONAL_TERMINALS:
+            t.properties[LVS_EQUIVALENT_TERMINALS_PROPERTY] = POSITIONAL_TERMINALS[
+                t.device_class_name
+            ]
     if not ENABLE_PARAMETER_CHECK:
         blackboxed = []
         for t in templates:
