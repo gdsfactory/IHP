@@ -77,7 +77,7 @@ from ihp.models.sax.constants import (
     CMOM_LAYER_THICKNESS,
 )
 
-__all__ = ["DEFAULT_PEX_RULES_CONFIG", "SPICE_MODELS"]
+__all__ = ["DEFAULT_PEX_RULES_CONFIG", "PEX_OPTIONS", "SPICE_MODELS"]
 
 TOP_METAL2_SHEET_RESISTANCE_MOHM = 11
 
@@ -2116,6 +2116,10 @@ def _build() -> Techfile:
 
 
 DEFAULT_PEX_RULES_CONFIG = _build()
+
+# PexConfig defaults for the PEX panel (gdsfactoryplus): 1 um raster boxes; gfpex's own 0.1 um takes minutes on a
+# ~1 mm die
+PEX_OPTIONS = {"resolution_um": 1.0}
 
 
 # ---- SPICE models for the S-parameter deck (gdsfactoryplus PEX) ----

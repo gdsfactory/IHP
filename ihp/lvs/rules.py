@@ -29,6 +29,7 @@ from typing import Any, cast
 
 import gdstk
 from gflvs import (
+    LVS_EQUIVALENT_TERMINALS_PROPERTY,
     ElectricalDeviceExtractionConfig,
     LvsConfig,
     NetlistTracerConfig,
@@ -67,7 +68,9 @@ ENABLE_ESD_TEMPLATES = True  # False → drop esd_nmos
 ENABLE_INDUCTOR_TEMPLATES = True  # False → drop inductor2/inductor3
 ENABLE_PAD_TEMPLATES = True  # False → drop bondpad
 ENABLE_DIODE_TEMPLATES = True  # False → drop dantenna/dpantenna
-ENABLE_PARAMETER_CHECK = True  # False → every template blackboxed (topology only)
+ENABLE_PARAMETER_CHECK = (
+    False  # demo: every template blackboxed (topology only); True compares parameters
+)
 HIERARCHICAL_RUN = False  # True → LVS_RUN_MODE_HIERARCHICAL, else FLAT
 VERBOSE = False  # True → LvsConfig.verbose=1
 PARAMETER_RELATIVE_TOLERANCE = 1e-3  # relative tolerance for parameter comparison
@@ -824,21 +827,30 @@ def generate_inductor2(width: float, space: float, diameter: float) -> gdstk.Cel
     return cell
 
 
-PCELL_GENERATORS: dict[str, Callable[..., gdstk.Cell]] = {
-    "inductor2": generate_inductor2
-}
+# demo: the inductor2 PCell fit costs ~4 min per distinct inductor cell (~2400 PCell builds at 55 ms); the
+# bandpass demo blackboxes inductor2 instead (topology checked, parameters not compared)
+ENABLE_INDUCTOR2_FIT = False
+IND_GLUE = 5.0  # inductor2 pin glue when not fitted (pins are 2 x diameter apart)
+
+PCELL_GENERATORS: dict[str, Callable[..., gdstk.Cell]] = (
+    {"inductor2": generate_inductor2} if ENABLE_INDUCTOR2_FIT else {}
+)
+
+_inductor2 = tpl(
+    "inductor2",
+    [pin("P1/P2", _ind2_pins)],
+    [
+        DeviceParameterTemplate(name=name, param_bound_min=low, param_bound_max=high)
+        for name, (low, high) in INDUCTOR2_FIT_BOUNDS.items()
+    ]
+    if ENABLE_INDUCTOR2_FIT
+    else [par("glue", grow(_ind2_pins, IND_GLUE))],
+)
+if not ENABLE_INDUCTOR2_FIT:
+    _inductor2.properties["blackbox"] = "true"
 
 INDUCTOR_TEMPLATES = [
-    tpl(
-        "inductor2",
-        [pin("P1/P2", _ind2_pins)],
-        [
-            DeviceParameterTemplate(
-                name=name, param_bound_min=low, param_bound_max=high
-            )
-            for name, (low, high) in INDUCTOR2_FIT_BOUNDS.items()
-        ],
-    ),
+    _inductor2,
     tpl(
         "inductor3",
         [
@@ -929,6 +941,15 @@ def template_layers(templates: Iterable[DeviceTemplate]) -> frozenset[LayerKey]:
     )
 
 
+# gflvs >= 0.2 compares terminal names, and a SPICE reference names an X instance's terminals
+# by position (p0, p1, ...): these symmetric devices accept either name on each terminal
+POSITIONAL_TERMINALS = {
+    "cmom": "minus,plus,p0,p1",
+    "inductor2": "p1,p2,p0",
+    "bondpad": "pad,p0",
+}
+
+
 def build_lvs_config() -> LvsConfig:
     """Build an LvsConfig from the module flags, read at call time."""
     templates = (
@@ -936,6 +957,11 @@ def build_lvs_config() -> LvsConfig:
         if ENABLE_DEVICE_EXTRACTION
         else []
     )
+    for t in templates:
+        if t.device_class_name in POSITIONAL_TERMINALS:
+            t.properties[LVS_EQUIVALENT_TERMINALS_PROPERTY] = POSITIONAL_TERMINALS[
+                t.device_class_name
+            ]
     if not ENABLE_PARAMETER_CHECK:
         blackboxed = []
         for t in templates:
