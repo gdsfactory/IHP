@@ -98,6 +98,10 @@ notebooks:
 		--output lna_160ghz \
 		/tmp/ihp-notebooks/lna_notebook.ipynb
 	uv run python docs/hooks.py docs/examples/lna_160ghz.md
+	# committed outputs: running it needs ngspice, PSP103, a drctesting checkout and gfpex (see the notebook)
+	uv run --extra docs jupyter nbconvert --to markdown --embed-images \
+		--output-dir docs/examples notebooks/inverter_design_tutorial.ipynb
+	uv run python docs/hooks.py docs/examples/inverter_design_tutorial.md
 
 docs: cp-docs cells notebooks
 	uv run python .github/write_layer_stack.py
