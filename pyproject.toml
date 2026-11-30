@@ -52,6 +52,9 @@ docs = [
   "zensical>=0.0.40,<0.2.0"
 ]
 pex = ["gfpex"]
+# inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX.
+# No gsim/vlsir here: gfpex and gflvs need protobuf>=7 (see the pex/simulation conflict below).
+tutorial = ["gflvs", "pymoo>=0.6.0", "oxymorph", "gfpex", "circulax[verilog-a]", "kweb", "starlette<1", "vacask-bin", "pandas", "matplotlib", "jupyter", "nbconvert[webpdf]"]
 simulation = [
   "gsim~=0.7; python_version>='3.12'"
 ]
@@ -221,8 +224,14 @@ showcontent = true
 
 [tool.uv]
 # gfpex (git kfnetlist, protobuf>=7) and gsim (gdsfactoryplus -> vlsir, protobuf<5) can't share one environment.
-conflicts = [[{ extra = "pex" }, { extra = "simulation" }]]
+conflicts = [[{ extra = "pex" }, { extra = "simulation" }], [{ extra = "tutorial" }, { extra = "simulation" }]]
 
 [tool.uv.sources]
 # gfpex is private and not on PyPI (needs access to doplaydo/gf-pex and a Rust toolchain).
-gfpex = { git = "https://github.com/doplaydo/gf-pex", branch = "dev/diogo-main" }
+gfpex = { git = "https://github.com/doplaydo/gf-pex", branch = "main" }
+# gflvs main is 0.2 (oxymorph API), which ihp/lvs/rules.py and the tutorial use
+gflvs = { git = "https://github.com/doplaydo/gflvs.git", branch = "main" }
+oxymorph = { git = "https://github.com/gdsfactory/oxymorph", branch = "main" }
+circulax = { git = "https://github.com/gdsfactory/circulax", branch = "development" }
+# rev (not branch) must match gflvs's own kfnetlist source, or uv sees two URLs
+kfnetlist = { git = "https://github.com/gdsfactory/kfnetlist.git", rev = "main" }
