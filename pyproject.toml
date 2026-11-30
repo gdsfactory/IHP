@@ -226,12 +226,19 @@ showcontent = true
 # gfpex (git kfnetlist, protobuf>=7) and gsim (gdsfactoryplus -> vlsir, protobuf<5) can't share one environment.
 conflicts = [[{ extra = "pex" }, { extra = "simulation" }], [{ extra = "tutorial" }, { extra = "simulation" }]]
 
+[[tool.uv.index]]
+# GDSFactory+ private registry. Credentials come from the environment:
+# UV_INDEX_GFP_PRIVATE_USERNAME=user, UV_INDEX_GFP_PRIVATE_PASSWORD=<GF+ API key>.
+name = "gfp-private"
+url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple"
+explicit = true
+
 [tool.uv.sources]
 # gfpex is private and not on PyPI (needs access to doplaydo/gf-pex and a Rust toolchain).
-gfpex = { git = "https://github.com/doplaydo/gf-pex", branch = "main" }
+gfpex = { index = "gfp-private" }
 # gflvs main is 0.2 (oxymorph API), which ihp/lvs/rules.py and the tutorial use
-gflvs = { git = "https://github.com/doplaydo/gflvs.git", branch = "main" }
-oxymorph = { git = "https://github.com/gdsfactory/oxymorph", branch = "main" }
+gflvs = { index = "gfp-private" }
+oxymorph = { index = "gfp-private" }
 circulax = { git = "https://github.com/gdsfactory/circulax", branch = "development" }
 # rev (not branch) must match gflvs's own kfnetlist source, or uv sees two URLs
 kfnetlist = { git = "https://github.com/gdsfactory/kfnetlist.git", rev = "main" }

@@ -252,7 +252,7 @@ name = "autograd"
 version = "1.9.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9d/ac/4a8b58364ba865ab545251edbe475e5a35326814a5d274a2211d33ed8a5d/autograd-1.9.1.tar.gz", hash = "sha256:7818c5c69ddf9efb7da74097bd741a4c7920133f41966f68537223a15ef798bc", size = 2566975, upload-time = "2026-07-02T07:43:58.255Z" }
 wheels = [
@@ -467,7 +467,7 @@ wheels = [
 
 [[package]]
 name = "circulax"
-version = "0.2.3"
+version = "0.2.7"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -478,18 +478,20 @@ dependencies = [
     { name = "diffrax", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "equinox", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "jax", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "jaxlib", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "kfnetlist", version = "0.2.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "klujax", version = "0.5.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "kfnetlist", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "klujax", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "lineax", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "matplotlib", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "sax", version = "0.17.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "optimistix", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "sax", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "scikit-rf", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "scipy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "typing-extensions", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ae/d7/d4838228e30a54ab4dbc78682364a7fbeb8e9031db3180ef7cc10e269943/circulax-0.2.3.tar.gz", hash = "sha256:3ea8f6f5a0b175a034de3bdae64dc77ea121b9a758524d5c50ccfaaed22aecaa", size = 3492258, upload-time = "2026-07-31T08:16:00.09Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/18/4b/0849b0029864c4facc19107ea26ff597d1ff0265ded857b3d77f2323eb5a/circulax-0.2.7.tar.gz", hash = "sha256:6cc598cab43e0f13477241de23dc0fa4500965e1e0581837c5e2487375b96fd7", size = 12580921, upload-time = "2026-11-06T16:19:41.376Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/bf/0ad8b46152e90699af38df5c063fc999269c56c4290d626579f91a41a563/circulax-0.2.3-py3-none-any.whl", hash = "sha256:d5a99d207ce6053acb5adfc17fd35ed057ff13d6a1264de0523d9c995c4c9c15", size = 190958, upload-time = "2026-07-31T08:15:57.505Z" },
+    { url = "https://files.pythonhosted.org/packages/45/80/04d8ff4c92893a90821f1464a5bcffee96e41887d3c0cc5f94c7964ee2a1/circulax-0.2.7-py3-none-any.whl", hash = "sha256:2e57cfe4272e8e16cdf53291b91d0dc2702b1a936aa8dbef412f0219df349c2f", size = 356215, upload-time = "2026-11-06T16:19:38.985Z" },
 ]
 
 [[package]]
@@ -505,13 +507,13 @@ dependencies = [
     { name = "diffrax" },
     { name = "equinox" },
     { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "kfnetlist", version = "0.3.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "klujax", version = "0.5.3", source = { registry = "https://pypi.org/simple" } },
+    { name = "kfnetlist" },
+    { name = "klujax" },
     { name = "lineax" },
     { name = "matplotlib" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "optimistix" },
-    { name = "sax", version = "0.18.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "sax" },
     { name = "scikit-rf" },
     { name = "scipy" },
     { name = "typing-extensions" },
@@ -548,7 +550,7 @@ name = "cma"
 version = "4.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/03/21/37ceb4618fb381b38e584ec91ee14a62cf544f917e59e771e44684b19cb3/cma-4.6.0.tar.gz", hash = "sha256:0445d917d17d0a67f32564ac3f5abfe31bf52bd94cda5a54826a6f13efa83a18", size = 345459, upload-time = "2026-11-15T20:22:31.233Z" }
 wheels = [
@@ -578,8 +580,7 @@ name = "contourpy"
 version = "1.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/58/01/1253e6698a07380cd31a736d248a3f2a50a7c88779a1813da27503cadc2a/contourpy-1.3.3.tar.gz", hash = "sha256:083e12155b210502d0bca491432bb04d56dc3432f95a979b429f2848c3dbe880", size = 13466174, upload-time = "2025-07-26T12:03:12.549Z" }
 wheels = [
@@ -766,7 +767,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "kfactory", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "kwasm", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "shapely", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
 wheels = [
@@ -968,8 +969,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "natsort" },
     { name = "networkx" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "orjson" },
     { name = "pandas" },
     { name = "pydantic" },
@@ -1022,19 +1022,19 @@ resolution-markers = [
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "circulax", version = "0.2.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "circulax", version = "0.2.7", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "doroutes", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "elvis-lvs", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "gdsfactory", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "gsim", marker = "(platform_machine != 'aarch64' and extra == 'extra-14-ihp-gdsfactory-simulation') or (sys_platform != 'linux' and extra == 'extra-14-ihp-gdsfactory-simulation') or (extra == 'extra-14-ihp-gdsfactory-pex' and extra == 'extra-14-ihp-gdsfactory-simulation') or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "httpx", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "kfactory", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "kfnetlist", version = "0.2.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "kfnetlist", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "natsort", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "playdough", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "pydantic", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "pyyaml", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "sax", version = "0.17.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "sax", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "typer", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "vlsirtools", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
@@ -1050,7 +1050,7 @@ name = "gdstk"
 version = "1.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/15/ff/2d378eacd7903db5f90dfaee06c9b737184db01b4c3de93e90d96fdecadb/gdstk-1.0.2.tar.gz", hash = "sha256:50a0c534772a2054e3af88d535d36f1a87756a6eaaf8d8c53f5916f66c5d30b1", size = 326112, upload-time = "2026-10-19T10:41:21.53Z" }
 wheels = [
@@ -1064,12 +1064,12 @@ wheels = [
 [[package]]
 name = "gflvs"
 version = "0.2.0"
-source = { git = "https://github.com/doplaydo/gflvs.git?branch=main#064ce055a10c4f6de314a983e4af71ef98cfc015" }
+source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
 dependencies = [
     { name = "deepdiff" },
     { name = "gdstk" },
     { name = "networkx" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "oxymorph" },
     { name = "prefixed" },
     { name = "protobuf", version = "7.36.2", source = { registry = "https://pypi.org/simple" } },
@@ -1084,11 +1084,15 @@ dependencies = [
     { name = "shapely" },
     { name = "tqdm" },
 ]
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gflvs/0.2.0/gflvs-0.2.0.tar.gz", hash = "sha256:0b4993e040d6a96bca9daf00786cb8facd7a4fa5845f0b1edc8d3a7f5f555d8f" }
+wheels = [
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gflvs/0.2.0/gflvs-0.2.0-py3-none-any.whl", hash = "sha256:0c978a625e8eb285a95ddc6fb44e53994428d36b320abd91438b2a3dab8473d3" },
+]
 
 [[package]]
 name = "gfpex"
-version = "0.3.0"
-source = { git = "https://github.com/doplaydo/gf-pex?branch=main#c9970dacdcf8acf5933bdab764bad6344d435a4d" }
+version = "0.3.1"
+source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
 dependencies = [
     { name = "deepdiff" },
     { name = "oxymorph" },
@@ -1102,6 +1106,10 @@ dependencies = [
     { name = "ruff" },
     { name = "rustworkx" },
     { name = "shapely" },
+]
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.3.1/gfpex-0.3.1.tar.gz", hash = "sha256:7550aa73bf1ea629c7c299ae5e589b75d2cd29fec701ff29edb5713587ebc0fd" }
+wheels = [
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.3.1/gfpex-0.3.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:963946ac0dbca3a6bf1c0d96865c1a61881ea562b77f138a0236f1b1ce4c31b5" },
 ]
 
 [[package]]
@@ -1129,45 +1137,14 @@ wheels = [
 
 [[package]]
 name = "gplugins"
-version = "2.1.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "gdsfactory", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "pint", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "tqdm", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "xarray", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/42/94/32a33f76ac08326dfd77d6f4a08db0d4d9a1a856fd675a7cc8d418c75976/gplugins-2.1.0.tar.gz", hash = "sha256:54706afb16f40e569a1a3579f152636a3f980cf640db91d113963e4c1754f9ae", size = 531505, upload-time = "2026-05-17T18:48:17.174Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/38/e1a03d6dbc3c1883f31bd73c180cc141fe39347395e544533816b42703cd/gplugins-2.1.0-py3-none-any.whl", hash = "sha256:6a96ee1e5957d0e9d29897eddee999524ce26fed1275083c53ecfa6b2e4dafdc", size = 653163, upload-time = "2026-05-17T18:48:15.833Z" },
-]
-
-[package.optional-dependencies]
-sax = [
-    { name = "sax", version = "0.17.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-]
-
-[[package]]
-name = "gplugins"
 version = "2.1.5"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "gdsfactory", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
-    { name = "pint", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
-    { name = "tqdm", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
-    { name = "xarray", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "gdsfactory" },
+    { name = "numpy" },
+    { name = "pint" },
+    { name = "tqdm" },
+    { name = "xarray" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c5/b0/4de07aebd6518699e3586b3cdd33569c7d1b8509a895f504dd356905b889/gplugins-2.1.5.tar.gz", hash = "sha256:0f725c2e1158fba1bca52ec274afff2ed84f2d20928b34881da9d77917572f74", size = 538002, upload-time = "2026-09-01T14:48:53.67Z" }
 wheels = [
@@ -1176,7 +1153,7 @@ wheels = [
 
 [package.optional-dependencies]
 sax = [
-    { name = "sax", version = "0.18.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "sax" },
 ]
 
 [[package]]
@@ -1332,8 +1309,7 @@ dependencies = [
     { name = "gdsfactory" },
     { name = "gdsfactoryplus", version = "1.0.18", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "gdsfactoryplus", version = "2.2.485", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "gplugins", version = "2.1.0", source = { registry = "https://pypi.org/simple" }, extra = ["sax"], marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "gplugins", version = "2.1.5", source = { registry = "https://pypi.org/simple" }, extra = ["sax"], marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "gplugins", extra = ["sax"] },
     { name = "pdk-schema" },
     { name = "scikit-rf" },
 ]
@@ -1390,9 +1366,9 @@ requires-dist = [
     { name = "circulax", extras = ["verilog-a"], marker = "extra == 'tutorial'", git = "https://github.com/gdsfactory/circulax?branch=development" },
     { name = "gdsfactory", specifier = "~=9.51.0" },
     { name = "gdsfactoryplus" },
-    { name = "gflvs", marker = "extra == 'tutorial'", git = "https://github.com/doplaydo/gflvs.git?branch=main" },
-    { name = "gfpex", marker = "extra == 'pex'", git = "https://github.com/doplaydo/gf-pex?branch=main" },
-    { name = "gfpex", marker = "extra == 'tutorial'", git = "https://github.com/doplaydo/gf-pex?branch=main" },
+    { name = "gflvs", marker = "extra == 'tutorial'", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
+    { name = "gfpex", marker = "extra == 'pex'", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
+    { name = "gfpex", marker = "extra == 'tutorial'", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
     { name = "gplugins", extras = ["sax"], specifier = "~=2.1.0" },
     { name = "gsim", marker = "python_full_version >= '3.12' and extra == 'simulation'", specifier = "~=0.7" },
     { name = "jsondiff", marker = "extra == 'dev'" },
@@ -1406,7 +1382,7 @@ requires-dist = [
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.27.0" },
     { name = "nbconvert", marker = "extra == 'docs'" },
     { name = "nbconvert", extras = ["webpdf"], marker = "extra == 'tutorial'" },
-    { name = "oxymorph", marker = "extra == 'tutorial'", git = "https://github.com/gdsfactory/oxymorph?branch=main" },
+    { name = "oxymorph", marker = "extra == 'tutorial'", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
     { name = "pandas", marker = "extra == 'tutorial'" },
     { name = "pdk-schema", specifier = "~=0.3.0" },
     { name = "pre-commit", marker = "extra == 'dev'" },
@@ -1436,8 +1412,7 @@ name = "imageio"
 version = "2.37.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "pillow" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b1/84/93bcd1300216ea50811cee96873b84a1bebf8d0489ffaf7f2a3756bab866/imageio-2.37.3.tar.gz", hash = "sha256:bbb37efbfc4c400fcd534b367b91fcd66d5da639aaa138034431a1c5e0a41451", size = 389673, upload-time = "2026-03-09T11:31:12.573Z" }
@@ -1592,7 +1567,7 @@ resolution-markers = [
 dependencies = [
     { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "ml-dtypes", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "opt-einsum", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "scipy", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
 ]
@@ -1613,7 +1588,7 @@ resolution-markers = [
 dependencies = [
     { name = "jaxlib", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "ml-dtypes", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "opt-einsum", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "scipy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
@@ -1646,7 +1621,7 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "ml-dtypes", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "scipy", marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
 ]
 wheels = [
@@ -1667,7 +1642,7 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "ml-dtypes", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "scipy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
 wheels = [
@@ -2013,8 +1988,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aenum" },
     { name = "cachetools" },
-    { name = "kfnetlist", version = "0.2.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "kfnetlist", version = "0.3.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "kfnetlist" },
     { name = "klayout" },
     { name = "loguru" },
     { name = "pydantic" },
@@ -2046,31 +2020,8 @@ ipy = [
 
 [[package]]
 name = "kfnetlist"
-version = "0.2.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/80/6c1ec7ba4160c61ffaf710943fc25cc1b096ebe50233edf20f8258fd5a8d/kfnetlist-0.2.2.tar.gz", hash = "sha256:9ae38fc262867daa9d06cbda3efff3f1c00504227480d4ab92c379bf0d13b84e", size = 184421, upload-time = "2026-07-13T07:37:03.628Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/9e/c1/591bf4433eb6ed36a375c1c8322ec73cc759ab31839c83efac435876c55e/kfnetlist-0.2.2-cp312-abi3-macosx_10_12_x86_64.whl", hash = "sha256:df4d4d138f796b4e6957194d2598654c90cee11d931e8ad2aa220a108555ae73", size = 605038, upload-time = "2026-07-13T07:36:56.468Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/0d/b89f0ebaa30d46b14e2fdfbecb7a51afadc51913822209794f938140abaf/kfnetlist-0.2.2-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:fbaafd1cac298fa5b05ade6d5d764d363f9d1d5314428e876eeda1afac3c5a3c", size = 572532, upload-time = "2026-07-13T07:36:58.142Z" },
-    { url = "https://files.pythonhosted.org/packages/12/f6/da7b9274d1ce01597fc38cdaf01d152e283f99e9420877a10ca8a28c5708/kfnetlist-0.2.2-cp312-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0d9f0558537d8f53dcef81395f43b32aec525a812ee29b8b5b552739d0a8e2c4", size = 588358, upload-time = "2026-07-13T07:36:59.555Z" },
-    { url = "https://files.pythonhosted.org/packages/f4/ec/668945d0c21c9eb5fa64efcf52cd98fafdda72e3edbbe3458e7cb8a96001/kfnetlist-0.2.2-cp312-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:3c72a1e26a72a4e3d0b57cc63f6a7c60b47b7397122147a0a5c044d8a0a15aea", size = 608655, upload-time = "2026-07-13T07:37:00.987Z" },
-    { url = "https://files.pythonhosted.org/packages/3b/46/ef0e5a0c31dd1861ee5b8fed042ed705ae08f27aceb55cb3fd87cdf40e88/kfnetlist-0.2.2-cp312-abi3-win_amd64.whl", hash = "sha256:6788a491686aac13c59c2de3ba2721b6495fc68b13b98ddc0fa81ca1d30f8a2b", size = 496245, upload-time = "2026-07-13T07:37:02.262Z" },
-]
-
-[[package]]
-name = "kfnetlist"
 version = "0.3.0"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/b1/cd72a12925b9052fdaf4fc62380185f14a00224897d04f8e877b451532a3/kfnetlist-0.3.0-cp312-abi3-macosx_10_12_x86_64.whl", hash = "sha256:9de05c5c83732177e2d4e566bfb65f6715dbcf35fff9bbb2b4cabb7d4f612481", size = 668425, upload-time = "2026-09-14T21:05:23.608Z" },
     { url = "https://files.pythonhosted.org/packages/85/ee/f366ebd2e2374d01f2479c463b30488ad0f2b010507acd79377128b1cc43/kfnetlist-0.3.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:3f41f7177e0c7773568e14b736f0470a5ef433440c43d77b65922b17e830dfdf", size = 629427, upload-time = "2026-09-14T21:05:25.232Z" },
@@ -2123,41 +2074,15 @@ wheels = [
 
 [[package]]
 name = "klujax"
-version = "0.5.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "jax", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "jaxlib", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "jaxtyping", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c2/a7/d23e325e450be5dbf95a76638e2eb598eb8aff23cf934063eba3800a5be1/klujax-0.5.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:b18a26a5a0eebb35eb601af755c77830871b7336c782d6a50022e875d4f8d0ba", size = 241627, upload-time = "2026-04-15T18:52:06.418Z" },
-    { url = "https://files.pythonhosted.org/packages/be/9b/69ffcb2562b2ead851b17d4c4688586d538fe1469c48f29f0d3e3a3db8f1/klujax-0.5.0-cp312-cp312-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2c986f7c0ececf3618241475a73f83975f883937f6e38ec078f3c2337575006b", size = 2851334, upload-time = "2026-04-15T18:52:07.75Z" },
-    { url = "https://files.pythonhosted.org/packages/aa/43/59c8680bce1005bb0247d4d4291d1862f62ac12e1bca984f22920b97996d/klujax-0.5.0-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ea9668b52e6791345796470fba4a903113d2eef19ca03b58aaa54e76444522c5", size = 2915350, upload-time = "2026-04-15T18:52:09.238Z" },
-    { url = "https://files.pythonhosted.org/packages/5f/26/48ed386475225905033f293ad67c48ccb83368b23192a0dc9f6272cdb59a/klujax-0.5.0-cp312-cp312-win_amd64.whl", hash = "sha256:fd2b664224a9f5935a4961d978ec9b40fc92fb35e78113ec0e8026be95132efe", size = 184786, upload-time = "2026-04-15T18:52:10.689Z" },
-    { url = "https://files.pythonhosted.org/packages/07/02/f232f8801c9aaa069c3ae5e56e66222561a6e9fd38a627fb0c5a792dc22b/klujax-0.5.0-cp312-cp312-win_arm64.whl", hash = "sha256:f4198d9973958246c9c8282004ee4053f36af3a000b9d7960b9aeb705362ee4a", size = 155148, upload-time = "2026-04-15T18:52:11.965Z" },
-]
-
-[[package]]
-name = "klujax"
 version = "0.5.3"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "jax", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "jaxlib", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "jaxtyping" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/63/de/0e417aa8c7a2817732e001b6c13b1a215401bf8d114b74d3e3eecf002194/klujax-0.5.3-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:5e94f9b34d1466ce0dd897c6b8912f956c321326dace488af2c0a703bb091644", size = 286312, upload-time = "2026-11-06T13:25:43.199Z" },
@@ -2262,8 +2187,7 @@ name = "mapbox-earcut"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bc/7b/bbf6b00488662be5d2eb7a188222c264b6f713bac10dc4a77bf37a4cb4b6/mapbox_earcut-2.0.0.tar.gz", hash = "sha256:81eab6b86cf99551deb698b98e3f7502c57900e5c479df15e1bdaf1a57f0f9d6", size = 39934, upload-time = "2025-11-16T18:41:27.251Z" }
 wheels = [
@@ -2327,8 +2251,7 @@ dependencies = [
     { name = "cycler" },
     { name = "fonttools" },
     { name = "kiwisolver" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "packaging" },
     { name = "pillow" },
     { name = "pyparsing" },
@@ -2389,7 +2312,7 @@ name = "meshio"
 version = "5.3.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "rich", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/20/1e/caa4f15c020de3e3486b4133ca689236bd3863a3d6dd0f58e97ce86a296a/meshio-5.3.5.tar.gz", hash = "sha256:f21f01abd9f29ba06ea119304b3d39e610421cfe93b9dd23362834919f87586d", size = 490922, upload-time = "2024-01-31T15:09:41.731Z" }
@@ -2545,8 +2468,7 @@ name = "ml-dtypes"
 version = "0.5.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/0e/4a/c27b42ed9b1c7d13d9ba8b6905dece787d6259152f2309338aed29b2447b/ml_dtypes-0.5.4.tar.gz", hash = "sha256:8ab06a50fb9bf9666dd0fe5dfb4676fa2b0ac0f31ecff72a6c3af8e22c063453", size = 692314, upload-time = "2025-11-17T22:32:31.031Z" }
 wheels = [
@@ -2563,7 +2485,7 @@ version = "0.3.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cffi" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "platformdirs" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/bc/bc/4c24093162ae638e165b58f531401318a846ff05b327fcab4ed7104febc5/moocore-0.3.2.tar.gz", hash = "sha256:118f546d27f93e814bf84cc8007ea8e0a2ec2b3e761fe4e54f864165c45e392d", size = 425993, upload-time = "2026-07-12T14:55:03.309Z" }
@@ -2795,37 +2717,8 @@ wheels = [
 
 [[package]]
 name = "numpy"
-version = "2.4.5"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-sdist = { url = "https://files.pythonhosted.org/packages/50/8e/b8041bc719f056afd864478029d52214789341ac6583437b0ee5031e9530/numpy-2.4.5.tar.gz", hash = "sha256:ca670567a5683b7c1670ec03e0ddd5862e10934e92a70751d68d7b7b74ca7f9f", size = 20735669, upload-time = "2026-05-15T20:25:19.492Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/6c/18/3275231e98620002681c922e792db04d72c356e9d8073c387344fc0e4ff1/numpy-2.4.5-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:654fb8674b61b1c4bd568f944d13a908566fdcb0d797303521d4149d16da05ef", size = 16689166, upload-time = "2026-05-15T20:22:50.761Z" },
-    { url = "https://files.pythonhosted.org/packages/db/23/000aab6a16bdec53307f0f72546b57a3ac9266a62d8c257bee97d85fd078/numpy-2.4.5-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:4cd9f6fa7ce10dc4627f2bb81dd9075dab67e94632e04c2b638e12575ddaa862", size = 14699514, upload-time = "2026-05-15T20:22:53.678Z" },
-    { url = "https://files.pythonhosted.org/packages/47/cc/ddaf3af9c46966fef5be879256f213d85a0c56c75d07a3b7defec7cf6b4c/numpy-2.4.5-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:4f5bc96d35d94e4ceab8b38a92241b4611e95dc44e63b9f1fa2a331858ee3507", size = 5204601, upload-time = "2026-05-15T20:22:56.257Z" },
-    { url = "https://files.pythonhosted.org/packages/07/ea/627fadd11959b3c7759008f34c92a35af8ff942dd8284a66ced648bbe516/numpy-2.4.5-cp312-cp312-macosx_14_0_x86_64.whl", hash = "sha256:4bb33e900ee81730ad77a258965134aa8ceac805124f7e5229347beda4b8d0aa", size = 6551360, upload-time = "2026-05-15T20:22:58.334Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/47/0728b986b8682d742ff68c16baa5af9d185484abfc635c5cc700f44e62be/numpy-2.4.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:32f8f852273ef32b291201ac2a2c97629c4a1ee8632bb670e3443eaa09fc2e72", size = 15671157, upload-time = "2026-05-15T20:23:01.081Z" },
-    { url = "https://files.pythonhosted.org/packages/d1/0b/b905ae82d9419dc38123523862db64978ca2954b69609c3ae8fdaca1084c/numpy-2.4.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:685681e956fc8dcb75adc6ff26694e1dfd738b24bd8d4696c51ca0110157f912", size = 16645703, upload-time = "2026-05-15T20:23:04.358Z" },
-    { url = "https://files.pythonhosted.org/packages/5f/24/e27fc3f5236b4118ed9eed67111675f5c61a07ea333acec87c869c3b359d/numpy-2.4.5-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:6f64dd84b277a737eb59513f6b9bb6195bf41ab11941ef15b2562dbab43fa8ef", size = 17021018, upload-time = "2026-05-15T20:23:07.021Z" },
-    { url = "https://files.pythonhosted.org/packages/d3/a7/9041af38d527ab80a06a93570a77e29425b41507ad41f6acf5da78cfb4a4/numpy-2.4.5-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:b42d9496f79e3a728192f05a42d86e36163217b7cdecb3813d0028a0aa6b72d7", size = 18368768, upload-time = "2026-05-15T20:23:09.44Z" },
-    { url = "https://files.pythonhosted.org/packages/49/82/326a014442f32c2663434fd424d9298791f47f8a0f17585ad60519a5606e/numpy-2.4.5-cp312-cp312-win32.whl", hash = "sha256:86d980970f5110595ca14855768073b08585fc1acc36895de303e039e7dee4a5", size = 5962819, upload-time = "2026-05-15T20:23:11.631Z" },
-    { url = "https://files.pythonhosted.org/packages/3c/f0/cbf5d391b0b3a5e8cad264603e2fae256b0bde8ce43566b13b78faedc659/numpy-2.4.5-cp312-cp312-win_amd64.whl", hash = "sha256:3333dba6a4e611d666f69e177ba8fe4140366ff681a5feb2374d3fd4fff3acb6", size = 12321621, upload-time = "2026-05-15T20:23:14.305Z" },
-    { url = "https://files.pythonhosted.org/packages/3c/d0/0f18909d9bc37a5f3f969fc737d2bb5df9f2ff295f71b467e6f52a0d6c4e/numpy-2.4.5-cp312-cp312-win_arm64.whl", hash = "sha256:4593d197270b894efeb538dcbe227e4bcf1c77f88c4c6bf933ead812cfaa4453", size = 10221430, upload-time = "2026-05-15T20:23:16.887Z" },
-]
-
-[[package]]
-name = "numpy"
 version = "2.5.5"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 sdist = { url = "https://files.pythonhosted.org/packages/4e/3a/8770c288c47f0b5c2a786d3c20e79f66fd245f2d42cd232d7cd5e00e83e5/numpy-2.5.5.tar.gz", hash = "sha256:5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf", size = 20873892, upload-time = "2026-11-15T21:32:28.607Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/20/74/5b99f425938870958d43dc9f7b17c684e793ce47ec46b7885cdc7acea285/numpy-2.5.5-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:7da9a248f149cfbb220c6da964a59c8d051d516704f7758acfb81eb382a05d97", size = 14750374, upload-time = "2026-11-15T21:30:10.113Z" },
@@ -2872,8 +2765,7 @@ dependencies = [
     { name = "jax", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
     { name = "jaxlib", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8c/f9/e3d11ae6f298ee941a0690e353a323d158ba5dedc436e75621c310845c5c/optax-0.2.8.tar.gz", hash = "sha256:5b225b35066fc3eebaa4d798f1b4173b4d57d1a480610908981f8343b50af0b0", size = 301193, upload-time = "2026-03-20T23:30:05.465Z" }
 wheels = [
@@ -2932,7 +2824,11 @@ wheels = [
 [[package]]
 name = "oxymorph"
 version = "0.1.0"
-source = { git = "https://github.com/gdsfactory/oxymorph?branch=main#b169742d75a751e422af74323266bfca0eeff24e" }
+source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/oxymorph/0.1.0/oxymorph-0.1.0.tar.gz", hash = "sha256:b6d71cc3460af8a979514aaf394154b808e5f9c7eb71a8d1acd2503e5fca9b1b" }
+wheels = [
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/oxymorph/0.1.0/oxymorph-0.1.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:3f8c98a20255332efb199c788dcbcb44eb47bfc4a767e9f7ba7aa497c236cead" },
+]
 
 [[package]]
 name = "packaging"
@@ -2957,8 +2853,7 @@ name = "pandas"
 version = "3.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "python-dateutil" },
     { name = "tzdata", marker = "sys_platform == 'emscripten' or sys_platform == 'win32' or (extra == 'extra-14-ihp-gdsfactory-pex' and extra == 'extra-14-ihp-gdsfactory-simulation') or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
 ]
@@ -3465,7 +3360,7 @@ dependencies = [
     { name = "deprecated" },
     { name = "matplotlib" },
     { name = "moocore" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "scipy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/54/04/a9ac811cd94d533bbea2ad841c79d0fc265161b75946c737ba66e3e01393/pymoo-0.6.2.tar.gz", hash = "sha256:6f497c00d7cf7598d176a5cd244b4cc66661811a6e81a715a83e2cd545fefe7d", size = 1251447, upload-time = "2026-06-28T04:23:27.212Z" }
@@ -3614,7 +3509,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cyclopts", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "matplotlib", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "pillow", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "pooch", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "scooby", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
@@ -3727,7 +3622,7 @@ dependencies = [
     { name = "attrs" },
     { name = "certifi" },
     { name = "click" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "pyparsing" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/51/90/bd0a124e164f5fe776084c9731b43ab136b31281a18608e617cdb5f2be70/rasterio-1.5.2.tar.gz", hash = "sha256:e65a15b7bd22ce8f8ce8159856669dc9fafabf66cde6156e8f8e71d55abcd515", size = 458586, upload-time = "2026-09-30T15:57:14.889Z" }
@@ -3954,7 +3849,7 @@ name = "rustworkx"
 version = "0.18.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/86/0d/5b6b48005bbc19622ea7f295f2d5f1339474cb7893e57fd30e6553b2b534/rustworkx-0.18.1.tar.gz", hash = "sha256:30affe6ee52a6257a01152418f9c1686ca114e7ab4a3bf87bb87fe35b7350f3e", size = 896598, upload-time = "2026-07-30T00:19:08.074Z" }
 wheels = [
@@ -3973,58 +3868,19 @@ wheels = [
 
 [[package]]
 name = "sax"
-version = "0.17.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "jax", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "jaxellip", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "jaxtyping", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "klujax", version = "0.5.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "lark", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "matplotlib", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "natsort", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "networkx", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "optax", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "orjson", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "pandas", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "pydantic", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "pyyaml", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "scikit-rf", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "sympy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "tqdm", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "typing-extensions", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "xarray", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/db/16/8d163f5feb3c22535c784991d42f8febd931aead0beadfc76855ab144fdc/sax-0.17.0.tar.gz", hash = "sha256:5159e350a47e1b97597987060d97e21688052f0bd7ace5b8bdd105c079e3fe56", size = 105933, upload-time = "2026-04-16T19:39:36.876Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/b3/4850ce15aa646440133db68df3f6a4396b82a03d86d216b60862c44e6430/sax-0.17.0-py3-none-any.whl", hash = "sha256:6cce0abd24f0dc3102b737c9390bf6322340d53f9e41cb32e0b4f4c09b58d420", size = 126380, upload-time = "2026-04-16T19:39:35.422Z" },
-]
-
-[[package]]
-name = "sax"
 version = "0.18.2"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "sys_platform == 'win32'",
-    "sys_platform == 'emscripten'",
-    "sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "jax", version = "0.8.3", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "jaxellip" },
     { name = "jaxtyping" },
-    { name = "klujax", version = "0.5.3", source = { registry = "https://pypi.org/simple" } },
+    { name = "klujax" },
     { name = "lark" },
     { name = "matplotlib" },
     { name = "natsort" },
     { name = "networkx" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "optax" },
     { name = "orjson" },
     { name = "pandas" },
@@ -4049,8 +3905,7 @@ dependencies = [
     { name = "imageio" },
     { name = "lazy-loader" },
     { name = "networkx" },
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "packaging" },
     { name = "pillow" },
     { name = "scipy" },
@@ -4075,7 +3930,7 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "joblib" },
     { name = "narwhals" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "numpy" },
     { name = "scipy" },
     { name = "threadpoolctl" },
 ]
@@ -4094,8 +3949,7 @@ name = "scikit-rf"
 version = "1.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "pandas" },
     { name = "scipy" },
     { name = "typing-extensions" },
@@ -4110,8 +3964,7 @@ name = "scipy"
 version = "1.18.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a7/25/c2700dfaf6442b4effaa91af24ebce5dc9d31bb4a69706313aae70d72cd0/scipy-1.18.0.tar.gz", hash = "sha256:67b2ad2ad54c72ca6d04975a9b2df8c3638c34ddd5b28738e94fc2b57929d378", size = 30774447, upload-time = "2026-06-19T15:01:43.456Z" }
 wheels = [
@@ -4159,8 +4012,7 @@ name = "shapely"
 version = "2.1.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/4d/bc/0989043118a27cccb4e906a46b7565ce36ca7b57f5a18b78f4f1b0f72d9d/shapely-2.1.2.tar.gz", hash = "sha256:2ed4ecb28320a433db18a5bf029986aa8afcfd740745e78847e330d5d94922a9", size = 315489, upload-time = "2025-09-24T13:51:41.432Z" }
 wheels = [
@@ -4268,8 +4120,7 @@ name = "tifffile"
 version = "2026.5.15"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/40/66/0aef917d525767a40edebe088f8ed6a4417e6eb489c58f6805bfa872636b/tifffile-2026.5.15.tar.gz", hash = "sha256:ee4f3e07ee0d8ff4745a8c735ac2b72caa3173c7d6059b00fdc3ff492a0b635b", size = 429998, upload-time = "2026-05-15T20:04:55.896Z" }
 wheels = [
@@ -4467,8 +4318,7 @@ name = "trimesh"
 version = "4.12.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/79/37/5cb90f04990260d2caceb6093560c6cefafca1ec522c1e43be01ca658244/trimesh-4.12.2.tar.gz", hash = "sha256:c8ca31571ac00b112e4e160e66a2d4c3491df321f056bd33806be0485d1af9d9", size = 842220, upload-time = "2026-05-01T00:57:43.333Z" }
 wheels = [
@@ -4625,7 +4475,7 @@ name = "vlsirtools"
 version = "7.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
+    { name = "numpy", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "pandas", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
     { name = "vlsir", marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
 ]
@@ -4847,8 +4697,7 @@ name = "xarray"
 version = "2026.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.4.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-simulation'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-14-ihp-gdsfactory-pex' or extra != 'extra-14-ihp-gdsfactory-simulation' or (extra == 'extra-14-ihp-gdsfactory-simulation' and extra == 'extra-14-ihp-gdsfactory-tutorial')" },
+    { name = "numpy" },
     { name = "packaging" },
     { name = "pandas" },
 ]
