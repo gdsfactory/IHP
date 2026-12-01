@@ -107,10 +107,18 @@ def grow(x: LayerRef | LayerOperation, d: float) -> LayerOperation:
     )
 
 
-def pin(name: str, x: LayerRef | LayerOperation) -> DeviceTerminalTemplate:
-    """Electrical terminal; the leftmost operand of ``x`` is the net layer."""
+def pin(
+    name: str, x: LayerRef | LayerOperation, contact_landing_layer: str = ""
+) -> DeviceTerminalTemplate:
+    """Electrical terminal; the leftmost operand of ``x`` is the net layer.
+
+    contact_landing_layer names the PEX rules' layer its contacts land on (ihp/pex/rules.py contacts).
+    """
     return DeviceTerminalTemplate(
-        terminal_name=name, terminal_type=PIN, layer_composed_op=op(x)
+        terminal_name=name,
+        terminal_type=PIN,
+        layer_composed_op=op(x),
+        contact_landing_layer=contact_landing_layer,
     )
 
 
@@ -381,9 +389,10 @@ def _mos(name: str, p: bool, hv: bool) -> DeviceTemplate:
             pin(
                 "S/D",
                 _implant((Metal1 & Activ & grow(chan, MOS_SD_REACH)) - GatPoly, p, hv),
+                "psd_fet" if p else "nsd_fet",
             ),  # x-ordered S,D,S..
             # GatPoly is traced; the region covers the channel, where the G port sits
-            pin("G", GatPoly & grow(chan, MOS_SD_REACH)),
+            pin("G", GatPoly & grow(chan, MOS_SD_REACH), "poly_con"),
         ],
         [
             par("width", wl),
