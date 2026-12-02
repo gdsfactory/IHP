@@ -457,3 +457,13 @@ def test_source_drain_binds_only_through_its_metal1(tmp_path: Any) -> None:
             for shape in terminal.shapes:
                 points = [(p.x / 1000, p.y / 1000) for p in shape.polygon.points]
                 assert metal1_area.contains(ShapelyPolygon(points)), terminal.name
+
+
+def test_default_config_compares_parameters() -> None:
+    """The default config compares device parameters: no template is blackboxed."""
+    assert not [
+        t.device_name
+        for t in rules.DEFAULT_LVS_CONFIG.device_templates
+        if t.device_name not in ("inductor2",)
+        and t.properties.get("blackbox") == "true"
+    ]

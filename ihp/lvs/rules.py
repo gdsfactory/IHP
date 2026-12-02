@@ -81,7 +81,7 @@ ENABLE_INDUCTOR_TEMPLATES = True  # False → drop inductor2/inductor3
 ENABLE_PAD_TEMPLATES = True  # False → drop bondpad
 ENABLE_DIODE_TEMPLATES = True  # False → drop dantenna/dpantenna
 ENABLE_PARAMETER_CHECK = (
-    False  # demo: every template blackboxed (topology only); True compares parameters
+    True  # False → every template blackboxed (topology only, e.g. the bandpass demo)
 )
 HIERARCHICAL_RUN = False  # True → LVS_RUN_MODE_HIERARCHICAL, else FLAT
 VERBOSE = False  # True → LvsConfig.verbose=1
