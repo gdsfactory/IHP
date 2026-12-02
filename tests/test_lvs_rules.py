@@ -158,34 +158,34 @@ def test_mos_terminals_on_traced_nets(tmp_path: Any) -> None:
 
 # one row per HIGH-confidence template, values verified in templates-ihp.md
 EXTRACT_CASES: list[Any] = [
-    ("nmos", {}, "sg13_lv_nmos", 3, {"width": 0.15, "length": 0.13, "nf": 1}),
+    ("nmos", {}, "sg13_lv_nmos", 3, {"w": 0.15, "l": 0.13, "nf": 1}),
     (
         "nmos",
         {"nf": 3, "width": 0.6},
         "sg13_lv_nmos",
         3,
-        {"width": 0.6, "length": 0.13, "nf": 3},
+        {"w": 0.6, "l": 0.13, "nf": 3},
     ),
     (
         "pmos",
         {"nf": 2, "width": 1.0},
         "sg13_lv_pmos",
         3,
-        {"width": 1.0, "length": 0.13, "nf": 2},
+        {"w": 1.0, "l": 0.13, "nf": 2},
     ),
     (
         "nmos_hv",
         {"length": 0.6},
         "sg13_hv_nmos",
         3,
-        {"width": 0.6, "length": 0.6, "nf": 1},
+        {"w": 0.6, "l": 0.6, "nf": 1},
     ),
     (
         "pmos_hv",
         {"nf": 2, "width": 1.0, "length": 0.6},
         "sg13_hv_pmos",
         3,
-        {"width": 1.0, "length": 0.6, "nf": 2},
+        {"w": 1.0, "l": 0.6, "nf": 2},
     ),
     (
         "npn13G2",
@@ -349,3 +349,43 @@ def test_std_cell_is_plain_mos(tmp_path: Any) -> None:
         "sg13_lv_nmos",
         "sg13_lv_pmos",
     ]
+
+
+@pytest.mark.parametrize(
+    ("transistor", "tap", "device", "width"),
+    [("nmos", "ptap1", "sg13_lv_nmos", 0.3), ("pmos", "ntap1", "sg13_lv_pmos", 0.6)],
+)
+def test_default_config_extracts_the_tutorial_transistors(
+    transistor: str, tap: str, device: str, width: float, tmp_path: Any
+) -> None:
+    """The tutorial's transistor with its tap 0.3 um away, as in its inverter, extracts with the default config
+    as one 4-terminal device with w, l, nf and equivalent drain and source."""
+    import gdsfactory as gf
+
+    top = gf.Component()
+    fet = top.add_ref(getattr(cells, transistor)(width=width, length=0.13))
+    fet.dmove((-fet.ports["G"].dcenter[0], 0))
+    tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
+    top.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4)).dmovey(tap_y)
+    if tap == "ntap1":
+        top.add_polygon(
+            [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],
+            layer=LAYER.NWelldrawing,
+        )
+    library = _library(top, tmp_path)
+    (cell,) = [c for c in library.top_level() if isinstance(c, gdstk.Cell)]
+    cell.flatten()
+    config = rules.DEFAULT_LVS_CONFIG
+    results = ElectricalDeviceExtractionPolicy().execute(
+        cell, config.device_templates, config.electrical_device_extraction_config
+    )
+    devices = [r.unwrap() for r in results if r.is_ok()]
+    assert [d.class_name for d in devices] == [device], results
+    (extracted,) = devices
+    assert {t.name for t in extracted.terminals} == {"D", "S", "G", "B"}
+    sizes = {p.name: p.value for p in extracted.parameters}
+    assert {name: sizes[name] for name in ("w", "l", "nf")} == pytest.approx(
+        {"w": width, "l": 0.13, "nf": 1}, rel=1e-3
+    )
+    (template,) = [t for t in config.device_templates if t.device_name == device]
+    assert set(template.properties["lvs_equivalent_terminals"].split(",")) == {"s", "d"}
