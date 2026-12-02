@@ -407,3 +407,53 @@ def test_rf_mos_keeps_its_width_and_length_names(tmp_path: Any) -> None:
     (device,) = [r.unwrap() for r in results if r.is_ok()]
     names = {p.name for p in device.parameters}
     assert {"width", "length", "nf"} <= names, names
+
+
+def test_neighbouring_transistors_extract_as_two_devices(tmp_path) -> None:
+    """Two transistors 0.4 um apart extract as two devices: their reach never merges them."""
+    import gdsfactory as gf
+
+    top = gf.Component()
+    first = top.add_ref(cells.nmos(width=0.3, length=0.13))
+    second = top.add_ref(cells.nmos(width=0.3, length=0.13))
+    second.dmovex(first.dxsize + 0.4)
+    library = gdstk.read_gds(top.write_gds(tmp_path / "two.gds"))
+    (cell,) = [c for c in library.top_level() if c.name != "$$$CONTEXT_INFO$$$"]
+    cell.flatten()
+    config = rules.DEFAULT_LVS_CONFIG
+    results = ElectricalDeviceExtractionPolicy().execute(
+        cell, config.device_templates, config.electrical_device_extraction_config
+    )
+    class_names = [r.unwrap().class_name for r in results if r.is_ok()]
+    assert class_names.count("sg13_lv_nmos") == 2, class_names
+
+
+def test_source_drain_binds_only_through_its_metal1(tmp_path: Any) -> None:
+    """S/D is measured on the active beside the gate, but its shapes (what routes bind to) are the Metal1 over it."""
+    from shapely.geometry import Polygon as ShapelyPolygon
+    from shapely.ops import unary_union
+
+    component = cells.nmos(width=0.6, length=0.13)
+    top = next(
+        c
+        for c in _library(component, tmp_path).cells
+        if isinstance(c, gdstk.Cell) and c.name == component.name
+    )
+    metal1 = (LAYER.Metal1drawing.layer, LAYER.Metal1drawing.datatype)
+    metal1_area = unary_union(
+        [
+            ShapelyPolygon(p.points)
+            for p in top.get_polygons(layer=metal1[0], datatype=metal1[1])
+        ]
+    ).buffer(1e-3)
+    results = ElectricalDeviceExtractionPolicy().execute(
+        top,
+        ELECTRICAL_TEMPLATES,
+        rules.DEFAULT_LVS_CONFIG.electrical_device_extraction_config,
+    )
+    (device,) = [r.unwrap() for r in results]
+    for terminal in device.terminals:
+        if terminal.name in ("D", "S"):
+            for shape in terminal.shapes:
+                points = [(p.x / 1000, p.y / 1000) for p in shape.polygon.points]
+                assert metal1_area.contains(ShapelyPolygon(points)), terminal.name

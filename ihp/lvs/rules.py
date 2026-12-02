@@ -270,7 +270,11 @@ def _mos(name: str, p: bool, hv: bool) -> DeviceTemplate:
         chan,
         # x-ordered S,D,S..; keyed on the Metal1 over it
         electrical_pin(
-            "S/D", on_routing_layer(Metal1, source_drain), "psd_fet" if p else "nsd_fet"
+            "S/D",
+            on_routing_layer(Metal1, source_drain),
+            "psd_fet" if p else "nsd_fet",
+            # routes connect through the Metal1 over the S/D, not wherever they cross the active
+            bound_through=Metal1 & source_drain,
         ),
         # GatPoly is traced; the region covers the channel, where the G port sits
         electrical_pin("G", GatPoly & grow(chan, MOS_SD_REACH), "poly_con"),
