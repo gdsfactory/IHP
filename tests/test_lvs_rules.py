@@ -158,26 +158,32 @@ def test_mos_terminals_on_traced_nets(tmp_path: Any) -> None:
 
 # one row per HIGH-confidence template, values verified in templates-ihp.md
 EXTRACT_CASES: list[Any] = [
-    ("nmos", {}, "nmos", 3, {"width": 0.15, "length": 0.13, "nf": 1}),
+    ("nmos", {}, "sg13_lv_nmos", 3, {"width": 0.15, "length": 0.13, "nf": 1}),
     (
         "nmos",
         {"nf": 3, "width": 0.6},
-        "nmos",
+        "sg13_lv_nmos",
         3,
         {"width": 0.6, "length": 0.13, "nf": 3},
     ),
     (
         "pmos",
         {"nf": 2, "width": 1.0},
-        "pmos",
+        "sg13_lv_pmos",
         3,
         {"width": 1.0, "length": 0.13, "nf": 2},
     ),
-    ("nmos_hv", {"length": 0.6}, "nmos_hv", 3, {"width": 0.6, "length": 0.6, "nf": 1}),
+    (
+        "nmos_hv",
+        {"length": 0.6},
+        "sg13_hv_nmos",
+        3,
+        {"width": 0.6, "length": 0.6, "nf": 1},
+    ),
     (
         "pmos_hv",
         {"nf": 2, "width": 1.0, "length": 0.6},
-        "pmos_hv",
+        "sg13_hv_pmos",
         3,
         {"width": 1.0, "length": 0.6, "nf": 2},
     ),
@@ -339,4 +345,7 @@ def test_std_cell_is_plain_mos(tmp_path: Any) -> None:
         for c in library.cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    assert sorted(d.class_name for d in _devices(top)) == ["nmos", "pmos"]
+    assert sorted(d.class_name for d in _devices(top)) == [
+        "sg13_lv_nmos",
+        "sg13_lv_pmos",
+    ]

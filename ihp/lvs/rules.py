@@ -428,10 +428,11 @@ def mos_length(polys: list[gdstk.Polygon]) -> float:
 
 MOSFET_TEMPLATES = _extract(
     [
-        _mos("nmos", False, False),
-        _mos("pmos", True, False),
-        _mos("nmos_hv", False, True),
-        _mos("pmos_hv", True, True),
+        # named by SPICE model: the one name a schematic device and its template share
+        _mos("sg13_lv_nmos", False, False),
+        _mos("sg13_lv_pmos", True, False),
+        _mos("sg13_hv_nmos", False, True),
+        _mos("sg13_hv_pmos", True, True),
     ],
     width=mos_width,  # total W over fingers; nf = count
     length=mos_length,
@@ -911,7 +912,7 @@ NO_MARKER_TEMPLATES: frozenset[str] = frozenset(
     # RF MOS draw no marker, and Metal1pin covers only the port fingers (nf>1 would lose S/D fingers)
     {"rfnmos", "rfpmos", "rfnmos_hv", "rfpmos_hv"}
     # the deck keys MOS on the gate itself (Activ & GatPoly), not on HeatTrans; std cells draw no marker
-    | {"nmos", "pmos", "nmos_hv", "pmos_hv"}
+    | {"sg13_lv_nmos", "sg13_lv_pmos", "sg13_hv_nmos", "sg13_hv_pmos"}
 )
 
 # via_stack_*, via_array_*, via_stack_with_pads_* (matched as a lowercase cell-name prefix)
