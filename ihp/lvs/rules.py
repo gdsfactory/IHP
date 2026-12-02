@@ -136,10 +136,9 @@ def tpl(
     terms: list[DeviceTerminalTemplate],
     params: Iterable[DeviceParameterTemplate] = (),
 ) -> DeviceTemplate:
-    """Device template; ``device_class_name`` is the PCell function name (prefix of the cell name)."""
+    """Device template; ``name`` is the device's one name: the PCell function name (prefix of the cell name) and its model."""
     return DeviceTemplate(
         device_name=name,
-        device_class_name=name,
         device_terminal_template=terms,
         device_parameter_template=list(params),
     )
@@ -967,9 +966,9 @@ def build_lvs_config() -> LvsConfig:
         else []
     )
     for t in templates:
-        if t.device_class_name in POSITIONAL_TERMINALS:
+        if t.device_name in POSITIONAL_TERMINALS:
             t.properties[LVS_EQUIVALENT_TERMINALS_PROPERTY] = POSITIONAL_TERMINALS[
-                t.device_class_name
+                t.device_name
             ]
     if not ENABLE_PARAMETER_CHECK:
         blackboxed = []
@@ -999,7 +998,7 @@ def build_lvs_config() -> LvsConfig:
             pcell_generators={
                 name: generator
                 for name, generator in PCELL_GENERATORS.items()
-                if any(t.device_class_name == name for t in templates)
+                if any(t.device_name == name for t in templates)
             },
             waveguide_layers=INDUCTOR2_FIT_LAYERS,
             # extraction runs in the device cell's own frame, where a PCell is never rotated

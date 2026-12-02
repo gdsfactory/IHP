@@ -48,9 +48,7 @@ def test_connectivity_symmetric() -> None:
 ALL_TEMPLATES = [t for _, group in rules._groups() for t in group]
 # gflvs fits PCELL_GENERATORS templates to their PCell instead of extracting them from templates
 ELECTRICAL_TEMPLATES = [
-    t
-    for t in rules.DEVICE_TEMPLATES
-    if t.device_class_name not in rules.PCELL_GENERATORS
+    t for t in rules.DEVICE_TEMPLATES if t.device_name not in rules.PCELL_GENERATORS
 ]
 
 
