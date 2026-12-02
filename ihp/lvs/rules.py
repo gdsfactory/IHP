@@ -34,7 +34,7 @@ from gflvs import (
     LvsConfig,
     NetlistTracerConfig,
     WaveguideDeviceExtractionConfig,
-    as_operation,
+    as_computed_layer,
     bjt,
     capacitor,
     device_template,
@@ -52,9 +52,9 @@ from gflvs import (
     template_layers,
 )
 from gflvs.gflvs_schema import (
+    ComputedLayer,
     DeviceParameterTemplate,
     DeviceTemplate,
-    LayerOperation,
     LayerRef,
     LvsRunMode,
 )
@@ -218,8 +218,8 @@ LAYER_CONNECTIVITY: dict[LayerKey, list[LayerKey]] = layer_connectivity(
 
 
 # ── Templates ───────────────────────────────────────────────────────
-def _minus(o: LayerRef | LayerOperation, *layers: LayerRef) -> LayerOperation:
-    return as_operation(reduce(operator.sub, layers, o))
+def _minus(o: LayerRef | ComputedLayer, *layers: LayerRef) -> ComputedLayer:
+    return as_computed_layer(reduce(operator.sub, layers, o))
 
 
 # IHP deck `mos_exclude`: a gate under any of these is another device, not a MOS.
@@ -250,7 +250,7 @@ _vchan = _nwell_ngate & (Varicap | nBuLay)
 # TODO(https://github.com/gdsfactory/IHP/issues/302): finger width is rounded to the grid (width=0.5, nf=3 draws 0.495).
 # TODO(https://github.com/gdsfactory/IHP/issues/302): multi-finger nmos/pmos(_hv) leave S/D fingers unstrapped (P5; gflvs G1 hides it).
 # TODO(gflvs): moscap_n/p are told apart from MOS by a 63/0 text; gflvs can't key on text, so they extract as MOS.
-def _implant(o: LayerOperation, p: bool, hv: bool) -> LayerOperation:
+def _implant(o: ComputedLayer, p: bool, hv: bool) -> ComputedLayer:
     o = (o & pSD) if p else (o - pSD - NWell)
     return (o & ThickGateOx) if hv else (o - ThickGateOx)
 
@@ -301,7 +301,7 @@ MOSFET_TEMPLATES = [
 # key on text, so RF MOS extract as nmos/pmos (as KLayout does for our rf PCells, which lack that text).
 # TODO(https://github.com/gdsfactory/IHP/issues/302): rfnmos/rfpmos(_hv) PCells don't draw the 63/0 RF text (P2), so the deck reads them as MOS.
 # CONFIDENCE: MEDIUM
-def _rf(o: LayerOperation, p: bool, hv: bool) -> LayerOperation:
+def _rf(o: ComputedLayer, p: bool, hv: bool) -> ComputedLayer:
     o = _minus(o, *_MOS_EXCLUDE, Varicap)
     o = (o & pSD & NWell) if p else (o - pSD - NWell)
     return (o & ThickGateOx) if hv else (o - ThickGateOx)
@@ -347,7 +347,7 @@ RF_MOSFET_TEMPLATES = [
 # TODO(https://github.com/gdsfactory/IHP/issues/302): npn13G2 draws a 0.7 um emitter; the deck needs 0.07-0.9 um bbox, 0.063 um2 (P1).
 # TODO(gflvs): the B and C ports sit on Metal1 straps outside these clipped regions, so a route landing there
 # stays open (G3: device-cell metal is never traced). Covering them needs whole-polygon selection or G3.
-def _npn(name: str, seed: LayerOperation) -> DeviceTemplate:
+def _npn(name: str, seed: ComputedLayer) -> DeviceTemplate:
     return bjt(
         name,
         seed,
@@ -724,7 +724,7 @@ def build_lvs_config() -> LvsConfig:
     return LvsConfig(
         device_templates=templates,
         # TODO(gflvs): no substrate net (R6). The deck puts bulk/BN/TIE on one substrate net; here
-        # `net_to_layer_op_map` stays empty because no template has a bulk terminal to hang on it.
+        # `net_to_computed_layer_map` stays empty because no template has a bulk terminal to hang on it.
         netlist_tracer_config=NetlistTracerConfig(
             layer_connectivity=LAYER_CONNECTIVITY,
             # routing metals, vias and GatPoly only: Activ/PolyRes/plates stay out or they short devices

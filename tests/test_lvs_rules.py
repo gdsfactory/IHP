@@ -80,7 +80,7 @@ def test_terminals_use_markers() -> None:
         if t.device_name in rules.NO_MARKER_TEMPLATES:
             continue
         for term in t.device_terminal_template:
-            leaves = set(_positive_leaves(term.layer_composed_op))
+            leaves = set(_positive_leaves(term.computed_layer))
             assert leaves & rules.MARKER_LAYERS, f"{t.device_name}.{term.terminal_name}"
 
 
