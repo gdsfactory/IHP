@@ -22,6 +22,10 @@ vacask-models:
 test:
 	uv run pytest -s
 
+test-pex:
+	uv run --extra dev --extra pex python -c "import gfpex.gfpex"  # fail here, not skip in pytest, if gfpex or a dependency is missing
+	uv run --extra dev --extra pex pytest tests/test_pex_ihp.py -v
+
 test-force: install
 	uv run pytest -s --force-regen
 
@@ -94,6 +98,10 @@ notebooks:
 		--output lna_160ghz \
 		/tmp/ihp-notebooks/lna_notebook.ipynb
 	uv run python docs/hooks.py docs/examples/lna_160ghz.md
+	# committed outputs: running it needs ngspice, PSP103, a drctesting checkout and gfpex (see the notebook)
+	uv run --extra docs jupyter nbconvert --to markdown --embed-images \
+		--output-dir docs/examples notebooks/inverter_design_tutorial.ipynb
+	uv run python docs/hooks.py docs/examples/inverter_design_tutorial.md
 
 docs: cp-docs cells notebooks
 	uv run python .github/write_layer_stack.py
@@ -106,4 +114,4 @@ docs-serve: cp-docs notebooks
 update-changelog:
 	claude -p "remove links and make a user friendly changelog from @CHANGELOG.md to @docs/changelog.md"
 
-.PHONY: drc drc-sample doc docs docs-pdf build update-changelog notebooks
+.PHONY: drc drc-sample doc docs docs-pdf build update-changelog notebooks test-pex

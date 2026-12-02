@@ -16,7 +16,8 @@ nav = [
   { "Examples" = [
     { "SPICE to pic.yml" = "examples/spice_to_yml.md" },
     { "SPICE + GDS to pic.yml" = "examples/spice_and_gds_to_yml.md" },
-    { "160 GHz LNA" = "examples/lna_160ghz.md" }
+    { "160 GHz LNA" = "examples/lna_160ghz.md" },
+    { "Inverter design" = "examples/inverter_design_tutorial.md" }
   ] }
 ]
 repo_name = "gdsfactory/IHP"
