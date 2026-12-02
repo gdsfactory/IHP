@@ -22,7 +22,9 @@ PCell matched here must be flat.
 
 from __future__ import annotations
 
+import operator
 from collections.abc import Callable, Iterable
+from functools import reduce
 from typing import Any, cast
 
 import gdstk
@@ -86,7 +88,6 @@ VERBOSE = False  # True → LvsConfig.verbose=1
 PARAMETER_RELATIVE_TOLERANCE = 1e-3  # relative tolerance for parameter comparison
 
 # ── Helpers ─────────────────────────────────────────────────────────
-# ponytail: duplicated per PDK repo; move to gflvs when it ships helpers
 LayerKey = tuple[int, int]
 # an extractor may also take `geometry_by_layer`: the cell's polygons by layer (gflvs passes it by keyword)
 Extractor = Callable[..., float]
@@ -218,9 +219,7 @@ LAYER_CONNECTIVITY: dict[LayerKey, list[LayerKey]] = layer_connectivity(
 
 # ── Templates ───────────────────────────────────────────────────────
 def _minus(o: LayerRef | LayerOperation, *layers: LayerRef) -> LayerOperation:
-    for excluded in layers:
-        o = o - excluded
-    return as_operation(o)
+    return as_operation(reduce(operator.sub, layers, o))
 
 
 # IHP deck `mos_exclude`: a gate under any of these is another device, not a MOS.
