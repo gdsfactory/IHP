@@ -319,6 +319,8 @@ def _rfmos(name: str, p: bool, hv: bool) -> DeviceTemplate:
         electrical_pin("G", (Metal1 & GatPoly & grow(chan, RF_GATE_REACH)) - Activ),
         electrical_pin("TIE", (tie - pSD) if p else (tie & pSD)),
         reach_um=RF_TIE_REACH,
+        # the RF PCells' names: total width over the fingers, gate length
+        sizes=(("width", "total_width"), ("length", "length"), ("nf", "count")),
     )
 
 

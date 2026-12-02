@@ -389,3 +389,21 @@ def test_default_config_extracts_the_tutorial_transistors(
     )
     (template,) = [t for t in config.device_templates if t.device_name == device]
     assert set(template.properties["lvs_equivalent_terminals"].split(",")) == {"s", "d"}
+
+
+def test_rf_mos_keeps_its_width_and_length_names(tmp_path: Any) -> None:
+    """RF MOS templates (off by default) report the PCell's width/length/nf."""
+    component = cells.rfnmos(width=1.0, length=0.13, nf=2)
+    top = next(
+        c
+        for c in _library(component, tmp_path).cells
+        if isinstance(c, gdstk.Cell) and c.name == component.name
+    )
+    results = ElectricalDeviceExtractionPolicy().execute(
+        top,
+        rules.RF_MOSFET_TEMPLATES,
+        rules.DEFAULT_LVS_CONFIG.electrical_device_extraction_config,
+    )
+    (device,) = [r.unwrap() for r in results if r.is_ok()]
+    names = {p.name for p in device.parameters}
+    assert {"width", "length", "nf"} <= names, names
