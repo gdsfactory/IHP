@@ -894,7 +894,7 @@ wheels = [
 
 [[package]]
 name = "gsim"
-version = "0.8.0"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gdsfactory" },
@@ -907,13 +907,15 @@ dependencies = [
     { name = "pdk-schema", extra = ["sympy"] },
     { name = "plotly" },
     { name = "pyvista" },
+    { name = "scikit-rf" },
     { name = "trame" },
     { name = "trame-vtk" },
     { name = "trame-vuetify" },
+    { name = "vtk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/53/ef/53c4f6be8bc717af09609a0596018833407e66f5269afe03120cf7783e4f/gsim-0.8.0.tar.gz", hash = "sha256:2addfc30197d86973c241806cd9959d69663b61e580b24bbc662f1784653dda1", size = 613366, upload-time = "2026-10-22T12:20:47.176Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b0/c8/3364df04ef6d116720818767303dc92e098a642b61cab32aeaba2f463103/gsim-0.10.0.tar.gz", hash = "sha256:5366adead9f17c47ed05f602d82318e4948f7081848d04574660066ae318a44f", size = 843957, upload-time = "2026-11-13T21:04:11.319Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/36/7e/5ab2f23e03c357b21f8ac5aa6b69ae6ec6fe15ec09d1df60151d3a84a7fd/gsim-0.8.0-py3-none-any.whl", hash = "sha256:81bcb8115d738d5b41b9d3decd89e2d2bc8e36e4d1c8de51e9adf99003d820c4", size = 664564, upload-time = "2026-10-22T12:20:45.173Z" },
+    { url = "https://files.pythonhosted.org/packages/75/6a/d92cbde8917a7b1b3386b182f320d92d2dec92cd30105b43045a861c6f22/gsim-0.10.0-py3-none-any.whl", hash = "sha256:4e5933d8f192c5679c4b334f8fead1159cd92f0e1015007bf7ea66c43c951cb6", size = 908633, upload-time = "2026-11-13T21:04:09.648Z" },
 ]
 
 [[package]]
