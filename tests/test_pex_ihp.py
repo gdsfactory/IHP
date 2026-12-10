@@ -42,6 +42,33 @@ def contacts(gfpex: ModuleType, cfg: Any) -> list[Any]:
     return gfpex.techfile_get_stack_contacts(cfg)
 
 
+def test_default_rules_is_technology(gfschema: ModuleType, cfg: Any) -> None:
+    assert isinstance(cfg, gfschema.Technology)
+
+
+CONTACT_SIZE = 0.16  # Cnt.a: one contact cut
+
+
+def test_contact_minimum_width_reaches_cont(gfpex: ModuleType, cfg: Any) -> None:
+    """`PexConfig(minimum_feature_width_by_layer={(6, 0): CONTACT_SIZE})` prices one cut per contact box: gfpex keys
+    it by the raster layer, the techfile's Cont drawing pair, which must be a contact layer for the cut area to apply."""
+    from gfpex import PexConfig
+
+    pex_config = PexConfig(
+        minimum_feature_width_by_layer={
+            (LAYER.Contdrawing.layer, LAYER.Contdrawing.datatype): CONTACT_SIZE
+        }
+    )
+    (contact_layer,) = pex_config.minimum_feature_width_by_layer
+    assert contact_layer == (6, 0)
+    extraction_cache = gfpex.technology_build_extraction_cache(cfg)
+    assert contact_layer in extraction_cache.layer_map
+    assert (
+        extraction_cache.get_layer_name(contact_layer)
+        in extraction_cache.contact_layer_names
+    )
+
+
 def test_round_trip(
     gfpex: ModuleType, gfschema: ModuleType, cfg: Any, tmp_path: Any
 ) -> None:
