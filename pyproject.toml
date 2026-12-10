@@ -51,10 +51,10 @@ docs = [
   "mkdocstrings[python]>=0.27.0",
   "zensical>=0.0.40,<0.2.0"
 ]
-pex = ["gfpex"]
-# inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX.
-# No gsim/vlsir here: gfpex and gflvs need protobuf>=7 (see the pex/simulation conflict below).
-tutorial = ["gflvs", "pymoo>=0.6.0", "oxymorph", "gfpex", "circulax[verilog-a]", "kweb", "starlette<1", "vacask-bin", "pandas", "matplotlib", "jupyter", "nbconvert[webpdf]"]
+lvs = ["gflvs>=0.3.1", "gfschema>=0.2.0", "oxymorph>=0.1.0"]
+pex = ["gfpex>=0.4.1", "gfschema>=0.2.0"]
+# inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX
+tutorial = ["ihp-gdsfactory[lvs,pex]", "kweb", "starlette<1", "pandas", "matplotlib", "jupyter", "nbconvert[webpdf]"]
 simulation = [
   "gsim~=0.7; python_version>='3.12'"
 ]
@@ -223,22 +223,19 @@ name = "Fixed"
 showcontent = true
 
 [tool.uv]
-# gfpex (git kfnetlist, protobuf>=7) and gsim (gdsfactoryplus -> vlsir, protobuf<5) can't share one environment.
-conflicts = [[{ extra = "pex" }, { extra = "simulation" }], [{ extra = "tutorial" }, { extra = "simulation" }]]
+# gflvs/gfschema (`lvs` extra) need protobuf>=7.35.1; this lifts vlsir's protobuf<5 cap (via gdsfactoryplus)
+# for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
+override-dependencies = ["protobuf>=7.36"]
 
-[[tool.uv.index]]
 # GDSFactory+ private registry. Credentials come from the environment:
 # UV_INDEX_GFP_PRIVATE_USERNAME=user, UV_INDEX_GFP_PRIVATE_PASSWORD=<GF+ API key>.
+[[tool.uv.index]]
+explicit = true
 name = "gfp-private"
 url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple"
-explicit = true
 
 [tool.uv.sources]
-# gfpex is private and not on PyPI (needs access to doplaydo/gf-pex and a Rust toolchain).
 gfpex = { index = "gfp-private" }
-# gflvs main is 0.2 (oxymorph API), which ihp/lvs/rules.py and the tutorial use
 gflvs = { index = "gfp-private" }
+gfschema = { index = "gfp-private" }
 oxymorph = { index = "gfp-private" }
-circulax = { git = "https://github.com/gdsfactory/circulax", branch = "development" }
-# rev (not branch) must match gflvs's own kfnetlist source, or uv sees two URLs
-kfnetlist = { git = "https://github.com/gdsfactory/kfnetlist.git", rev = "main" }

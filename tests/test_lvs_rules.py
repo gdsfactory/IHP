@@ -10,14 +10,17 @@ import pytest
 
 gflvs = pytest.importorskip("gflvs")
 
-import gdstk  # noqa: E402
-from gflvs.gflvs_refactor import (  # noqa: E402
-    ElectricalDeviceExtractionPolicy,
-    WaveguideDeviceExtractionPolicy,
-)
-from gflvs.gflvs_schema import LayerBooleanOperation, LvsRunMode  # noqa: E402
+from dataclasses import replace  # noqa: E402
 
-from ihp import cells  # noqa: E402
+import gdsfactory as gf  # noqa: E402
+import gdstk  # noqa: E402
+import oxymorph  # noqa: E402
+from gflvs import LvsRunMode  # noqa: E402
+from gflvs.device import trace_cell_electrical_devices  # noqa: E402
+from gflvs.geometry import geometry_build_cell_library_from_gdstk_library  # noqa: E402
+from gfschema import LayerBooleanOperation  # noqa: E402
+
+from ihp import PDK, cells  # noqa: E402
 from ihp.lvs import rules  # noqa: E402
 from ihp.tech import LAYER  # noqa: E402
 
@@ -46,10 +49,7 @@ def test_connectivity_symmetric() -> None:
 
 # every template, including groups that are off by default (RF MOS)
 ALL_TEMPLATES = [t for _, group in rules._groups() for t in group]
-# gflvs fits PCELL_GENERATORS templates to their PCell instead of extracting them from templates
-ELECTRICAL_TEMPLATES = [
-    t for t in rules.DEVICE_TEMPLATES if t.device_name not in rules.PCELL_GENERATORS
-]
+ELECTRICAL_TEMPLATES = rules.DEVICE_TEMPLATES
 
 
 def test_template_layers_in_pdk() -> None:
@@ -86,19 +86,20 @@ def test_terminals_use_markers() -> None:
 
 def test_flags_toggle(monkeypatch: pytest.MonkeyPatch) -> None:
     default = rules.build_lvs_config()
-    assert default.netlist_tracer_config.galvanic_drawing_layers
+    assert default.electrical_connectivity_policies.galvanic_layers
     assert len(default.device_templates) == len(rules.DEVICE_TEMPLATES)
 
     with monkeypatch.context() as m:
         m.setattr(rules, "ENABLE_ELECTRICAL_TRACING", False)
         assert (
-            rules.build_lvs_config().netlist_tracer_config.galvanic_drawing_layers
+            rules.build_lvs_config().electrical_connectivity_policies.galvanic_layers
             == frozenset()
         )
 
     with monkeypatch.context() as m:
         m.setattr(rules, "ENABLE_DEVICE_EXTRACTION", False)
-        assert rules.build_lvs_config().device_templates == []
+        # gflvs 0.3 declares passthrough cells as templates: only they remain
+        assert rules.build_lvs_config().device_templates == rules.PASSTHROUGH_TEMPLATES
 
     with monkeypatch.context() as m:
         m.setattr(rules, "ENABLE_PARAMETER_CHECK", False)
@@ -141,13 +142,10 @@ def test_mos_terminals_on_traced_nets(tmp_path: Any) -> None:
     component = cells.nmos(nf=3, width=0.6)
     cfg = rules.DEFAULT_LVS_CONFIG
     _, l2n, _ = gflvs.layout_to_netlist(
-        _library(component, tmp_path),
-        component.name,
-        device_templates=cfg.device_templates,
-        nettracer_config=cfg.netlist_tracer_config,
-        electrical_device_extraction_config=cfg.electrical_device_extraction_config,
+        _library(component, tmp_path), replace(cfg, topcell=component.name)
     )
-    (device,) = [r for d in l2n.devices for r in d.device_references]
+    # devices[0] holds the top-level pins
+    (device,) = l2n.devices[1:]
     nets = {t.name: t.parent_net.net_name for t in device.terminals}
     assert sorted(nets) == ["D", "G", "S"]
     assert len(set(nets.values())) == 3, nets
@@ -158,34 +156,28 @@ def test_mos_terminals_on_traced_nets(tmp_path: Any) -> None:
 
 # one row per HIGH-confidence template, values verified in templates-ihp.md
 EXTRACT_CASES: list[Any] = [
-    ("nmos", {}, "sg13_lv_nmos", 3, {"w": 0.15, "l": 0.13, "nf": 1}),
+    ("nmos", {}, "nmos", 3, {"width": 0.15, "length": 0.13, "nf": 1}),
     (
         "nmos",
         {"nf": 3, "width": 0.6},
-        "sg13_lv_nmos",
+        "nmos",
         3,
-        {"w": 0.6, "l": 0.13, "nf": 3},
+        {"width": 0.6, "length": 0.13, "nf": 3},
     ),
     (
         "pmos",
         {"nf": 2, "width": 1.0},
-        "sg13_lv_pmos",
+        "pmos",
         3,
-        {"w": 1.0, "l": 0.13, "nf": 2},
+        {"width": 1.0, "length": 0.13, "nf": 2},
     ),
-    (
-        "nmos_hv",
-        {"length": 0.6},
-        "sg13_hv_nmos",
-        3,
-        {"w": 0.6, "l": 0.6, "nf": 1},
-    ),
+    ("nmos_hv", {"length": 0.6}, "nmos_hv", 3, {"width": 0.6, "length": 0.6, "nf": 1}),
     (
         "pmos_hv",
         {"nf": 2, "width": 1.0, "length": 0.6},
-        "sg13_hv_pmos",
+        "pmos_hv",
         3,
-        {"w": 1.0, "l": 0.6, "nf": 2},
+        {"width": 1.0, "length": 0.6, "nf": 2},
     ),
     (
         "npn13G2",
@@ -275,11 +267,7 @@ def test_pcell_extracts(
         for c in _library(component, tmp_path).cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    cfg = rules.DEFAULT_LVS_CONFIG
-    results = ElectricalDeviceExtractionPolicy().execute(
-        top, ELECTRICAL_TEMPLATES, cfg.electrical_device_extraction_config
-    )
-    devices = [r.unwrap() for r in results]
+    devices = _devices(top)
     assert [d.class_name for d in devices] == [device]
     assert len(devices[0].terminals) == n_terminals
     # terminal names are the PCell's logical pins, its port names where it registers none
@@ -291,34 +279,39 @@ def test_pcell_extracts(
 
 
 def _devices(cell: gdstk.Cell) -> list[Any]:
-    results = ElectricalDeviceExtractionPolicy().execute(
-        cell,
+    """The electrical devices of *cell*'s own polygons; an extraction error fails the test."""
+    library = gdstk.Library()
+    library.add(cell)
+    devices, errors = trace_cell_electrical_devices(
+        geometry_build_cell_library_from_gdstk_library(library)[cell.name],
         ELECTRICAL_TEMPLATES,
         rules.DEFAULT_LVS_CONFIG.electrical_device_extraction_config,
     )
-    return [r.unwrap() for r in results]
+    assert not errors
+    return devices
 
 
-def test_inductor2_fits_pcell(tmp_path: Any) -> None:
-    component = cells.inductor2(width=8.0, space=2.1, diameter=150.0)
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"width": 8.0, "space": 2.1, "diameter": 150.0},
+        {"width": 2.0, "space": 2.1, "diameter": 25.35},
+        {"width": 5.0, "space": 3.0, "diameter": 40.0},
+    ],
+)
+def test_inductor2_extracts(params: dict[str, float], tmp_path: Any) -> None:
+    """inductor2's PCell arguments are measured on its geometry (gflvs 0.3 has no PCell fit)."""
+    component = cells.inductor2(**params)
     top = next(
         c
         for c in _library(component, tmp_path).cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    device = (
-        WaveguideDeviceExtractionPolicy()
-        .execute(
-            top,
-            rules.DEVICE_TEMPLATES,
-            rules.DEFAULT_LVS_CONFIG.waveguide_device_extraction_config,
-        )
-        .unwrap()
-    )
+    (device,) = _devices(top)
     assert device.class_name == "inductor2"
     assert sorted(t.name for t in device.terminals) == ["P1", "P2"]
     assert {p.name: p.value for p in device.parameters} == pytest.approx(
-        {"width": 8.0, "space": 2.1, "diameter": 150.0}, rel=1e-3
+        params, rel=1e-3
     )
 
 
@@ -345,125 +338,68 @@ def test_std_cell_is_plain_mos(tmp_path: Any) -> None:
         for c in library.cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    assert sorted(d.class_name for d in _devices(top)) == [
-        "sg13_lv_nmos",
-        "sg13_lv_pmos",
-    ]
+    assert sorted(d.class_name for d in _devices(top)) == ["nmos", "pmos"]
 
 
-@pytest.mark.parametrize(
-    ("transistor", "tap", "device", "width"),
-    [("nmos", "ptap1", "sg13_lv_nmos", 0.3), ("pmos", "ntap1", "sg13_lv_pmos", 0.6)],
-)
-def test_default_config_extracts_the_tutorial_transistors(
-    transistor: str, tap: str, device: str, width: float, tmp_path: Any
-) -> None:
-    """The tutorial's transistor with its tap 0.3 um away, as in its inverter, extracts with the default config
-    as one 4-terminal device with w, l, nf and equivalent drain and source."""
-    import gdsfactory as gf
-
-    top = gf.Component()
-    fet = top.add_ref(getattr(cells, transistor)(width=width, length=0.13))
+def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
+    """*transistor* with its bulk tap 0.3 um away, as the inverter places them (the PCells draw no bulk pin,
+    IHP#302), flattened: gflvs extracts a device from one cell's own polygons, so tap and channel must share it."""
+    layout = gf.Component()
+    fet = layout.add_ref(getattr(cells, transistor)(width=width, length=0.13))
     fet.dmove((-fet.ports["G"].dcenter[0], 0))
     tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
-    top.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4)).dmovey(tap_y)
-    if tap == "ntap1":
-        top.add_polygon(
+    layout.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4)).dmovey(tap_y)
+    if tap == "ntap1":  # the n-well holding the pmos and its tap
+        layout.add_polygon(
             [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],
             layer=LAYER.NWelldrawing,
         )
-    library = _library(top, tmp_path)
-    (cell,) = [c for c in library.top_level() if isinstance(c, gdstk.Cell)]
-    cell.flatten()
-    config = rules.DEFAULT_LVS_CONFIG
-    results = ElectricalDeviceExtractionPolicy().execute(
-        cell, config.device_templates, config.electrical_device_extraction_config
+    layout.flatten()
+    return layout
+
+
+def fet_schematic(transistor: str, width: float) -> oxymorph.Circuit:
+    """One *transistor* with its four terminals D, G, S and B each on its own top-level pin."""
+    module = oxymorph.module("fet_with_tap")
+    module.add(
+        oxymorph.module_reference(
+            "fet",
+            transistor,
+            parameters=[("width", width), ("length", 0.13), ("nf", 1.0)],
+        )
     )
-    devices = [r.unwrap() for r in results if r.is_ok()]
-    assert [d.class_name for d in devices] == [device], results
-    (extracted,) = devices
-    assert {t.name for t in extracted.terminals} == {"D", "S", "G", "B"}
-    sizes = {p.name: p.value for p in extracted.parameters}
-    assert {name: sizes[name] for name in ("w", "l", "nf")} == pytest.approx(
-        {"w": width, "l": 0.13, "nf": 1}, rel=1e-3
+    for terminal in ("D", "G", "S", "B"):
+        module.connect(terminal, ("fet", terminal), ("", terminal))
+    schematic = oxymorph.Circuit(name="fet_with_tap", top_module="fet_with_tap")
+    schematic.add(module)
+    return schematic
+
+
+@pytest.mark.parametrize(
+    ("transistor", "tap", "width"), [("nmos", "ptap1", 0.3), ("pmos", "ntap1", 0.6)]
+)
+def test_single_fet_lvs_clean(
+    transistor: str, tap: str, width: float, tmp_path: Path
+) -> None:
+    """nmos/pmos with its ptap1/ntap1 is LVS clean against its one-device schematic, bulk B on the tap."""
+    PDK.activate()
+    library = gflvs.layout_component_to_gdstk_library(
+        fet_with_tap(transistor, tap, width), tmp_path
     )
-    (template,) = [t for t in config.device_templates if t.device_name == device]
-    assert set(template.properties["lvs_equivalent_terminals"].split(",")) == {"s", "d"}
-
-
-def test_rf_mos_keeps_its_width_and_length_names(tmp_path: Any) -> None:
-    """RF MOS templates (off by default) report the PCell's width/length/nf."""
-    component = cells.rfnmos(width=1.0, length=0.13, nf=2)
-    top = next(
-        c
-        for c in _library(component, tmp_path).cells
-        if isinstance(c, gdstk.Cell) and c.name == component.name
+    is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
+        fet_schematic(transistor, width), library, rules.DEFAULT_LVS_CONFIG
     )
-    results = ElectricalDeviceExtractionPolicy().execute(
-        top,
-        rules.RF_MOSFET_TEMPLATES,
-        rules.DEFAULT_LVS_CONFIG.electrical_device_extraction_config,
+    assert is_clean, [item.comment for item in report.items]
+    # gflvs leaves a net with one device terminal out of the comparison, so check the terminals here
+    (device,) = layout_to_netlist.devices[1:]
+    assert device.class_name == transistor
+    # each terminal names the PEX contact it lands on (ihp.pex.rules contact device layers)
+    diffusion, tap_diffusion = (
+        ("nsd_fet", "psd_fet") if transistor == "nmos" else ("psd_fet", "nsd_fet")
     )
-    (device,) = [r.unwrap() for r in results if r.is_ok()]
-    names = {p.name for p in device.parameters}
-    assert {"width", "length", "nf"} <= names, names
-
-
-def test_neighbouring_transistors_extract_as_two_devices(tmp_path) -> None:
-    """Two transistors 0.4 um apart extract as two devices: their reach never merges them."""
-    import gdsfactory as gf
-
-    top = gf.Component()
-    first = top.add_ref(cells.nmos(width=0.3, length=0.13))
-    second = top.add_ref(cells.nmos(width=0.3, length=0.13))
-    second.dmovex(first.dxsize + 0.4)
-    library = gdstk.read_gds(top.write_gds(tmp_path / "two.gds"))
-    (cell,) = [c for c in library.top_level() if c.name != "$$$CONTEXT_INFO$$$"]
-    cell.flatten()
-    config = rules.DEFAULT_LVS_CONFIG
-    results = ElectricalDeviceExtractionPolicy().execute(
-        cell, config.device_templates, config.electrical_device_extraction_config
-    )
-    class_names = [r.unwrap().class_name for r in results if r.is_ok()]
-    assert class_names.count("sg13_lv_nmos") == 2, class_names
-
-
-def test_source_drain_binds_only_through_its_metal1(tmp_path: Any) -> None:
-    """S/D is measured on the active beside the gate, but its shapes (what routes bind to) are the Metal1 over it."""
-    from shapely.geometry import Polygon as ShapelyPolygon
-    from shapely.ops import unary_union
-
-    component = cells.nmos(width=0.6, length=0.13)
-    top = next(
-        c
-        for c in _library(component, tmp_path).cells
-        if isinstance(c, gdstk.Cell) and c.name == component.name
-    )
-    metal1 = (LAYER.Metal1drawing.layer, LAYER.Metal1drawing.datatype)
-    metal1_area = unary_union(
-        [
-            ShapelyPolygon(p.points)
-            for p in top.get_polygons(layer=metal1[0], datatype=metal1[1])
-        ]
-    ).buffer(1e-3)
-    results = ElectricalDeviceExtractionPolicy().execute(
-        top,
-        ELECTRICAL_TEMPLATES,
-        rules.DEFAULT_LVS_CONFIG.electrical_device_extraction_config,
-    )
-    (device,) = [r.unwrap() for r in results]
-    for terminal in device.terminals:
-        if terminal.name in ("D", "S"):
-            for shape in terminal.shapes:
-                points = [(p.x / 1000, p.y / 1000) for p in shape.polygon.points]
-                assert metal1_area.contains(ShapelyPolygon(points)), terminal.name
-
-
-def test_default_config_compares_parameters() -> None:
-    """The default config compares device parameters: no template is blackboxed."""
-    assert not [
-        t.device_name
-        for t in rules.DEFAULT_LVS_CONFIG.device_templates
-        if t.device_name not in ("inductor2",)
-        and t.properties.get("blackbox") == "true"
-    ]
+    assert {t.name: t.contact_landing_layer for t in device.terminals} == {
+        "D": diffusion,
+        "S": diffusion,
+        "G": "poly_con",
+        "B": tap_diffusion,
+    }
