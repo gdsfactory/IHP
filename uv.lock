@@ -1171,6 +1171,7 @@ tutorial = [
     { name = "nbconvert", extra = ["webpdf"] },
     { name = "oxymorph" },
     { name = "pandas" },
+    { name = "pytest" },
     { name = "starlette" },
 ]
 
@@ -1209,6 +1210,7 @@ requires-dist = [
     { name = "pdk-schema", specifier = "~=0.3.0" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'dev'" },
+    { name = "pytest", marker = "extra == 'tutorial'" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-github-actions-annotate-failures", marker = "extra == 'dev'" },
     { name = "pytest-regressions", marker = "extra == 'dev'" },
