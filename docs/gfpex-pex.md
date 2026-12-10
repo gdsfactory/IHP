@@ -27,7 +27,7 @@ protobuf < 5 (vlsir).
 ## Usage
 
 ```python
-from ihp.pex.rules import DEFAULT_PEX_RULES_CONFIG  # a gfpex.gfpex.Techfile
+from ihp.pex.rules import DEFAULT_PEX_RULES_CONFIG  # a gfschema.Technology
 ```
 
 ## Provenance tags
@@ -50,5 +50,5 @@ Palace-fit values (fringe, sidewall, side-overlap) are pending.
 make test-pex
 ```
 
-The tests skip when gfpex is not installed (`pytest.importorskip("gfpex.gfpex")`). The `Test PEX rules with gfpex`
+The tests skip when gfpex is not installed (`pytest.importorskip("gfpex.technology")`). The `Test PEX rules with gfpex`
 workflow runs them on demand and needs the `GFPEX_TOKEN` secret.
