@@ -12,22 +12,18 @@ so stack names are unique.
 
 ## Installation
 
-gfpex is an optional dependency, the `pex` extra (gf-pex `dev/diogo-main`):
+gfpex is an optional dependency, the `pex` extra, installed with gfschema from the GDSFactory+ private package
+index (`gfp-private` in `pyproject.toml`). Credentials come from the environment:
 
 ```bash
+export UV_INDEX_GFP_PRIVATE_USERNAME=user UV_INDEX_GFP_PRIVATE_PASSWORD=<GF+ API key>
 uv sync --extra dev --extra pex
 ```
-
-gfpex is private: installing it needs read access to `doplaydo/gf-pex`, git authenticated for github.com
-(for example `gh auth login && gh auth setup-git`) and a Rust toolchain to build it.
-
-The `pex` and `simulation` extras are mutually exclusive: gfpex needs protobuf >= 7 (git kfnetlist) and gsim needs
-protobuf < 5 (vlsir).
 
 ## Usage
 
 ```python
-from ihp.pex.rules import DEFAULT_PEX_RULES_CONFIG  # a gfpex.gfpex.Techfile
+from ihp.pex.rules import DEFAULT_PEX_RULES_CONFIG  # a gfschema.Technology
 ```
 
 ## Provenance tags
@@ -50,5 +46,6 @@ Palace-fit values (fringe, sidewall, side-overlap) are pending.
 make test-pex
 ```
 
-The tests skip when gfpex is not installed (`pytest.importorskip("gfpex.gfpex")`). The `Test PEX rules with gfpex`
-workflow runs them on demand and needs the `GFPEX_TOKEN` secret.
+The tests skip when gfpex is not installed (`pytest.importorskip("gfpex.technology")`). The `Test PEX rules with gfpex`
+workflow runs them on demand; the repo needs the `UV_INDEX_GFP_PRIVATE_USERNAME` and `UV_INDEX_GFP_PRIVATE_PASSWORD`
+secrets for the private index.

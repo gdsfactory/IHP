@@ -40,35 +40,15 @@ from __future__ import annotations
 import math
 
 import scipy.constants
-from gfpex.gfpex import (
-    CapacitanceFittingFactors,
+from gfschema import (
     CapacitanceInfo,
-    ComputedLayerInfo,
-    ComputedLayerKind,
-    ConformalDielectricLayer,
-    Contact,
-    ContactResistance,
-    DiffusionLayer,
-    FieldOxideLayer,
-    GDSPair,
+    ComputedLayer,
+    LayerGds,
     LayerInfo,
-    LayerPurpose,
-    LayerResistance,
-    MetalLayer,
-    NWellLayer,
-    OverlapCapacitance,
-    ProcessParasiticsInfo,
+    LayerRef,
     ProcessStackInfo,
     ResistanceInfo,
-    SideOverlapCapacitance,
-    SidewallCapacitance,
-    SimpleDielectricLayer,
-    StackLayerInfo,
-    StackLayerType,
-    SubstrateCapacitance,
-    SubstrateLayer,
-    Techfile,
-    ViaResistance,
+    Technology,
 )
 
 from ihp.models.sax.constants import (
@@ -81,33 +61,28 @@ __all__ = ["DEFAULT_PEX_RULES_CONFIG", "PEX_OPTIONS", "SPICE_MODELS"]
 
 TOP_METAL2_SHEET_RESISTANCE_MOHM = 11
 
-DNWELL = LayerPurpose.PURPOSE_DNWELL
-NWELL = LayerPurpose.PURPOSE_NWELL
-PWELL = LayerPurpose.PURPOSE_PWELL
-DIFF = LayerPurpose.PURPOSE_DIFF
-N_P_TAP = LayerPurpose.PURPOSE_NTAP_OR_PTAP
-NTAP = LayerPurpose.PURPOSE_NTAP
-PTAP = LayerPurpose.PURPOSE_PTAP
-PIMP = LayerPurpose.PURPOSE_P_IMPLANT
-NIMP = LayerPurpose.PURPOSE_N_IMPLANT
-CONT = LayerPurpose.PURPOSE_CONTACT
-METAL = LayerPurpose.PURPOSE_METAL
-VIA = LayerPurpose.PURPOSE_VIA
-MIM = LayerPurpose.PURPOSE_MIM_CAP
-
-KREG = ComputedLayerKind.KIND_REGULAR
-KCAP = ComputedLayerKind.KIND_DEVICE_CAPACITOR
-KPIN = ComputedLayerKind.KIND_PIN
-KLBL = ComputedLayerKind.KIND_LABEL
+DNWELL = LayerInfo.PURPOSE_DNWELL
+NWELL = LayerInfo.PURPOSE_NWELL
+PWELL = LayerInfo.PURPOSE_PWELL
+DIFF = LayerInfo.PURPOSE_DIFF
+N_P_TAP = LayerInfo.PURPOSE_NTAP_OR_PTAP
+NTAP = LayerInfo.PURPOSE_NTAP
+PTAP = LayerInfo.PURPOSE_PTAP
+PIMP = LayerInfo.PURPOSE_P_IMPLANT
+NIMP = LayerInfo.PURPOSE_N_IMPLANT
+CONT = LayerInfo.PURPOSE_CONTACT
+METAL = LayerInfo.PURPOSE_METAL
+VIA = LayerInfo.PURPOSE_VIA
+MIM = LayerInfo.PURPOSE_MIM_CAP
 
 
-def _build_layers(tech: Techfile) -> None:
+def _build_layers(tech: Technology) -> None:
     tech.layers.append(
         LayerInfo(
             purpose=DIFF,
             name="Activ",
-            drw_gds_pair=GDSPair(layer=1, datatype=0),
-            pin_gds_pair=GDSPair(layer=1, datatype=2),
+            drawing_gds_pair=LayerGds(layer=1, datatype=0),
+            pin_gds_pair=LayerGds(layer=1, datatype=2),
             description="Active (diffusion) area",
         )
     )
@@ -115,8 +90,8 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=NWELL,
             name="NWell",
-            drw_gds_pair=GDSPair(layer=31, datatype=0),
-            pin_gds_pair=GDSPair(layer=31, datatype=2),
+            drawing_gds_pair=LayerGds(layer=31, datatype=0),
+            pin_gds_pair=LayerGds(layer=31, datatype=2),
             description="N-well region",
         )
     )
@@ -124,8 +99,8 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=PWELL,
             name="PWell",
-            drw_gds_pair=GDSPair(layer=46, datatype=0),
-            pin_gds_pair=GDSPair(layer=46, datatype=2),
+            drawing_gds_pair=LayerGds(layer=46, datatype=0),
+            pin_gds_pair=LayerGds(layer=46, datatype=2),
             description="P-well region",
         )
     )
@@ -133,7 +108,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=NIMP,
             name="nSD",
-            drw_gds_pair=GDSPair(layer=7, datatype=0),
+            drawing_gds_pair=LayerGds(layer=7, datatype=0),
             description="Defines areas to receive N+ S/D implant",
         )
     )
@@ -141,7 +116,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=PIMP,
             name="pSD",
-            drw_gds_pair=GDSPair(layer=14, datatype=0),
+            drawing_gds_pair=LayerGds(layer=14, datatype=0),
             description="Defines areas to receive P+ S/D implant",
         )
     )
@@ -149,9 +124,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="GatPoly",
-            drw_gds_pair=GDSPair(layer=5, datatype=0),
-            pin_gds_pair=GDSPair(layer=5, datatype=2),
-            label_gds_pair=GDSPair(layer=5, datatype=25),
+            drawing_gds_pair=LayerGds(layer=5, datatype=0),
+            pin_gds_pair=LayerGds(layer=5, datatype=2),
+            label_gds_pair=LayerGds(layer=5, datatype=25),
             description="Poly",
         )
     )
@@ -159,7 +134,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=CONT,
             name="Cont",
-            drw_gds_pair=GDSPair(layer=6, datatype=0),
+            drawing_gds_pair=LayerGds(layer=6, datatype=0),
             description="Defines 1-st metal contacts to Activ, GatPoly",
         )
     )
@@ -167,9 +142,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="Metal1",
-            drw_gds_pair=GDSPair(layer=8, datatype=0),
-            pin_gds_pair=GDSPair(layer=8, datatype=2),
-            label_gds_pair=GDSPair(layer=8, datatype=25),
+            drawing_gds_pair=LayerGds(layer=8, datatype=0),
+            pin_gds_pair=LayerGds(layer=8, datatype=2),
+            label_gds_pair=LayerGds(layer=8, datatype=25),
             description="Defines 1-st metal interconnect",
         )
     )
@@ -177,7 +152,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="Via1",
-            drw_gds_pair=GDSPair(layer=19, datatype=0),
+            drawing_gds_pair=LayerGds(layer=19, datatype=0),
             description="Defines 1-st metal to 2-nd metal contact",
         )
     )
@@ -185,9 +160,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="Metal2",
-            drw_gds_pair=GDSPair(layer=10, datatype=0),
-            pin_gds_pair=GDSPair(layer=10, datatype=2),
-            label_gds_pair=GDSPair(layer=10, datatype=25),
+            drawing_gds_pair=LayerGds(layer=10, datatype=0),
+            pin_gds_pair=LayerGds(layer=10, datatype=2),
+            label_gds_pair=LayerGds(layer=10, datatype=25),
             description="Defines 2-nd metal interconnect",
         )
     )
@@ -195,7 +170,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="Via2",
-            drw_gds_pair=GDSPair(layer=29, datatype=0),
+            drawing_gds_pair=LayerGds(layer=29, datatype=0),
             description="Defines 2-nd metal to 3-rd metal contact",
         )
     )
@@ -203,9 +178,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="Metal3",
-            drw_gds_pair=GDSPair(layer=30, datatype=0),
-            pin_gds_pair=GDSPair(layer=30, datatype=2),
-            label_gds_pair=GDSPair(layer=30, datatype=25),
+            drawing_gds_pair=LayerGds(layer=30, datatype=0),
+            pin_gds_pair=LayerGds(layer=30, datatype=2),
+            label_gds_pair=LayerGds(layer=30, datatype=25),
             description="Defines 3-rd metal interconnect",
         )
     )
@@ -213,7 +188,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="Via3",
-            drw_gds_pair=GDSPair(layer=49, datatype=0),
+            drawing_gds_pair=LayerGds(layer=49, datatype=0),
             description="Defines 3-rd metal to 4-th metal contact",
         )
     )
@@ -221,9 +196,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="Metal4",
-            drw_gds_pair=GDSPair(layer=50, datatype=0),
-            pin_gds_pair=GDSPair(layer=50, datatype=2),
-            label_gds_pair=GDSPair(layer=50, datatype=25),
+            drawing_gds_pair=LayerGds(layer=50, datatype=0),
+            pin_gds_pair=LayerGds(layer=50, datatype=2),
+            label_gds_pair=LayerGds(layer=50, datatype=25),
             description="Defines 4-th metal interconnect",
         )
     )
@@ -231,7 +206,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="Via4",
-            drw_gds_pair=GDSPair(layer=66, datatype=0),
+            drawing_gds_pair=LayerGds(layer=66, datatype=0),
             description="Defines 4-th metal to 5-th metal contact",
         )
     )
@@ -239,9 +214,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="Metal5",
-            drw_gds_pair=GDSPair(layer=67, datatype=0),
-            pin_gds_pair=GDSPair(layer=67, datatype=2),
-            label_gds_pair=GDSPair(layer=67, datatype=25),
+            drawing_gds_pair=LayerGds(layer=67, datatype=0),
+            pin_gds_pair=LayerGds(layer=67, datatype=2),
+            label_gds_pair=LayerGds(layer=67, datatype=25),
             description="Defines 5-th metal interconnect",
         )
     )
@@ -249,7 +224,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="TopVia1",
-            drw_gds_pair=GDSPair(layer=125, datatype=0),
+            drawing_gds_pair=LayerGds(layer=125, datatype=0),
             description="Defines 3-rd (or 5-th) metal to TopMetal1 contact",
         )
     )
@@ -257,9 +232,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="TopMetal1",
-            drw_gds_pair=GDSPair(layer=126, datatype=0),
-            pin_gds_pair=GDSPair(layer=126, datatype=2),
-            label_gds_pair=GDSPair(layer=126, datatype=25),
+            drawing_gds_pair=LayerGds(layer=126, datatype=0),
+            pin_gds_pair=LayerGds(layer=126, datatype=2),
+            label_gds_pair=LayerGds(layer=126, datatype=25),
             description="Defines 1-st thick TopMetal layer",
         )
     )
@@ -267,7 +242,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="TopVia2",
-            drw_gds_pair=GDSPair(layer=133, datatype=0),
+            drawing_gds_pair=LayerGds(layer=133, datatype=0),
             description="Defines via between TopMetal1 and TopMetal2",
         )
     )
@@ -275,9 +250,9 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=METAL,
             name="TopMetal2",
-            drw_gds_pair=GDSPair(layer=134, datatype=0),
-            pin_gds_pair=GDSPair(layer=134, datatype=2),
-            label_gds_pair=GDSPair(layer=134, datatype=25),
+            drawing_gds_pair=LayerGds(layer=134, datatype=0),
+            pin_gds_pair=LayerGds(layer=134, datatype=2),
+            label_gds_pair=LayerGds(layer=134, datatype=25),
             description="Defines 2-nd thick TopMetal layer",
         )
     )
@@ -285,7 +260,7 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=MIM,
             name="MIM",
-            drw_gds_pair=GDSPair(layer=36, datatype=0),
+            drawing_gds_pair=LayerGds(layer=36, datatype=0),
             description="MiM capacitor top plate",
         )
     )
@@ -293,536 +268,75 @@ def _build_layers(tech: Techfile) -> None:
         LayerInfo(
             purpose=VIA,
             name="Vmim",
-            drw_gds_pair=GDSPair(layer=129, datatype=0),
+            drawing_gds_pair=LayerGds(layer=129, datatype=0),
             description="Via from the MiM top plate to TopMetal1",
         )
     )
 
 
-def _build_lvs_computed_layers(tech: Techfile) -> None:
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=PWELL,
-                name="pwell",
-                description="Computed layer for PWell",
-                drw_gds_pair=GDSPair(layer=46, datatype=0),
-            ),
-            original_layer_name="PWell",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=PWELL,
-                name="pwell_sub",
-                description="Computed layer for PWell",
-                drw_gds_pair=GDSPair(layer=46, datatype=0),
-            ),
-            original_layer_name="PWell",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=NWELL,
-                name="nwell_drw",
-                description="Computed layer for NWell",
-                drw_gds_pair=GDSPair(layer=31, datatype=0),
-            ),
-            original_layer_name="NWell",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=NIMP,
-                name="nsd_fet",
-                description="Computed layer for nSD",
-                drw_gds_pair=GDSPair(layer=7, datatype=0),
-            ),
-            original_layer_name="nSD",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=PIMP,
-                name="psd_fet",
-                description="Computed layer for pSD",
-                drw_gds_pair=GDSPair(layer=14, datatype=0),
-            ),
-            original_layer_name="pSD",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=NTAP,
-                name="ntap",
-                description="Computed layer for ntap",
-                drw_gds_pair=GDSPair(layer=65, datatype=144),
-            ),
-            original_layer_name="Activ",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=PTAP,
-                name="ptap",
-                description="Computed layer for ptap",
-                drw_gds_pair=GDSPair(layer=65, datatype=244),
-            ),
-            original_layer_name="Activ",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="poly_con",
-                description="Computed layer for GatPoly",
-                drw_gds_pair=GDSPair(layer=5, datatype=0),
-            ),
-            original_layer_name="GatPoly",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal1_con",
-                description="Computed layer for Metal1",
-                drw_gds_pair=GDSPair(layer=8, datatype=0),
-            ),
-            original_layer_name="Metal1",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal2_con",
-                description="Computed layer for Metal2",
-                drw_gds_pair=GDSPair(layer=10, datatype=0),
-            ),
-            original_layer_name="Metal2",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal3_con",
-                description="Computed layer for Metal3",
-                drw_gds_pair=GDSPair(layer=30, datatype=0),
-            ),
-            original_layer_name="Metal3",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal4_con",
-                description="Computed layer for Metal4",
-                drw_gds_pair=GDSPair(layer=50, datatype=0),
-            ),
-            original_layer_name="Metal4",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal5_n_cap",
-                description="Computed layer for Metal5 (case where no MiM cap)",
-                drw_gds_pair=GDSPair(layer=67, datatype=0),
-            ),
-            original_layer_name="Metal5",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="topmetal1_con",
-                description="Computed layer for TopMetal1",
-                drw_gds_pair=GDSPair(layer=126, datatype=0),
-            ),
-            original_layer_name="TopMetal1",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="topmetal2_con",
-                description="Computed layer for TopMetal2",
-                drw_gds_pair=GDSPair(layer=134, datatype=0),
-            ),
-            original_layer_name="TopMetal2",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=CONT,
-                name="cont_nsd_con",
-                description="Computed layer for contact from nSD to Metal1",
-                drw_gds_pair=GDSPair(layer=6, datatype=4401),
-            ),
-            original_layer_name="Cont",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=CONT,
-                name="cont_psd_con",
-                description="Computed layer for contact from pSD to Metal1",
-                drw_gds_pair=GDSPair(layer=6, datatype=4402),
-            ),
-            original_layer_name="Cont",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=CONT,
-                name="cont_poly_con",
-                description="Computed layer for contact from GatPoly to Metal1",
-                drw_gds_pair=GDSPair(layer=6, datatype=4403),
-            ),
-            original_layer_name="Cont",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="via1_drw",
-                description="Computed layer for Via1",
-                drw_gds_pair=GDSPair(layer=19, datatype=0),
-            ),
-            original_layer_name="Via1",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="via2_drw",
-                description="Computed layer for Via2",
-                drw_gds_pair=GDSPair(layer=29, datatype=0),
-            ),
-            original_layer_name="Via2",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="via3_drw",
-                description="Computed layer for Via3",
-                drw_gds_pair=GDSPair(layer=49, datatype=0),
-            ),
-            original_layer_name="Via3",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="via4_drw",
-                description="Computed layer for Via4",
-                drw_gds_pair=GDSPair(layer=66, datatype=0),
-            ),
-            original_layer_name="Via4",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="topvia1_n_cap",
-                description="Original TopVia1 is 125/0 (case where no MiM cap)",
-                drw_gds_pair=GDSPair(layer=125, datatype=0),
-            ),
-            original_layer_name="TopVia1",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KREG,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="topvia2_drw",
-                description="Computed layer for TopVia2",
-                drw_gds_pair=GDSPair(layer=133, datatype=0),
-            ),
-            original_layer_name="TopVia2",
-        )
-    )
-
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KCAP,
-            layer_info=LayerInfo(
-                purpose=VIA,
-                name="mim_via",
-                description="Computed layer for Vmim, the MiM top plate to TopMetal1 via",
-                drw_gds_pair=GDSPair(layer=129, datatype=0),
-            ),
-            original_layer_name="Vmim",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KCAP,
-            layer_info=LayerInfo(
-                purpose=MIM,
-                name="metal5_cap",
-                description="Computed layer for Metal5, case MiM cap",
-                drw_gds_pair=GDSPair(layer=67, datatype=0),
-            ),
-            original_layer_name="Metal5",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KCAP,
-            layer_info=LayerInfo(
-                purpose=MIM,
-                name="cmim_top",
-                description="Computed layer for MiM cap above Metal5",
-                drw_gds_pair=GDSPair(layer=36, datatype=0),
-            ),
-            original_layer_name="MIM",
-        )
-    )
-
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="poly_pin_con",
-                description="Poly pin",
-                drw_gds_pair=GDSPair(layer=5, datatype=2),
-            ),
-            original_layer_name="GatPoly.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal1_pin_con",
-                description="Metal1 pin",
-                drw_gds_pair=GDSPair(layer=8, datatype=2),
-            ),
-            original_layer_name="Metal1.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal2_pin_con",
-                description="Metal2 pin",
-                drw_gds_pair=GDSPair(layer=10, datatype=2),
-            ),
-            original_layer_name="Metal2.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal3_pin_con",
-                description="Metal3 pin",
-                drw_gds_pair=GDSPair(layer=30, datatype=2),
-            ),
-            original_layer_name="Metal3.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal4_pin_con",
-                description="Metal4 pin",
-                drw_gds_pair=GDSPair(layer=50, datatype=2),
-            ),
-            original_layer_name="Metal4.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal5_pin_con",
-                description="Metal5 pin",
-                drw_gds_pair=GDSPair(layer=67, datatype=2),
-            ),
-            original_layer_name="Metal5.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="topmetal1_pin_con",
-                description="TopMetal1 pin",
-                drw_gds_pair=GDSPair(layer=126, datatype=2),
-            ),
-            original_layer_name="TopMetal1.pin",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KPIN,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="topmetal2_pin_con",
-                description="TopMetal2 pin",
-                drw_gds_pair=GDSPair(layer=134, datatype=2),
-            ),
-            original_layer_name="TopMetal2.pin",
-        )
-    )
-
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="poly_text",
-                description="Poly label",
-                drw_gds_pair=GDSPair(layer=5, datatype=25),
-            ),
-            original_layer_name="GatPoly.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal1_text",
-                description="Metal1 label",
-                drw_gds_pair=GDSPair(layer=8, datatype=25),
-            ),
-            original_layer_name="Metal1.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal2_text",
-                description="Metal2 label",
-                drw_gds_pair=GDSPair(layer=10, datatype=25),
-            ),
-            original_layer_name="Metal2.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal3_text",
-                description="Metal3 label",
-                drw_gds_pair=GDSPair(layer=30, datatype=25),
-            ),
-            original_layer_name="Metal3.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal4_text",
-                description="Metal4 label",
-                drw_gds_pair=GDSPair(layer=50, datatype=25),
-            ),
-            original_layer_name="Metal4.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="metal5_text",
-                description="Metal5 label",
-                drw_gds_pair=GDSPair(layer=67, datatype=25),
-            ),
-            original_layer_name="Metal5.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="topmetal1_text",
-                description="TopMetal1 label",
-                drw_gds_pair=GDSPair(layer=126, datatype=25),
-            ),
-            original_layer_name="TopMetal1.text",
-        )
-    )
-    tech.lvs_computed_layers.append(
-        ComputedLayerInfo(
-            kind=KLBL,
-            layer_info=LayerInfo(
-                purpose=METAL,
-                name="topmetal2_text",
-                description="TopMetal2 label",
-                drw_gds_pair=GDSPair(layer=134, datatype=25),
-            ),
-            original_layer_name="TopMetal2.text",
-        )
-    )
+# KLayout-LVS computed layers (name, drawn layer they derive from): gfpex resolves a stack or table name to its
+# drawn layer through the computed layer's leftmost LayerRef
+COMPUTED_LAYERS: list[tuple[str, str]] = [
+    ("pwell", "PWell"),  # Computed layer for PWell
+    ("pwell_sub", "PWell"),  # Computed layer for PWell
+    ("nwell_drw", "NWell"),  # Computed layer for NWell
+    ("nsd_fet", "nSD"),  # Computed layer for nSD
+    ("psd_fet", "pSD"),  # Computed layer for pSD
+    ("ntap", "Activ"),  # Computed layer for ntap
+    ("ptap", "Activ"),  # Computed layer for ptap
+    ("poly_con", "GatPoly"),  # Computed layer for GatPoly
+    ("metal1_con", "Metal1"),  # Computed layer for Metal1
+    ("metal2_con", "Metal2"),  # Computed layer for Metal2
+    ("metal3_con", "Metal3"),  # Computed layer for Metal3
+    ("metal4_con", "Metal4"),  # Computed layer for Metal4
+    ("metal5_n_cap", "Metal5"),  # Computed layer for Metal5 (case where no MiM cap)
+    ("topmetal1_con", "TopMetal1"),  # Computed layer for TopMetal1
+    ("topmetal2_con", "TopMetal2"),  # Computed layer for TopMetal2
+    ("cont_nsd_con", "Cont"),  # Computed layer for contact from nSD to Metal1
+    ("cont_psd_con", "Cont"),  # Computed layer for contact from pSD to Metal1
+    ("cont_poly_con", "Cont"),  # Computed layer for contact from GatPoly to Metal1
+    ("via1_drw", "Via1"),  # Computed layer for Via1
+    ("via2_drw", "Via2"),  # Computed layer for Via2
+    ("via3_drw", "Via3"),  # Computed layer for Via3
+    ("via4_drw", "Via4"),  # Computed layer for Via4
+    ("topvia1_n_cap", "TopVia1"),  # Original TopVia1 is 125/0 (case where no MiM cap)
+    ("topvia2_drw", "TopVia2"),  # Computed layer for TopVia2
+    # device capacitor
+    ("mim_via", "Vmim"),  # Computed layer for Vmim, the MiM top plate to TopMetal1 via
+    ("metal5_cap", "Metal5"),  # Computed layer for Metal5, case MiM cap
+    ("cmim_top", "MIM"),  # Computed layer for MiM cap above Metal5
+    # pin
+    ("poly_pin_con", "GatPoly.pin"),  # Poly pin
+    ("metal1_pin_con", "Metal1.pin"),  # Metal1 pin
+    ("metal2_pin_con", "Metal2.pin"),  # Metal2 pin
+    ("metal3_pin_con", "Metal3.pin"),  # Metal3 pin
+    ("metal4_pin_con", "Metal4.pin"),  # Metal4 pin
+    ("metal5_pin_con", "Metal5.pin"),  # Metal5 pin
+    ("topmetal1_pin_con", "TopMetal1.pin"),  # TopMetal1 pin
+    ("topmetal2_pin_con", "TopMetal2.pin"),  # TopMetal2 pin
+    # label
+    ("poly_text", "GatPoly.text"),  # Poly label
+    ("metal1_text", "Metal1.text"),  # Metal1 label
+    ("metal2_text", "Metal2.text"),  # Metal2 label
+    ("metal3_text", "Metal3.text"),  # Metal3 label
+    ("metal4_text", "Metal4.text"),  # Metal4 label
+    ("metal5_text", "Metal5.text"),  # Metal5 label
+    ("topmetal1_text", "TopMetal1.text"),  # TopMetal1 label
+    ("topmetal2_text", "TopMetal2.text"),  # TopMetal2 label
+]
 
 
-def _build_process_stack(tech: Techfile) -> None:
-    tech.process_stack = ProcessStackInfo()
+def _build_computed_layers(tech: Technology) -> None:
+    for computed_layer_name, drawing_layer_name in COMPUTED_LAYERS:
+        tech.computed_layers.append(
+            ComputedLayer(
+                name=computed_layer_name,
+                layer_ref_left=LayerRef(name=drawing_layer_name),
+            )
+        )
+
+
+def _build_process_stack(tech: Technology) -> None:
     psi = tech.process_stack
 
     capild_k = 6.7
@@ -859,29 +373,31 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # SUBSTRATE
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="subs",
-            layer_type=StackLayerType.LAYER_TYPE_SUBSTRATE,
-            substrate_layer=SubstrateLayer(height=0.0, thickness=0.28, reference="fox"),
+            layer_type=ProcessStackInfo.LAYER_TYPE_SUBSTRATE,
+            substrate_layer=ProcessStackInfo.SubstrateLayer(
+                height=0.0, thickness=0.28, reference="fox"
+            ),
         )
     )
 
     # NWELL / DIFF
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ntap",
-            layer_type=StackLayerType.LAYER_TYPE_NWELL,
-            nwell_layer=NWellLayer(z=0.0, reference="fox"),
+            layer_type=ProcessStackInfo.LAYER_TYPE_NWELL,
+            nwell_layer=ProcessStackInfo.NWellLayer(z=0.0, reference="fox"),
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="nSD",
-            layer_type=StackLayerType.LAYER_TYPE_DIFFUSION,
-            diffusion_layer=DiffusionLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_DIFFUSION,
+            diffusion_layer=ProcessStackInfo.DiffusionLayer(
                 z=0.0,
                 reference="fox",
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="cont_nsd_con",
                     layer_below="nsd_fet",
                     metal_above="metal1_con",
@@ -894,13 +410,13 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="pSD",
-            layer_type=StackLayerType.LAYER_TYPE_DIFFUSION,
-            diffusion_layer=DiffusionLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_DIFFUSION,
+            diffusion_layer=ProcessStackInfo.DiffusionLayer(
                 z=0.0,
                 reference="fox",
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="cont_psd_con",
                     layer_below="psd_fet",
                     metal_above="metal1_con",
@@ -915,22 +431,22 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # FOX
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="fox",
-            layer_type=StackLayerType.LAYER_TYPE_FIELD_OXIDE,
-            field_oxide_layer=FieldOxideLayer(dielectric_k=3.95),
+            layer_type=ProcessStackInfo.LAYER_TYPE_FIELD_OXIDE,
+            field_oxide_layer=ProcessStackInfo.FieldOxideLayer(dielectric_k=3.95),
         )
     )
 
     # GATPOLY
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="GatPoly",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=poly_z,
                 thickness=poly_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="cont_poly_con",
                     layer_below="poly_con",
                     metal_above="metal1_con",
@@ -943,10 +459,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="nitride",
-            layer_type=StackLayerType.LAYER_TYPE_CONFORMAL_DIELECTRIC,
-            conformal_dielectric_layer=ConformalDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_CONFORMAL_DIELECTRIC,
+            conformal_dielectric_layer=ProcessStackInfo.ConformalDielectricLayer(
                 dielectric_k=6.5,
                 thickness_over_metal=0.05,
                 thickness_where_no_metal=0.05,
@@ -956,10 +472,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ild0",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="fox"
             ),
         )
@@ -967,13 +483,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # METAL1
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="Metal1",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=met1_z,
                 thickness=met1_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="via1_drw",
                     layer_below="metal1_con",
                     metal_above="metal2_con",
@@ -986,10 +502,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ild1",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild0"
             ),
         )
@@ -997,13 +513,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # METAL2
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="Metal2",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=met2_z,
                 thickness=met2_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="via2_drw",
                     layer_below="metal2_con",
                     metal_above="metal3_con",
@@ -1016,10 +532,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ild2",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild1"
             ),
         )
@@ -1027,13 +543,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # METAL3
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="Metal3",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=met3_z,
                 thickness=met3_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="via3_drw",
                     layer_below="metal3_con",
                     metal_above="metal4_con",
@@ -1046,10 +562,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ild3",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild2"
             ),
         )
@@ -1057,13 +573,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # METAL4
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="Metal4",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=met4_z,
                 thickness=met4_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="via4_drw",
                     layer_below="metal4_con",
                     metal_above="metal5_n_cap",
@@ -1076,10 +592,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ild4",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild3"
             ),
         )
@@ -1087,13 +603,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # METAL5 (no-cap variant)
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="metal5_n_cap",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=met5_z,
                 thickness=met5_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="topvia1_n_cap",
                     layer_below="metal5_n_cap",
                     metal_above="topmetal1_con",
@@ -1106,10 +622,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ildtm1",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild4"
             ),
         )
@@ -1117,17 +633,17 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # METAL5 (MIM cap variant)
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="metal5_cap",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(z=met5_z, thickness=met5_thickness),
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(z=met5_z, thickness=met5_thickness),
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ismim",
-            layer_type=StackLayerType.LAYER_TYPE_CONFORMAL_DIELECTRIC,
-            conformal_dielectric_layer=ConformalDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_CONFORMAL_DIELECTRIC,
+            conformal_dielectric_layer=ProcessStackInfo.ConformalDielectricLayer(
                 dielectric_k=capild_k,
                 thickness_over_metal=capild_thickness,
                 thickness_where_no_metal=0.0,
@@ -1137,10 +653,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ildtm1_cap",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild4"
             ),
         )
@@ -1148,13 +664,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # CMIM cap
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="cmim_top",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=cmim_z,
                 thickness=cmim_cap_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="mim_via",
                     layer_below="cmim_top",
                     metal_above="topmetal1_con",
@@ -1167,10 +683,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ildtm1_cmim",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ild4"
             ),
         )
@@ -1178,13 +694,13 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # TOPMETAL1
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="TopMetal1",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
                 z=topmet1_z,
                 thickness=topmet1_thickness,
-                contact_above=Contact(
+                contact_above=ProcessStackInfo.Contact(
                     name="topvia2_drw",
                     layer_below="topmetal1_con",
                     metal_above="topmetal2_con",
@@ -1197,10 +713,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="ildtm2",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=4.1, reference="ildtm1"
             ),
         )
@@ -1208,17 +724,19 @@ def _build_process_stack(tech: Techfile) -> None:
 
     # TOPMETAL2
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="TopMetal2",
-            layer_type=StackLayerType.LAYER_TYPE_METAL,
-            metal_layer=MetalLayer(z=topmet2_z, thickness=topmet2_thickness),
+            layer_type=ProcessStackInfo.LAYER_TYPE_METAL,
+            metal_layer=ProcessStackInfo.MetalLayer(
+                z=topmet2_z, thickness=topmet2_thickness
+            ),
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="pass1",
-            layer_type=StackLayerType.LAYER_TYPE_CONFORMAL_DIELECTRIC,
-            conformal_dielectric_layer=ConformalDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_CONFORMAL_DIELECTRIC,
+            conformal_dielectric_layer=ProcessStackInfo.ConformalDielectricLayer(
                 dielectric_k=4.1,
                 thickness_over_metal=1.5,
                 thickness_where_no_metal=1.5,
@@ -1228,10 +746,10 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="pass2",
-            layer_type=StackLayerType.LAYER_TYPE_CONFORMAL_DIELECTRIC,
-            conformal_dielectric_layer=ConformalDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_CONFORMAL_DIELECTRIC,
+            conformal_dielectric_layer=ProcessStackInfo.ConformalDielectricLayer(
                 dielectric_k=6.6,
                 thickness_over_metal=0.4,
                 thickness_where_no_metal=0.4,
@@ -1241,43 +759,47 @@ def _build_process_stack(tech: Techfile) -> None:
         )
     )
     psi.layers.append(
-        StackLayerInfo(
+        ProcessStackInfo.LayerInfo(
             name="air",
-            layer_type=StackLayerType.LAYER_TYPE_SIMPLE_DIELECTRIC,
-            simple_dielectric_layer=SimpleDielectricLayer(
+            layer_type=ProcessStackInfo.LAYER_TYPE_SIMPLE_DIELECTRIC,
+            simple_dielectric_layer=ProcessStackInfo.SimpleDielectricLayer(
                 dielectric_k=1.0, reference="pass2"
             ),
         )
     )
 
 
-def _build_parasitics(tech: Techfile) -> None:
+def _build_parasitics(tech: Technology) -> None:
     # NOTE: coefficients according to
     # https://github.com/IHP-GmbH/IHP-Open-PDK/blob/7897c7f99fe5538656b4c08e300cfe4d2c8a5503/ihp-sg13g2/libs.tech/magic/ihp-sg13g2.tech#L4515
-    tech.process_parasitics = ProcessParasiticsInfo(
-        side_halo=8.0, resistance=ResistanceInfo(), capacitance=CapacitanceInfo()
-    )
     ex = tech.process_parasitics
+    ex.side_halo = 8.0
     ri = ex.resistance
     ci = ex.capacitance
 
     # sheet resistance (mΩ/sq)
-    ri.layers.append(LayerResistance(layer_name="GatPoly", resistance=7000))
-    ri.layers.append(LayerResistance(layer_name="Metal1", resistance=110))
-    ri.layers.append(LayerResistance(layer_name="Metal2", resistance=88))
-    ri.layers.append(LayerResistance(layer_name="Metal3", resistance=88))
-    ri.layers.append(LayerResistance(layer_name="Metal4", resistance=88))
-    ri.layers.append(LayerResistance(layer_name="Metal5", resistance=88))
-    ri.layers.append(LayerResistance(layer_name="TopMetal1", resistance=18))
     ri.layers.append(
-        LayerResistance(
+        ResistanceInfo.LayerResistance(layer_name="GatPoly", resistance=7000)
+    )
+    ri.layers.append(
+        ResistanceInfo.LayerResistance(layer_name="Metal1", resistance=110)
+    )
+    ri.layers.append(ResistanceInfo.LayerResistance(layer_name="Metal2", resistance=88))
+    ri.layers.append(ResistanceInfo.LayerResistance(layer_name="Metal3", resistance=88))
+    ri.layers.append(ResistanceInfo.LayerResistance(layer_name="Metal4", resistance=88))
+    ri.layers.append(ResistanceInfo.LayerResistance(layer_name="Metal5", resistance=88))
+    ri.layers.append(
+        ResistanceInfo.LayerResistance(layer_name="TopMetal1", resistance=18)
+    )
+    ri.layers.append(
+        ResistanceInfo.LayerResistance(
             layer_name="TopMetal2", resistance=TOP_METAL2_SHEET_RESISTANCE_MOHM
         )
     )
 
     # contact resistance (mΩ/CNT)
     ri.contacts.append(
-        ContactResistance(
+        ResistanceInfo.ContactResistance(
             contact_name="cont_nsd_con",
             device_layer_name="nsd_fet",
             layer_above="metal1_con",
@@ -1285,7 +807,7 @@ def _build_parasitics(tech: Techfile) -> None:
         )
     )
     ri.contacts.append(
-        ContactResistance(
+        ResistanceInfo.ContactResistance(
             contact_name="cont_psd_con",
             device_layer_name="psd_fet",
             layer_above="metal1_con",
@@ -1293,7 +815,7 @@ def _build_parasitics(tech: Techfile) -> None:
         )
     )
     ri.contacts.append(
-        ContactResistance(
+        ResistanceInfo.ContactResistance(
             contact_name="cont_poly_con",
             device_layer_name="poly_con",
             layer_above="metal1_con",
@@ -1302,12 +824,12 @@ def _build_parasitics(tech: Techfile) -> None:
     )
 
     # via resistance (mΩ/CNT)
-    ri.vias.append(ViaResistance(via_name="Via1", resistance=9000))
-    ri.vias.append(ViaResistance(via_name="Via2", resistance=9000))
-    ri.vias.append(ViaResistance(via_name="Via3", resistance=9000))
-    ri.vias.append(ViaResistance(via_name="Via4", resistance=9000))
-    ri.vias.append(ViaResistance(via_name="TopVia1", resistance=2200))
-    ri.vias.append(ViaResistance(via_name="TopVia2", resistance=1100))
+    ri.vias.append(ResistanceInfo.ViaResistance(via_name="Via1", resistance=9000))
+    ri.vias.append(ResistanceInfo.ViaResistance(via_name="Via2", resistance=9000))
+    ri.vias.append(ResistanceInfo.ViaResistance(via_name="Via3", resistance=9000))
+    ri.vias.append(ResistanceInfo.ViaResistance(via_name="Via4", resistance=9000))
+    ri.vias.append(ResistanceInfo.ViaResistance(via_name="TopVia1", resistance=2200))
+    ri.vias.append(ResistanceInfo.ViaResistance(via_name="TopVia2", resistance=1100))
     # TODO: no Vmim resistance in the source data (gf-pex ihp_sg13g2.py / KPEX), so MiM top-plate vias carry none
 
     # substrate capacitance, Magic's defaultareacap / defaultperimeter:
@@ -1316,42 +838,42 @@ def _build_parasitics(tech: Techfile) -> None:
     #   intervening conductor within side_halo (8 µm) of it. Magic keeps (2/π)·atan(0.02·area·s) of it when the
     #   nearest neighbour is at a spacing s
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="GatPoly", area_capacitance=87.433, perimeter_capacitance=44.537
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="Metal1", area_capacitance=35.015, perimeter_capacitance=39.585
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="Metal2", area_capacitance=18.180, perimeter_capacitance=34.798
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="Metal3", area_capacitance=11.994, perimeter_capacitance=31.352
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="Metal4", area_capacitance=8.948, perimeter_capacitance=29.083
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="Metal5", area_capacitance=7.136, perimeter_capacitance=27.527
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="TopMetal1", area_capacitance=5.649, perimeter_capacitance=37.383
         )
     )
     ci.substrates.append(
-        SubstrateCapacitance(
+        CapacitanceInfo.SubstrateCapacitance(
             layer_name="TopMetal2", area_capacitance=3.233, perimeter_capacitance=31.175
         )
     )
@@ -1363,267 +885,267 @@ def _build_parasitics(tech: Techfile) -> None:
     # overlap capacitance (aF/µm²), Magic's defaultoverlap: per µm² where the top layer covers the bottom one with no
     # conductor in between; no lateral reference distance (the vertical gap is in the value)
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="GatPoly", bottom_layer_name="NWell", capacitance=87.433
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="GatPoly", bottom_layer_name="PWell", capacitance=87.433
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal1", bottom_layer_name="PWell", capacitance=35.015
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal1", bottom_layer_name="NWell", capacitance=35.015
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal1",
             bottom_layer_name=diff_lv_nonfet,
             capacitance=58.168,
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal1", bottom_layer_name="GatPoly", capacitance=78.653
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal2", bottom_layer_name="PWell", capacitance=18.180
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal2", bottom_layer_name="NWell", capacitance=18.180
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal2",
             bottom_layer_name=diff_lv_nonfet,
             capacitance=22.916,
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal2", bottom_layer_name="GatPoly", capacitance=25.537
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal2", bottom_layer_name="Metal1", capacitance=67.225
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal3", bottom_layer_name="NWell", capacitance=11.994
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal3", bottom_layer_name="PWell", capacitance=11.994
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal3",
             bottom_layer_name=diff_lv_nonfet,
             capacitance=13.887,
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal3", bottom_layer_name="GatPoly", capacitance=14.808
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal3", bottom_layer_name="Metal1", capacitance=23.122
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal3", bottom_layer_name="Metal2", capacitance=67.225
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name="NWell", capacitance=8.948
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name="PWell", capacitance=8.948
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name=diff_lv_nonfet, capacitance=9.962
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name="GatPoly", capacitance=10.427
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name="Metal1", capacitance=13.962
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name="Metal2", capacitance=23.122
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal4", bottom_layer_name="Metal3", capacitance=67.225
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="NWell", capacitance=7.136
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="PWell", capacitance=7.136
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name=diff_lv_nonfet, capacitance=7.766
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="GatPoly", capacitance=8.046
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="Metal1", capacitance=10.000
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="Metal2", capacitance=13.962
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="Metal3", capacitance=23.122
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="Metal5", bottom_layer_name="Metal4", capacitance=67.225
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="NWell", capacitance=5.649
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="PWell", capacitance=5.649
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1",
             bottom_layer_name=diff_lv_nonfet,
             capacitance=6.036,
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="GatPoly", capacitance=6.204
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="Metal1", capacitance=7.304
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="Metal2", capacitance=9.214
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="Metal3", capacitance=12.475
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="Metal4", capacitance=19.309
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal1", bottom_layer_name="Metal5", capacitance=42.708
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="NWell", capacitance=3.233
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="PWell", capacitance=3.233
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2",
             bottom_layer_name=diff_lv_nonfet,
             capacitance=3.357,
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="GatPoly", capacitance=3.408
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="Metal1", capacitance=3.716
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="Metal2", capacitance=4.154
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="Metal3", capacitance=4.708
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="Metal4", capacitance=5.434
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2", bottom_layer_name="Metal5", capacitance=6.425
         )
     )
     ci.overlaps.append(
-        OverlapCapacitance(
+        CapacitanceInfo.OverlapCapacitance(
             top_layer_name="TopMetal2",
             bottom_layer_name="TopMetal1",
             capacitance=12.965,
@@ -1635,28 +1157,44 @@ def _build_parasitics(tech: Techfile) -> None:
     # edge at the reference spacing s + offset = 1 µm (s = 1 µm - offset); `offset` (µm) bends the 1/s law near
     # the minimum spacing
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="GatPoly", capacitance=11.722, offset=-0.023)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="GatPoly", capacitance=11.722, offset=-0.023
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="Metal1", capacitance=28.735, offset=-0.057)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="Metal1", capacitance=28.735, offset=-0.057
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="Metal2", capacitance=40.981, offset=-0.033)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="Metal2", capacitance=40.981, offset=-0.033
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="Metal3", capacitance=37.679, offset=-0.045)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="Metal3", capacitance=37.679, offset=-0.045
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="Metal4", capacitance=49.526, offset=0.004)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="Metal4", capacitance=49.526, offset=0.004
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="Metal5", capacitance=53.129, offset=0.021)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="Metal5", capacitance=53.129, offset=0.021
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="TopMetal1", capacitance=162.172, offset=0.343)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="TopMetal1", capacitance=162.172, offset=0.343
+        )
     )
     ci.sidewalls.append(
-        SidewallCapacitance(layer_name="TopMetal2", capacitance=227.323, offset=1.893)
+        CapacitanceInfo.SidewallCapacitance(
+            layer_name="TopMetal2", capacitance=227.323, offset=1.893
+        )
     )
 
     # sidewall-overlap capacitance (aF/µm), Magic's defaultsideoverlap: per µm of an in-layer edge, the whole fringe
@@ -1664,397 +1202,397 @@ def _build_parasitics(tech: Techfile) -> None:
     # from d_near to d_far keeps (2/π)·(atan(k·d_far) - atan(k·d_near)), with k = 0.02 · the pair's overlap
     # capacitance (per µm)
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="NWell", capacitance=44.537
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="PWell", capacitance=44.537
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="NWell", capacitance=39.585
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="PWell", capacitance=39.585
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name=diff_lv_nonfet, capacitance=44.749
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="GatPoly", capacitance=49.378
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="Metal1", capacitance=23.229
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="NWell", capacitance=34.798
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="PWell", capacitance=34.798
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name=diff_lv_nonfet, capacitance=36.950
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="GatPoly", capacitance=37.616
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="Metal2", capacitance=10.801
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="Metal1", capacitance=49.543
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="Metal2", capacitance=31.073
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="NWell", capacitance=31.352
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="PWell", capacitance=31.352
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name=diff_lv_nonfet, capacitance=32.271
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="GatPoly", capacitance=32.795
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="Metal3", capacitance=7.068
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="Metal1", capacitance=37.009
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="Metal3", capacitance=17.349
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="Metal2", capacitance=49.537
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="Metal3", capacitance=36.907
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="NWell", capacitance=29.083
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="PWell", capacitance=29.083
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name=diff_lv_nonfet, capacitance=29.755
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="GatPoly", capacitance=30.101
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="Metal4", capacitance=5.240
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="Metal1", capacitance=32.162
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="Metal4", capacitance=12.398
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="Metal2", capacitance=36.335
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="Metal4", capacitance=22.327
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="Metal3", capacitance=49.537
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="Metal4", capacitance=40.019
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="NWell", capacitance=27.527
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="PWell", capacitance=27.527
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name=diff_lv_nonfet, capacitance=28.227
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="GatPoly", capacitance=28.414
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="Metal5", capacitance=4.178
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="Metal1", capacitance=29.935
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="Metal5", capacitance=9.725
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="Metal2", capacitance=32.116
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="Metal5", capacitance=16.534
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="Metal3", capacitance=36.971
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="Metal5", capacitance=24.785
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="Metal4", capacitance=49.517
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="Metal5", capacitance=41.956
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="NWell", capacitance=37.383
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="PWell", capacitance=37.383
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name=diff_lv_nonfet, capacitance=38.084
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="GatPoly", capacitance=38.376
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="TopMetal1", capacitance=3.316
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="Metal1", capacitance=39.678
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="TopMetal1", capacitance=7.669
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="Metal2", capacitance=42.268
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="TopMetal1", capacitance=12.649
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="Metal3", capacitance=46.611
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="TopMetal1", capacitance=17.848
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="Metal4", capacitance=52.657
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="TopMetal1", capacitance=24.526
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="Metal5", capacitance=65.859
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="TopMetal1", capacitance=36.377
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="NWell", capacitance=31.175
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="PWell", capacitance=31.175
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name=diff_lv_nonfet, capacitance=31.484
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="GatPoly", capacitance=30.971
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="GatPoly", out_layer_name="TopMetal2", capacitance=1.909
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="Metal1", capacitance=32.318
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal1", out_layer_name="TopMetal2", capacitance=4.344
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="Metal2", capacitance=33.245
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal2", out_layer_name="TopMetal2", capacitance=6.975
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="Metal3", capacitance=34.339
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal3", out_layer_name="TopMetal2", capacitance=9.381
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="Metal4", capacitance=35.630
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal4", out_layer_name="TopMetal2", capacitance=11.825
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="Metal5", capacitance=37.206
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="Metal5", out_layer_name="TopMetal2", capacitance=14.415
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal2", out_layer_name="TopMetal1", capacitance=44.735
         )
     )
     ci.sideoverlaps.append(
-        SideOverlapCapacitance(
+        CapacitanceInfo.SideOverlapCapacitance(
             in_layer_name="TopMetal1", out_layer_name="TopMetal2", capacitance=33.071
         )
     )
@@ -2062,54 +1600,56 @@ def _build_parasitics(tech: Techfile) -> None:
     # BEGIN fitted capacitance factors: FasterCap Maxwell matrices of 3000 generated
     # designs (pind-gnn capacitance_fit, gfpex shielding terms); median
     # |log(gfpex / FasterCap)| coupling 0.210, substrate 0.162
-    ci.fitting_factors = CapacitanceFittingFactors(
-        sidewall_scaling_factor=0.925481,
-        sidewall_fringing_exponent=0.715223,
-        fringe_shielding_factor=2.14206,
-        substrate_fringe_shielding_factor=3.9452,
-        sidewall_total_factor=0.437931,
-        sidewall_total_exponent=1.15785,
-        sidewall_shielded_factor=-4.95,
-        sidewall_shielded_exponent=2.00716,
-        sidewall_offset=0.05324,
-        overlap_total_factor=1.04355,
-        overlap_total_exponent=0.910579,
-        overlap_shielded_factor=1.80048,
-        overlap_shielded_exponent=0.597062,
-        overlap_offset=0.00245638,
-        halo_total_factor=0.86995,
-        halo_total_exponent=1.12062,
-        halo_shielded_factor=0.940975,
-        halo_shielded_exponent=1.10273,
-        halo_offset=0.509485,
-        halo_length_total_factor=0.712802,
-        halo_length_total_exponent=1.08335,
-        halo_length_shielded_factor=0.638685,
-        halo_length_shielded_exponent=0.935481,
-        halo_length_offset=0.000754614,
-        substrate_overlap_total_factor=1.12016,
-        substrate_overlap_total_exponent=1.0183,
-        substrate_overlap_shielded_factor=0.5619,
-        substrate_overlap_shielded_exponent=0.733812,
-        substrate_overlap_offset=0.0171562,
-        substrate_halo_total_factor=0.841665,
-        substrate_halo_total_exponent=0.832198,
-        substrate_halo_shielded_factor=0.713652,
-        substrate_halo_shielded_exponent=0.859477,
-        substrate_halo_offset=-0.0215139,
-        substrate_halo_length_total_factor=1.02246,
-        substrate_halo_length_total_exponent=0.997389,
-        substrate_halo_length_shielded_factor=1.11585,
-        substrate_halo_length_shielded_exponent=0.968019,
-        substrate_halo_length_offset=-0.0375051,
+    ci.fitting_factors.CopyFrom(
+        CapacitanceInfo.CapacitanceFittingFactors(
+            sidewall_scaling_factor=0.925481,
+            sidewall_fringing_exponent=0.715223,
+            fringe_shielding_factor=2.14206,
+            substrate_fringe_shielding_factor=3.9452,
+            sidewall_total_factor=0.437931,
+            sidewall_total_exponent=1.15785,
+            sidewall_shielded_factor=-4.95,
+            sidewall_shielded_exponent=2.00716,
+            sidewall_offset=0.05324,
+            overlap_total_factor=1.04355,
+            overlap_total_exponent=0.910579,
+            overlap_shielded_factor=1.80048,
+            overlap_shielded_exponent=0.597062,
+            overlap_offset=0.00245638,
+            halo_total_factor=0.86995,
+            halo_total_exponent=1.12062,
+            halo_shielded_factor=0.940975,
+            halo_shielded_exponent=1.10273,
+            halo_offset=0.509485,
+            halo_length_total_factor=0.712802,
+            halo_length_total_exponent=1.08335,
+            halo_length_shielded_factor=0.638685,
+            halo_length_shielded_exponent=0.935481,
+            halo_length_offset=0.000754614,
+            substrate_overlap_total_factor=1.12016,
+            substrate_overlap_total_exponent=1.0183,
+            substrate_overlap_shielded_factor=0.5619,
+            substrate_overlap_shielded_exponent=0.733812,
+            substrate_overlap_offset=0.0171562,
+            substrate_halo_total_factor=0.841665,
+            substrate_halo_total_exponent=0.832198,
+            substrate_halo_shielded_factor=0.713652,
+            substrate_halo_shielded_exponent=0.859477,
+            substrate_halo_offset=-0.0215139,
+            substrate_halo_length_total_factor=1.02246,
+            substrate_halo_length_total_exponent=0.997389,
+            substrate_halo_length_shielded_factor=1.11585,
+            substrate_halo_length_shielded_exponent=0.968019,
+            substrate_halo_length_offset=-0.0375051,
+        )
     )
     # END fitted capacitance factors
 
 
-def _build() -> Techfile:
-    tech = Techfile(name="ihp-sg13g2")
+def _build() -> Technology:
+    tech = Technology(name="ihp-sg13g2")
     _build_layers(tech)
-    _build_lvs_computed_layers(tech)
+    _build_computed_layers(tech)
     _build_process_stack(tech)
     _build_parasitics(tech)
     return tech
