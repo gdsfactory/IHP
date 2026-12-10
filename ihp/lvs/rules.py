@@ -5,7 +5,7 @@ Usage::
     import gflvs
     from ihp.lvs.rules import DEFAULT_LVS_CONFIG
 
-    ok, extracted, l2n, report = gflvs.lvs(
+    ok, extracted, l2n, report = gflvs.run_lvs(
         netlist, lib, DEFAULT_LVS_CONFIG, topcell=component.name
     )
 
@@ -13,8 +13,9 @@ An empty topcell picks gdsfactory's ``$$$CONTEXT_INFO$$$`` cell (doplaydo/gflvs#
 
 Flip the flags below and call ``build_lvs_config()`` for a variant config.
 
-Targets the gflvs ``dev`` API (``gflvs.gflvs_refactor``: ``LvsConfig``, ``NetlistTracerConfig``,
-``ElectricalDeviceExtractionConfig``) with templates built from ``gflvs.gflvs_schema`` protos.
+Targets gflvs 0.3 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
+``ElectricalDeviceExtractionConfig``) with templates built from ``gfschema`` protos. Verbosity is
+global: ``gflvs.set_verbosity("info")``.
 
 gflvs extracts a device only from the polygons a cell draws itself (``depth=0``), so every device
 PCell matched here must be flat.
@@ -27,27 +28,29 @@ from collections.abc import Callable, Iterable, Iterator
 from itertools import pairwise
 from typing import Any, cast
 
-import gdstk
+import shapely
 from gflvs import (
+    DEVICE_TEMPLATE_BLACKBOX_PROPERTY,
+    ElectricalConnectivityPolicies,
     ElectricalDeviceExtractionConfig,
     LvsConfig,
+    LvsRunMode,
     NetlistTracerConfig,
-    WaveguideDeviceExtractionConfig,
+    passthrough_template_from_name,
 )
-from gflvs.gflvs_schema import (
+from gfschema import (
+    ComputedLayer,
     DeviceParameterTemplate,
     DeviceTemplate,
     DeviceTerminalTemplate,
     DeviceTerminalType,
     LayerGds,
     LayerOffsetOperation,
-    LayerOperation,
     LayerRef,
-    LvsRunMode,
 )
+from shapely.geometry import Polygon
 
 from ihp import connectivity as pdk_connectivity
-from ihp.cells import inductor2
 from ihp.tech import LAYER
 
 # ── Flags ───────────────────────────────────────────────────────────
@@ -69,14 +72,15 @@ ENABLE_PAD_TEMPLATES = True  # False → drop bondpad
 ENABLE_DIODE_TEMPLATES = True  # False → drop dantenna/dpantenna
 ENABLE_PARAMETER_CHECK = True  # False → every template blackboxed (topology only)
 HIERARCHICAL_RUN = False  # True → LVS_RUN_MODE_HIERARCHICAL, else FLAT
-VERBOSE = False  # True → LvsConfig.verbose=1
 PARAMETER_RELATIVE_TOLERANCE = 1e-3  # relative tolerance for parameter comparison
 
 # ── Helpers ─────────────────────────────────────────────────────────
 # ponytail: duplicated per PDK repo; move to gflvs when it ships helpers
 LayerKey = tuple[int, int]
-# an extractor may also take `geometry_by_layer`: the cell's polygons by layer (gflvs passes it by keyword)
+# an extractor takes the region's Shapely polygons (dbu) and returns µm; it may also take `geometry_by_layer`
+# (the cell's galvanic polygons by layer, dbu) and `dbu`, which gflvs passes by keyword
 Extractor = Callable[..., float]
+DBU = 1e-3  # µm per database unit (gflvs' default)
 PIN = DeviceTerminalType.DEVICE_TERMINAL_TYPE_PIN
 
 
@@ -91,32 +95,32 @@ def L(layer: Any) -> LayerRef:  # noqa: N802
     )
 
 
-def op(x: LayerRef | LayerOperation) -> LayerOperation:
-    """Wrap a bare LayerRef as a LayerOperation."""
-    return x if isinstance(x, LayerOperation) else LayerOperation(layer_ref_left=x)
+def op(x: LayerRef | ComputedLayer) -> ComputedLayer:
+    """Wrap a bare LayerRef as a ComputedLayer."""
+    return x if isinstance(x, ComputedLayer) else ComputedLayer(layer_ref_left=x)
 
 
-def grow(x: LayerRef | LayerOperation, d: float) -> LayerOperation:
+def grow(x: LayerRef | ComputedLayer, d: float) -> ComputedLayer:
     """Isotropic sizing by ``d`` µm (the evaluator reads offset_x only)."""
-    side = "layer_ref_left" if isinstance(x, LayerRef) else "layer_op_left"
-    return LayerOperation(
+    side = "layer_ref_left" if isinstance(x, LayerRef) else "computed_layer_left"
+    return ComputedLayer(
         **{side: x}, offset_op=LayerOffsetOperation(offset_x=d, offset_y=d)
     )
 
 
-def pin(name: str, x: LayerRef | LayerOperation) -> DeviceTerminalTemplate:
+def pin(name: str, x: LayerRef | ComputedLayer) -> DeviceTerminalTemplate:
     """Electrical terminal; the leftmost operand of ``x`` is the net layer."""
     return DeviceTerminalTemplate(
-        terminal_name=name, terminal_type=PIN, layer_composed_op=op(x)
+        terminal_name=name, terminal_type=PIN, computed_layer=op(x)
     )
 
 
 def par(
-    name: str, x: LayerRef | LayerOperation, extractor: str = "count"
+    name: str, x: LayerRef | ComputedLayer, extractor: str = "count"
 ) -> DeviceParameterTemplate:
     """Parameter region; ``extractor`` is the built-in fallback when PARAMETER_EXTRACTORS has no entry."""
     return DeviceParameterTemplate(
-        name=name, layer_composed_op=op(x), properties={"extractor": extractor}
+        name=name, computed_layer=op(x), properties={"extractor": extractor}
     )
 
 
@@ -125,52 +129,72 @@ def tpl(
     terms: list[DeviceTerminalTemplate],
     params: Iterable[DeviceParameterTemplate] = (),
 ) -> DeviceTemplate:
-    """Device template; ``device_class_name`` is the PCell function name (prefix of the cell name)."""
+    """Device template; ``name`` is the PCell function name, which gflvs reads as the device class."""
     return DeviceTemplate(
         device_name=name,
-        device_class_name=name,
         device_terminal_template=terms,
         device_parameter_template=list(params),
     )
 
 
 # custom extractors: PCell-frame axes are valid because extraction runs per cell in its own frame
-def _boxes(polys: list[gdstk.Polygon]) -> list[Any]:
-    return [p.bounding_box() for p in polys]
+def _boxes(polys: Iterable[Polygon]) -> list[Any]:
+    """((x_min, y_min), (x_max, y_max)) in µm of each dbu polygon."""
+    return [
+        ((x0 * DBU, y0 * DBU), (x1 * DBU, y1 * DBU))
+        for x0, y0, x1, y1 in (p.bounds for p in polys)
+    ]
 
 
-def dx_max(polys: list[gdstk.Polygon]) -> float:
+def _bbox(polys: Iterable[Polygon]) -> Any:
+    """((x_min, y_min), (x_max, y_max)) in µm of all dbu polygons."""
+    x0, y0, x1, y1 = shapely.total_bounds(list(polys)) * DBU
+    return (x0, y0), (x1, y1)
+
+
+def dx_max(polys: list[Polygon]) -> float:
     """Widest single polygon in x."""
     return float(max((b[1][0] - b[0][0] for b in _boxes(polys)), default=float("nan")))
 
 
-def dy_max(polys: list[gdstk.Polygon]) -> float:
+def dy_max(polys: list[Polygon]) -> float:
     """Tallest single polygon in y."""
     return float(max((b[1][1] - b[0][1] for b in _boxes(polys)), default=float("nan")))
 
 
-def dx_sum(polys: list[gdstk.Polygon]) -> float:
+def dx_sum(polys: list[Polygon]) -> float:
     """Summed x extent (total width over fingers)."""
     return (
         float(sum(b[1][0] - b[0][0] for b in _boxes(polys))) if polys else float("nan")
     )
 
 
-def dy_sum(polys: list[gdstk.Polygon]) -> float:
+def dy_sum(polys: list[Polygon]) -> float:
     """Summed y extent (total width over fingers)."""
     return (
         float(sum(b[1][1] - b[0][1] for b in _boxes(polys))) if polys else float("nan")
     )
 
 
-def n_columns(polys: list[gdstk.Polygon]) -> float:
+def n_columns(polys: list[Polygon]) -> float:
     """Number of distinct polygon x-centres."""
     if not polys:
         return float("nan")
     return float(len({round((b[0][0] + b[1][0]) / 2, 3) for b in _boxes(polys)}))
 
 
-def _leaf_layers(operation: LayerOperation) -> Iterator[LayerKey]:
+def x_gap(polys: list[Polygon]) -> float:
+    """Smallest x gap between polygons in x order; NaN (a bound error in gflvs) without two."""
+    boxes = sorted(_boxes(polys), key=lambda box: box[0][0])
+    return float(
+        min(
+            (right[0][0] - left[1][0] for left, right in pairwise(boxes)),
+            default=float("nan"),
+        )
+    )
+
+
+def _leaf_layers(operation: ComputedLayer) -> Iterator[LayerKey]:
     for side in ("left", "right"):
         field = operation.WhichOneof(f"layer_{side}")
         if field is None:
@@ -324,7 +348,7 @@ def _extract(templates: list[DeviceTemplate], **fns: Extractor) -> list[DeviceTe
     return templates
 
 
-def _minus(o: LayerRef | LayerOperation, *layers: LayerRef) -> LayerOperation:
+def _minus(o: LayerRef | ComputedLayer, *layers: LayerRef) -> ComputedLayer:
     for layer in layers:
         o = o - layer
     return op(o)
@@ -358,7 +382,7 @@ _vchan = _nwell_ngate & (Varicap | nBuLay)
 # TODO(https://github.com/gdsfactory/IHP/issues/302): finger width is rounded to the grid (width=0.5, nf=3 draws 0.495).
 # TODO(https://github.com/gdsfactory/IHP/issues/302): multi-finger nmos/pmos(_hv) leave S/D fingers unstrapped (P5; gflvs G1 hides it).
 # TODO(gflvs): moscap_n/p are told apart from MOS by a 63/0 text; gflvs can't key on text, so they extract as MOS.
-def _implant(o: LayerOperation, p: bool, hv: bool) -> LayerOperation:
+def _implant(o: ComputedLayer, p: bool, hv: bool) -> ComputedLayer:
     o = (o & pSD) if p else (o - pSD - NWell)
     return (o & ThickGateOx) if hv else (o - ThickGateOx)
 
@@ -391,7 +415,7 @@ def _mos(name: str, p: bool, hv: bool) -> DeviceTemplate:
     )
 
 
-def _mos_wl(polys: list[gdstk.Polygon]) -> tuple[float, float]:
+def _mos_wl(polys: list[Polygon]) -> tuple[float, float]:
     """(total W, L) from gate fingers plus the thin GatPoly probes past each gate end (W axis)."""
     dims = [(b[1][0] - b[0][0], b[1][1] - b[0][1]) for b in _boxes(polys)]
     probes = [d for d in dims if min(d) < 2 * MOS_ENDCAP_PROBE]
@@ -405,12 +429,12 @@ def _mos_wl(polys: list[gdstk.Polygon]) -> tuple[float, float]:
     return float(width), float(length)
 
 
-def mos_width(polys: list[gdstk.Polygon]) -> float:
+def mos_width(polys: list[Polygon]) -> float:
     """Total gate width over fingers, in either gate orientation."""
     return _mos_wl(polys)[0]
 
 
-def mos_length(polys: list[gdstk.Polygon]) -> float:
+def mos_length(polys: list[Polygon]) -> float:
     """Gate length, in either gate orientation."""
     return _mos_wl(polys)[1]
 
@@ -433,7 +457,7 @@ MOSFET_TEMPLATES = _extract(
 # key on text, so RF MOS extract as nmos/pmos (as KLayout does for our rf PCells, which lack that text).
 # TODO(https://github.com/gdsfactory/IHP/issues/302): rfnmos/rfpmos(_hv) PCells don't draw the 63/0 RF text (P2), so the deck reads them as MOS.
 # CONFIDENCE: MEDIUM
-def _rf(o: LayerOperation, p: bool, hv: bool) -> LayerOperation:
+def _rf(o: ComputedLayer, p: bool, hv: bool) -> ComputedLayer:
     o = _minus(o, *_MOS_EXCLUDE, Varicap)
     o = (o & pSD & NWell) if p else (o - pSD - NWell)
     return (o & ThickGateOx) if hv else (o - ThickGateOx)
@@ -482,7 +506,7 @@ RF_MOSFET_TEMPLATES = _extract(
 # TODO(https://github.com/gdsfactory/IHP/issues/302): npn13G2 draws a 0.7 um emitter; the deck needs 0.07-0.9 um bbox, 0.063 um2 (P1).
 # TODO(gflvs): the B and C ports sit on Metal1 straps outside these clipped regions, so a route landing there
 # stays open (G3: device-cell metal is never traced). Covering them needs whole-polygon selection or G3.
-def _npn(name: str, seed: LayerOperation) -> DeviceTemplate:
+def _npn(name: str, seed: ComputedLayer) -> DeviceTemplate:
     return tpl(
         name,
         [
@@ -602,7 +626,7 @@ RESISTOR_TEMPLATES = _extract(
 # cmim w = x, l = y; rfcmim swaps them (l = x, w = y).
 # cmim CONFIDENCE: HIGH; rfcmim CONFIDENCE: MEDIUM (the PCell is flattened, so gflvs sees its cmim core)
 # TODO(https://github.com/gdsfactory/IHP/issues/302): the PCell draws MIM 0.72 um larger than its width/length arguments (P4).
-def _mim(name: str, seed: LayerOperation) -> DeviceTemplate:
+def _mim(name: str, seed: ComputedLayer) -> DeviceTemplate:
     terms = [
         pin("PLUS", TopMetal1 & seed),
         # the MINUS port sits on the Metal5 overhang outside MIM
@@ -645,69 +669,52 @@ _mom_marker = MemCap - grow(MIM, CAP_TIE_REACH)
 _mom = (Metal1 | Metal2 | Metal3 | Metal4 | Metal5) & _mom_marker
 
 
-def _mom_finger_boxes(polys: list[gdstk.Polygon]) -> list[Any]:
-    """Finger cross-sections at the combs' mid-height, left to right."""
-    (x_min, y_min), (x_max, y_max) = gdstk.Cell("mom").add(*polys).bounding_box()
-    y_mid = (y_min + y_max) / 2
-    strip = gdstk.rectangle(
-        (x_min, y_mid - MOM_FINGER_PROBE), (x_max, y_mid + MOM_FINGER_PROBE)
+def _mom_finger_cuts(polys: list[Polygon]) -> list[Polygon]:
+    """Finger cross-sections at the combs' mid-height (dbu)."""
+    x_min, y_min, x_max, y_max = shapely.total_bounds(polys)
+    y_mid, probe = (y_min + y_max) / 2, MOM_FINGER_PROBE / DBU
+    cuts = shapely.union_all(polys) & shapely.box(
+        x_min, y_mid - probe, x_max, y_mid + probe
     )
-    return sorted(
-        (cut.bounding_box() for cut in gdstk.boolean(polys, strip, "and")),
-        key=lambda box: box[0][0],
-    )
+    return list(shapely.get_parts(cuts))
 
 
-def mom_nfingers(polys: list[gdstk.Polygon]) -> float:
+def mom_nfingers(polys: list[Polygon]) -> float:
     """PCell nfingers: the combs draw 2 * nfingers + 1 fingers."""
-    return (len(_mom_finger_boxes(polys)) - 1) / 2
+    return (len(_mom_finger_cuts(polys)) - 1) / 2
 
 
-def mom_spacing(polys: list[gdstk.Polygon]) -> float:
+def mom_spacing(polys: list[Polygon]) -> float:
     """Gap between neighbouring fingers; NaN (a bound error in gflvs) without two fingers."""
-    boxes = _mom_finger_boxes(polys)
-    return float(
-        min(
-            (right[0][0] - left[1][0] for left, right in pairwise(boxes)),
-            default=float("nan"),
-        )
-    )
+    return x_gap(_mom_finger_cuts(polys))
 
 
-def mom_length(polys: list[gdstk.Polygon]) -> float:
+def mom_length(polys: list[Polygon]) -> float:
     """Finger length: each comb is length + bar tall, the pair length + spacing + 2 bars."""
-    comb_height = dy_max(polys)
-    (_, y_min), (_, y_max) = gdstk.Cell("mom").add(*polys).bounding_box()
-    return 2 * comb_height - (y_max - y_min) + mom_spacing(polys)
+    (_, y_min), (_, y_max) = _bbox(polys)
+    return 2 * dy_max(polys) - (y_max - y_min) + mom_spacing(polys)
 
 
 def _mom_metals(
-    polys: list[gdstk.Polygon], geometry_by_layer: dict[LayerKey, list[gdstk.Polygon]]
+    polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any]
 ) -> list[int]:
-    (x_min, y_min), (x_max, y_max) = gdstk.Cell("mom").add(*polys).bounding_box()
+    x_min, y_min, x_max, y_max = shapely.total_bounds(polys)
     return sorted(
         number
         for layer, number in MOM_METAL_NUMBERS.items()
         if any(
-            (box := polygon.bounding_box())[0][0] < x_max
-            and box[1][0] > x_min
-            and box[0][1] < y_max
-            and box[1][1] > y_min
-            for polygon in geometry_by_layer.get(layer, ())
+            x0 < x_max and x1 > x_min and y0 < y_max and y1 > y_min
+            for x0, y0, x1, y1 in shapely.bounds(geometry_by_layer.get(layer, []))
         )
     )
 
 
-def mom_botmetal(
-    polys: list[gdstk.Polygon], geometry_by_layer: dict[LayerKey, list[gdstk.Polygon]]
-) -> float:
+def mom_botmetal(polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any]) -> float:
     """Lowest metal (1-5) drawn inside the combs."""
     return float(_mom_metals(polys, geometry_by_layer)[0])
 
 
-def mom_topmetal(
-    polys: list[gdstk.Polygon], geometry_by_layer: dict[LayerKey, list[gdstk.Polygon]]
-) -> float:
+def mom_topmetal(polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any]) -> float:
     """Highest metal (1-5) drawn inside the combs."""
     return float(_mom_metals(polys, geometry_by_layer)[-1])
 
@@ -792,53 +799,40 @@ ESD_TEMPLATES = _extract(
 # inductor3 layouts also match inductor2 (R3, not fixed).
 _tm1_pins = TopMetal1 & INDpin & IND
 _ind2_pins = (TopMetal2 & INDpin & IND) - grow(_tm1_pins, IND_TAP_REACH)
-# inductor2 is fitted to its PCell (gflvs waveguide device extraction): width, space and diameter are
-# searched within their bounds until the PCell's TopMetal2 matches the drawn spiral; its P1/P2 pin op
-# names the terminals.
-INDUCTOR2_FIT_BOUNDS = {
-    "width": (2.0, 30.0),
-    "space": (2.1, 10.0),
-    "diameter": (15.0, 500.0),
-}
-INDUCTOR2_FIT_LAYERS: frozenset[LayerKey] = frozenset({_key(LAYER.TopMetal2drawing)})
-FIT_GRID_UM = 0.001  # fitted PCell arguments snap to the database grid
+# inductor2 (turns=1) parameters are measured on the PCell geometry: its P1/P2 pins are width x width squares
+# `space` apart, and the spiral's TopMetal2 ring spans diameter + 2 * width across its vertical flat sides.
+IND_RING_PROBE = (
+    0.001  # half-width of the vertical cut through the ring's top flat side
+)
 
 
-def generate_inductor2(width: float, space: float, diameter: float) -> gdstk.Cell:
-    """One-turn inductor2 as a flat gdstk cell, its arguments snapped to the grid."""
-    # ponytail: every distinct argument set adds a cached PCell to the layout; bounded by the fit's evaluations
-    component = inductor2(
-        **{
-            name: round(value / FIT_GRID_UM) * FIT_GRID_UM
-            for name, value in {
-                "width": width,
-                "space": space,
-                "diameter": diameter,
-            }.items()
-        },
-        turns=1,
+def ind_diameter(polys: list[Polygon]) -> float:
+    """Inner diameter: the ring's x extent minus its two sides, each as thick as its top flat side."""
+    x_min, y_min, x_max, y_max = shapely.total_bounds(polys)
+    x_mid, probe = (x_min + x_max) / 2, IND_RING_PROBE / DBU
+    # the cut misses the leads, which leave the gap `space` at the ring's centre line
+    cut = shapely.union_all(polys) & shapely.box(
+        x_mid - probe, y_min, x_mid + probe, y_max
     )
-    cell = gdstk.Cell("inductor2_fit")
-    for (layer, datatype), points in component.get_polygons_points(by="tuple").items():
-        cell.add(*(gdstk.Polygon(p, layer=layer, datatype=datatype) for p in points))
-    return cell
+    return (x_max - x_min) * DBU - 2 * dy_max(list(shapely.get_parts(cut)))
 
 
-PCELL_GENERATORS: dict[str, Callable[..., gdstk.Cell]] = {
-    "inductor2": generate_inductor2
-}
-
-INDUCTOR_TEMPLATES = [
-    tpl(
-        "inductor2",
-        [pin("P1/P2", _ind2_pins)],
-        [
-            DeviceParameterTemplate(
-                name=name, param_bound_min=low, param_bound_max=high
-            )
-            for name, (low, high) in INDUCTOR2_FIT_BOUNDS.items()
-        ],
-    ),
+INDUCTOR_TEMPLATES = _extract(
+    [
+        tpl(
+            "inductor2",
+            [pin("P1/P2", _ind2_pins)],
+            [
+                par("width", _ind2_pins),
+                par("space", _ind2_pins),
+                par("diameter", TopMetal2 & IND),
+            ],
+        )
+    ],
+    width=dx_max,
+    space=x_gap,
+    diameter=ind_diameter,
+) + [
     tpl(
         "inductor3",
         [
@@ -894,8 +888,11 @@ NO_MARKER_TEMPLATES: frozenset[str] = frozenset(
     | {"nmos", "pmos", "nmos_hv", "pmos_hv"}
 )
 
-# via_stack_*, via_array_*, via_stack_with_pads_* (matched as a lowercase cell-name prefix)
-PASSTHROUGH_DEVICE_CLASS_NAMES: tuple[str, ...] = ("via",)
+# via cells are nets, never devices: gflvs names a cell's class by its kfactory function name
+PASSTHROUGH_TEMPLATES: list[DeviceTemplate] = [
+    passthrough_template_from_name(name)
+    for name in ("via_stack", "via_array", "via_stack_with_pads")
+]
 
 
 def _groups() -> list[tuple[bool, list[DeviceTemplate]]]:
@@ -913,10 +910,10 @@ def _groups() -> list[tuple[bool, list[DeviceTemplate]]]:
     ]
 
 
-# the default-enabled templates (DEFAULT_LVS_CONFIG's)
+# the default-enabled templates (DEFAULT_LVS_CONFIG's), passthroughs last
 DEVICE_TEMPLATES: list[DeviceTemplate] = [
     t for on, group in _groups() if on for t in group
-]
+] + PASSTHROUGH_TEMPLATES
 
 
 def template_layers(templates: Iterable[DeviceTemplate]) -> frozenset[LayerKey]:
@@ -925,7 +922,7 @@ def template_layers(templates: Iterable[DeviceTemplate]) -> frozenset[LayerKey]:
         layer
         for t in templates
         for x in (*t.device_terminal_template, *t.device_parameter_template)
-        for layer in _leaf_layers(x.layer_composed_op)
+        for layer in _leaf_layers(x.computed_layer)
     )
 
 
@@ -935,48 +932,40 @@ def build_lvs_config() -> LvsConfig:
         [t for on, group in _groups() if on for t in group]
         if ENABLE_DEVICE_EXTRACTION
         else []
-    )
+    ) + PASSTHROUGH_TEMPLATES
     if not ENABLE_PARAMETER_CHECK:
         blackboxed = []
         for t in templates:
             t2 = DeviceTemplate()
             t2.CopyFrom(t)
-            t2.properties["blackbox"] = "true"
+            t2.properties[DEVICE_TEMPLATE_BLACKBOX_PROPERTY] = "true"
             blackboxed.append(t2)
         templates = blackboxed
+    # routing metals, vias and GatPoly only: Activ/PolyRes/plates stay out or they short devices
+    galvanic_layers = (
+        frozenset(LAYER_CONNECTIVITY) if ENABLE_ELECTRICAL_TRACING else frozenset()
+    )
     return LvsConfig(
         device_templates=templates,
         # TODO(gflvs): no substrate net (R6). The deck puts bulk/BN/TIE on one substrate net; here
-        # `net_to_layer_op_map` stays empty because no template has a bulk terminal to hang on it.
+        # `net_to_computed_layer_map` stays empty because no template has a bulk terminal to hang on it.
+        # gflvs requires the same layer_connectivity on the tracer and the electrical policies
         netlist_tracer_config=NetlistTracerConfig(
-            layer_connectivity=LAYER_CONNECTIVITY,
-            # routing metals, vias and GatPoly only: Activ/PolyRes/plates stay out or they short devices
-            galvanic_drawing_layers=frozenset(LAYER_CONNECTIVITY)
-            if ENABLE_ELECTRICAL_TRACING
-            else frozenset(),
-            passthrough_device_class_names=PASSTHROUGH_DEVICE_CLASS_NAMES,
+            layer_connectivity=LAYER_CONNECTIVITY
+        ),
+        electrical_connectivity_policies=ElectricalConnectivityPolicies(
+            galvanic_layers=galvanic_layers, layer_connectivity=LAYER_CONNECTIVITY
         ),
         electrical_device_extraction_config=ElectricalDeviceExtractionConfig(
             galvanic_drawing_layers=template_layers(templates),
             parameter_extractors=PARAMETER_EXTRACTORS,
-        ),
-        waveguide_device_extraction_config=WaveguideDeviceExtractionConfig(
-            pcell_generators={
-                name: generator
-                for name, generator in PCELL_GENERATORS.items()
-                if any(t.device_class_name == name for t in templates)
-            },
-            waveguide_layers=INDUCTOR2_FIT_LAYERS,
-            # extraction runs in the device cell's own frame, where a PCell is never rotated
-            rotation_bounds_degrees=(0.0, 0.0),
-            # the inductor PCells snap width and diameter to 0.01 um: report the fit on that grid
-            parameter_decimal_places=2,
+            dbu=DBU,
         ),
         parameter_relative_tolerance=PARAMETER_RELATIVE_TOLERANCE,
         run_mode=LvsRunMode.LVS_RUN_MODE_HIERARCHICAL
         if HIERARCHICAL_RUN
         else LvsRunMode.LVS_RUN_MODE_FLAT,
-        verbose=1 if VERBOSE else 0,
+        database_units=DBU,
     )
 
 
