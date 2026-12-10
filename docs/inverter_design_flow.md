@@ -278,15 +278,19 @@ The AC sweep, biased at the trip point, gives the small-signal bandwidth.
 ```python
 def run_ngspice(deck: str, analysis: str, label: str) -> np.ndarray:
     (BUILD / f"{label}_{analysis}.cir").write_text(deck)
+    waveform_file = BUILD / f"{analysis}.txt"
+    # ngspice exits 0 even when a .control command fails and writes nothing:
+    # never let such a run read the waveforms of the previous one
+    waveform_file.unlink(missing_ok=True)
     run = subprocess.run(
         ["ngspice", "-b", f"{label}_{analysis}.cir"],
         cwd=BUILD,
         capture_output=True,
         text=True,
     )
-    if run.returncode != 0:
+    if run.returncode != 0 or not waveform_file.exists():
         raise RuntimeError(run.stdout[-2000:] + run.stderr[-2000:])
-    return np.loadtxt(BUILD / f"{analysis}.txt")
+    return np.loadtxt(waveform_file)
 
 
 def first_crossing(
