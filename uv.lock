@@ -1,11 +1,14 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
     "sys_platform == 'emscripten'",
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
+
+[manifest]
+overrides = [{ name = "protobuf", specifier = ">=7.36" }]
 
 [[package]]
 name = "absl-py"
@@ -831,6 +834,55 @@ wheels = [
 ]
 
 [[package]]
+name = "gdstk"
+version = "1.0.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1b/07/a3c747287a4dde3b1750a89085eee3addd4c15ae37910471b83827938013/gdstk-1.0.3.tar.gz", hash = "sha256:e9d5cd28da2c8973bc54a345227a1366c135b4f21953d3d5c2db1031b89fd46f", size = 326889, upload-time = "2026-12-09T11:12:31.736Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/de/ff/ef4d190c2fee7cd269715ca00addf17de2173b16c158ba62d64e180ea34c/gdstk-1.0.3-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:76e4d9a3cb8d1f80d4319a37943697a8f5e891bbcebd2eca21c586aa9af0a720", size = 950831, upload-time = "2026-12-09T11:11:12.933Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/64/1cfe66c516a64b29b0065cbea3aba2825dc32125991da6e9ac6cb1eeb39d/gdstk-1.0.3-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:2f5f5ebdd977d3a113dd21499582b08d501e077fae4f000dd0b87c825edd34cb", size = 491058, upload-time = "2026-12-09T11:11:15.816Z" },
+    { url = "https://files.pythonhosted.org/packages/82/c7/a1481cbe6252e45c5e650753c506c6c3e5071e46b2d9f3768cdaed460d74/gdstk-1.0.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6169ef8652f2183d3ef431890f0e6c1fc89146b3881a0c7e4d9b2ca35a3ad80a", size = 543901, upload-time = "2026-12-09T11:11:18.424Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/18/e781de40b5c234322f66140be5e79975bd3b64fd18fdd366e96b048a69e1/gdstk-1.0.3-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:8f240de06f0e4c94cbf979541f4d7ae2e096e03ee2b92d2aaecbc4e95aae5912", size = 1583822, upload-time = "2026-12-09T11:11:23.864Z" },
+    { url = "https://files.pythonhosted.org/packages/67/fc/714ffe1471a37712808fbd426d50140ee48aa170b9a42fd24f24d7987c89/gdstk-1.0.3-cp312-cp312-win_amd64.whl", hash = "sha256:e25f2b792777baa5343d105767bd57235ca611db6c518aed8340a2296f962a32", size = 482193, upload-time = "2026-12-09T11:11:26.409Z" },
+]
+
+[[package]]
+name = "gflvs"
+version = "0.3.1"
+source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
+dependencies = [
+    { name = "gdstk" },
+    { name = "gfschema" },
+    { name = "networkx" },
+    { name = "numpy" },
+    { name = "oxymorph" },
+    { name = "protobuf" },
+    { name = "psutil" },
+    { name = "rich" },
+    { name = "shapely" },
+    { name = "tqdm" },
+]
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gflvs/0.3.1/gflvs-0.3.1.tar.gz", hash = "sha256:494390adf02666be53ded49e0255d6128708ea721029b82cf20ade67e477ed51" }
+wheels = [
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gflvs/0.3.1/gflvs-0.3.1-py3-none-any.whl", hash = "sha256:f7397c5f19edb38a9b40a9a9069f18147e9183f41dc37ca168e5bdcb1a129164" },
+]
+
+[[package]]
+name = "gfschema"
+version = "0.2.0"
+source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
+dependencies = [
+    { name = "protobuf" },
+]
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfschema/0.2.0/gfschema-0.2.0.tar.gz", hash = "sha256:9fedf281fd93e3a3cf21a6c2418474e84c6a137fca8353175a77f7332bb57e41" }
+wheels = [
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfschema/0.2.0/gfschema-0.2.0-py3-none-any.whl", hash = "sha256:ca10c3cd13d6b75fadc8d5020f2a44d3d65cbf8400ab4dd5c08f9041f666855b" },
+]
+
+[[package]]
 name = "ghp-import"
 version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1001,6 +1053,11 @@ docs = [
     { name = "nbconvert" },
     { name = "zensical" },
 ]
+lvs = [
+    { name = "gflvs" },
+    { name = "gfschema" },
+    { name = "oxymorph" },
+]
 simulation = [
     { name = "gsim" },
 ]
@@ -1017,6 +1074,8 @@ dev = [
 requires-dist = [
     { name = "gdsfactory", specifier = "~=9.51.0" },
     { name = "gdsfactoryplus" },
+    { name = "gflvs", marker = "extra == 'lvs'", specifier = ">=0.3.1", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
+    { name = "gfschema", marker = "extra == 'lvs'", specifier = ">=0.2.0", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
     { name = "gplugins", extras = ["sax"], specifier = "~=2.1.0" },
     { name = "gsim", marker = "python_full_version >= '3.12' and extra == 'simulation'", specifier = "~=0.7" },
     { name = "jsondiff", marker = "extra == 'dev'" },
@@ -1026,6 +1085,7 @@ requires-dist = [
     { name = "mkdocs-with-pdf", marker = "extra == 'docs'" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.27.0" },
     { name = "nbconvert", marker = "extra == 'docs'" },
+    { name = "oxymorph", marker = "extra == 'lvs'", specifier = ">=0.1.0", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
     { name = "pdk-schema", specifier = "~=0.3.0" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'dev'" },
@@ -1035,7 +1095,7 @@ requires-dist = [
     { name = "scikit-rf", specifier = ">=1.0.0" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.0.40,<0.2.0" },
 ]
-provides-extras = ["dev", "docs", "simulation"]
+provides-extras = ["dev", "docs", "lvs", "simulation"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2329,6 +2389,15 @@ wheels = [
 ]
 
 [[package]]
+name = "oxymorph"
+version = "0.1.0"
+source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/oxymorph/0.1.0/oxymorph-0.1.0.tar.gz", hash = "sha256:b6d71cc3460af8a979514aaf394154b808e5f9c7eb71a8d1acd2503e5fca9b1b" }
+wheels = [
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/oxymorph/0.1.0/oxymorph-0.1.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:3f8c98a20255332efb199c788dcbcb44eb47bfc4a767e9f7ba7aa497c236cead" },
+]
+
+[[package]]
 name = "packaging"
 version = "26.3"
 source = { registry = "https://pypi.org/simple" }
@@ -2588,16 +2657,17 @@ wheels = [
 
 [[package]]
 name = "protobuf"
-version = "4.25.9"
+version = "7.37.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d9/8e/d08c41a8c004e1d437ef467e7c4f9c3295cd784eba48ed5d1d01f94b1dad/protobuf-4.25.9.tar.gz", hash = "sha256:b0dc7e7c68de8b1ce831dacb12fb407e838edbb8b6cc0dc3a2a6b4cbf6de9cff", size = 381040, upload-time = "2026-03-25T23:09:36.423Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/27/0a/5c3fb7b817c1ff3be1813a36ffc22cfdd92777109d6e630b7eead6a26eb8/protobuf-7.37.0.tar.gz", hash = "sha256:0d80590cc4d9a7b0ef96537fe9e4dcb5abc9219eea11c8f1db59156940a8ea68", size = 542334, upload-time = "2026-12-09T16:24:09.148Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a8/e9/59435bd04bdd46cb38c42a336b22f9843e8e586ff83c35a5423f8b14704e/protobuf-4.25.9-cp310-abi3-win32.whl", hash = "sha256:bde396f568b0b46fc8fbfe9f02facf25b6755b2578a3b8ac61e74b9d69499e03", size = 392879, upload-time = "2026-03-25T23:09:21.32Z" },
-    { url = "https://files.pythonhosted.org/packages/f3/16/42a5c7f1001783d2b5bfcecde10127f09010f78982c86ae409122ce3ece6/protobuf-4.25.9-cp310-abi3-win_amd64.whl", hash = "sha256:3683c05154252206f7cb2d371626514b3708199d9bcf683b503dabf3a2e38e06", size = 413900, upload-time = "2026-03-25T23:09:23.589Z" },
-    { url = "https://files.pythonhosted.org/packages/56/5b/0074a0a9eb01f3d1c4648ca5e81b22090c811b210b61df9018ac6d6c5cda/protobuf-4.25.9-cp37-abi3-macosx_10_9_universal2.whl", hash = "sha256:9560813560e6ee72c11ca8873878bdb7ee003c96a57ebb013245fe84e2540904", size = 394826, upload-time = "2026-03-25T23:09:25.194Z" },
-    { url = "https://files.pythonhosted.org/packages/54/aa/b2dba856f64c36b2a06c67be1472de98cca07a2322d0f0cbf03279a40e5b/protobuf-4.25.9-cp37-abi3-manylinux2014_aarch64.whl", hash = "sha256:999146ef02e7fa6a692477badd1528bcd7268df211852a3df2d834ba2b480791", size = 294191, upload-time = "2026-03-25T23:09:26.613Z" },
-    { url = "https://files.pythonhosted.org/packages/a8/5c/53f18822017b8bda6bd8bb4e02048e911fdc79a3dafdc83ab994fe922a84/protobuf-4.25.9-cp37-abi3-manylinux2014_x86_64.whl", hash = "sha256:438c636de8fb706a0de94a12a268ef1ae8f5ba5ae655a7671fcda5968ba3c9be", size = 295178, upload-time = "2026-03-25T23:09:27.839Z" },
-    { url = "https://files.pythonhosted.org/packages/16/28/d5065b212685875d3924bcdb3201cbf467cb4d58a18aa19a8dfd99ea80a9/protobuf-4.25.9-py3-none-any.whl", hash = "sha256:d49b615e7c935194ac161f0965699ac84df6112c378e05ec53da65d2e4cbb6d4", size = 156822, upload-time = "2026-03-25T23:09:34.957Z" },
+    { url = "https://files.pythonhosted.org/packages/53/e5/f82eb3a0ea14f7894eaa586320f3b62765365c2b49de1669836f2bc1f697/protobuf-7.37.0-cp310-abi3-macosx_10_9_universal2.whl", hash = "sha256:707d3e47a92fa0756dba406fef964afd19b43983dbeb95fda408c9915b78cd18", size = 486514, upload-time = "2026-12-09T16:24:01.444Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/5b/655cc1903e7a29fa381fe8a55e759ca4efb7d533bd2b49f1b73ccd96ab99/protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl", hash = "sha256:368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c", size = 359447, upload-time = "2026-12-09T16:24:03.052Z" },
+    { url = "https://files.pythonhosted.org/packages/32/57/3a6a051f278024ca36d3907440f16bb3e9b78b119024605763be0fcda42d/protobuf-7.37.0-cp310-abi3-manylinux2014_s390x.whl", hash = "sha256:b6d0f41c620fb91af78294a053783a49ae4c7a4a85d6aa64924cefe8af875441", size = 377680, upload-time = "2026-12-09T16:24:04.134Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/dd/0bc7e56284e996545738a7b59fd96c41ace162f6f542aa6a9ddf6e55f670/protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl", hash = "sha256:b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7", size = 360692, upload-time = "2026-12-09T16:24:05.171Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/d5/1ce7ef21ff50ca785f92d25e7a6ad5f01f971305da4c5e8aa37d7648b387/protobuf-7.37.0-cp310-abi3-win32.whl", hash = "sha256:863bc93c80781ae600eddd3b64f8a92a483585920c46283011fc88c647f9bc63", size = 459868, upload-time = "2026-12-09T16:24:06.111Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/4f/8f5e5c666de369b3eb8d4db6419425c7bbc7dd1ff8cddad21b0030960772/protobuf-7.37.0-cp310-abi3-win_amd64.whl", hash = "sha256:ede61b5c93df06bbb412067ea5b07cd150e1eddafe368a4434186947a4ae4522", size = 473735, upload-time = "2026-12-09T16:24:07.239Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/b9/9420b2bd42654b864959f81a62da48d3ec5504698a42d929a53167144640/protobuf-7.37.0-py3-none-any.whl", hash = "sha256:34913c332e903b77d163aa93648243d050ad93687dae8fdd4ea88a0a88911e6f", size = 181459, upload-time = "2026-12-09T16:24:08.163Z" },
 ]
 
 [[package]]

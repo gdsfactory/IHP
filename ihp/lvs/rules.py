@@ -108,10 +108,16 @@ def grow(x: LayerRef | ComputedLayer, d: float) -> ComputedLayer:
     )
 
 
-def pin(name: str, x: LayerRef | ComputedLayer) -> DeviceTerminalTemplate:
-    """Electrical terminal; the leftmost operand of ``x`` is the net layer."""
+def pin(
+    name: str, x: LayerRef | ComputedLayer, landing: str = ""
+) -> DeviceTerminalTemplate:
+    """Electrical terminal; the leftmost operand of ``x`` is the net layer. ``landing`` names the PEX contact
+    device layer (ihp.pex.rules) its contacts land on, so gfpex can price them."""
     return DeviceTerminalTemplate(
-        terminal_name=name, terminal_type=PIN, computed_layer=op(x)
+        terminal_name=name,
+        terminal_type=PIN,
+        computed_layer=op(x),
+        contact_landing_layer=landing,
     )
 
 
@@ -294,6 +300,7 @@ MARKER_LAYERS: frozenset[LayerKey] = frozenset(
 # ponytail: tuned on PCell geometry; re-measure if PCell rules change
 # NB: every glue grow feeds gflvs' bbox device grouping (G2: neighbours merge); keep them minimal.
 MOS_SD_REACH = 0.5  # S/D Metal1 pads and gate endcaps sit next to the channel
+MOS_TAP_REACH = 1.2  # channel to the bulk tap (ptap1/ntap1) beside it
 MOS_ENDCAP_PROBE = 0.01  # gate-end probe strip (needs gate endcap > 0.02; IHP min 0.18)
 RF_GATE_REACH = 1.0  # RF MOS Metal1 gate ring around the channel
 RF_TIE_REACH = 1.5  # RF MOS guard ring around the channel
@@ -378,7 +385,7 @@ _vchan = _nwell_ngate & (Varicap | nBuLay)
 # LV/HV MOS: the deck's gate = Activ & GatPoly minus `mos_exclude`, split by pSD and ThickGateOx.
 # nmos also excludes NWell (an n-gate in NWell is the svaricap). Matches std cells and official layouts.
 # CONFIDENCE: HIGH
-# TODO(https://github.com/gdsfactory/IHP/issues/302): the bulk pin is never drawn (no B terminal).
+# TODO(https://github.com/gdsfactory/IHP/issues/302): the bulk pin is never drawn: B comes from a ptap1/ntap1 beside the channel.
 # TODO(https://github.com/gdsfactory/IHP/issues/302): finger width is rounded to the grid (width=0.5, nf=3 draws 0.495).
 # TODO(https://github.com/gdsfactory/IHP/issues/302): multi-finger nmos/pmos(_hv) leave S/D fingers unstrapped (P5; gflvs G1 hides it).
 # TODO(gflvs): moscap_n/p are told apart from MOS by a 63/0 text; gflvs can't key on text, so they extract as MOS.
@@ -396,21 +403,30 @@ def _mos(name: str, p: bool, hv: bool) -> DeviceTemplate:
     # gates plus thin GatPoly strips just past each gate end, which show the W axis (rf PCells turn gates)
     probe = (GatPoly & grow(chan, 2 * MOS_ENDCAP_PROBE)) - grow(Activ, MOS_ENDCAP_PROBE)
     wl = chan | probe
+    # the opposite-type tap: p+ outside the n-well for an nmos, n+ (no pSD) inside it for a pmos
+    tap = ((Activ & NWell) - pSD) if p else ((Activ & pSD) - NWell)
+    diffusion, tap_diffusion = ("psd_fet", "nsd_fet") if p else ("nsd_fet", "psd_fet")
     return tpl(
         name,
         [
             pin(
                 "S/D",
                 _implant((Metal1 & Activ & grow(chan, MOS_SD_REACH)) - GatPoly, p, hv),
+                diffusion,
             ),  # x-ordered S,D,S..
             # GatPoly is traced; the region covers the channel, where the G port sits
-            pin("G", GatPoly & grow(chan, MOS_SD_REACH)),
+            pin("G", GatPoly & grow(chan, MOS_SD_REACH), "poly_con"),
+            # the bulk: Metal1 on a ptap1/ntap1 within MOS_TAP_REACH of the channel; none without a tap
+            pin("B", Metal1 & tap & grow(chan, MOS_TAP_REACH), tap_diffusion),
         ],
         [
             par("width", wl),
             par("length", wl),
             par("nf", chan),
-            par("glue", grow(chan, MOS_SD_REACH)),
+            # reaches the tap, so B joins the device
+            # TODO(gflvs): bbox grouping then merges same-type transistors within 2 * MOS_TAP_REACH
+            # (sg13g2_dfrbp_1: 4 nmos + 4 pmos become 1 + 1); needs tap-to-channel "interacting" selection.
+            par("glue", grow(chan, MOS_TAP_REACH)),
         ],
     )
 
@@ -948,7 +964,7 @@ def build_lvs_config() -> LvsConfig:
     return LvsConfig(
         device_templates=templates,
         # TODO(gflvs): no substrate net (R6). The deck puts bulk/BN/TIE on one substrate net; here
-        # `net_to_computed_layer_map` stays empty because no template has a bulk terminal to hang on it.
+        # `net_to_computed_layer_map` stays empty: only MOS have a bulk terminal (B), and only beside a drawn tap.
         # gflvs requires the same layer_connectivity on the tracer and the electrical policies
         netlist_tracer_config=NetlistTracerConfig(
             layer_connectivity=LAYER_CONNECTIVITY

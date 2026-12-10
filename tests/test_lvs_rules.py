@@ -12,13 +12,15 @@ gflvs = pytest.importorskip("gflvs")
 
 from dataclasses import replace  # noqa: E402
 
+import gdsfactory as gf  # noqa: E402
 import gdstk  # noqa: E402
+import oxymorph  # noqa: E402
 from gflvs import LvsRunMode  # noqa: E402
 from gflvs.device import trace_cell_electrical_devices  # noqa: E402
 from gflvs.geometry import geometry_build_cell_library_from_gdstk_library  # noqa: E402
 from gfschema import LayerBooleanOperation  # noqa: E402
 
-from ihp import cells  # noqa: E402
+from ihp import PDK, cells  # noqa: E402
 from ihp.lvs import rules  # noqa: E402
 from ihp.tech import LAYER  # noqa: E402
 
@@ -337,3 +339,67 @@ def test_std_cell_is_plain_mos(tmp_path: Any) -> None:
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
     assert sorted(d.class_name for d in _devices(top)) == ["nmos", "pmos"]
+
+
+def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
+    """*transistor* with its bulk tap 0.3 um away, as the inverter places them (the PCells draw no bulk pin,
+    IHP#302), flattened: gflvs extracts a device from one cell's own polygons, so tap and channel must share it."""
+    layout = gf.Component()
+    fet = layout.add_ref(getattr(cells, transistor)(width=width, length=0.13))
+    fet.dmove((-fet.ports["G"].dcenter[0], 0))
+    tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
+    layout.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4)).dmovey(tap_y)
+    if tap == "ntap1":  # the n-well holding the pmos and its tap
+        layout.add_polygon(
+            [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],
+            layer=LAYER.NWelldrawing,
+        )
+    layout.flatten()
+    return layout
+
+
+def fet_schematic(transistor: str, width: float) -> oxymorph.Circuit:
+    """One *transistor* with its four terminals D, G, S and B each on its own top-level pin."""
+    module = oxymorph.module("fet_with_tap")
+    module.add(
+        oxymorph.module_reference(
+            "fet",
+            transistor,
+            parameters=[("width", width), ("length", 0.13), ("nf", 1.0)],
+        )
+    )
+    for terminal in ("D", "G", "S", "B"):
+        module.connect(terminal, ("fet", terminal), ("", terminal))
+    schematic = oxymorph.Circuit(name="fet_with_tap", top_module="fet_with_tap")
+    schematic.add(module)
+    return schematic
+
+
+@pytest.mark.parametrize(
+    ("transistor", "tap", "width"), [("nmos", "ptap1", 0.3), ("pmos", "ntap1", 0.6)]
+)
+def test_single_fet_lvs_clean(
+    transistor: str, tap: str, width: float, tmp_path: Path
+) -> None:
+    """nmos/pmos with its ptap1/ntap1 is LVS clean against its one-device schematic, bulk B on the tap."""
+    PDK.activate()
+    library = gflvs.layout_component_to_gdstk_library(
+        fet_with_tap(transistor, tap, width), tmp_path
+    )
+    is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
+        fet_schematic(transistor, width), library, rules.DEFAULT_LVS_CONFIG
+    )
+    assert is_clean, [item.comment for item in report.items]
+    # gflvs leaves a net with one device terminal out of the comparison, so check the terminals here
+    (device,) = layout_to_netlist.devices[1:]
+    assert device.class_name == transistor
+    # each terminal names the PEX contact it lands on (ihp.pex.rules contact device layers)
+    diffusion, tap_diffusion = (
+        ("nsd_fet", "psd_fet") if transistor == "nmos" else ("psd_fet", "nsd_fet")
+    )
+    assert {t.name: t.contact_landing_layer for t in device.terminals} == {
+        "D": diffusion,
+        "S": diffusion,
+        "G": "poly_con",
+        "B": tap_diffusion,
+    }
