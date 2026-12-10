@@ -68,7 +68,7 @@ cp-docs:
 	mkdir -p docs/examples
 
 notebooks:
-	@if [ "$$(uname -s)" = "Linux" ]; then sudo apt-get install -y --no-install-recommends libglu1-mesa libgl1 libegl1 libosmesa6 2>/dev/null; fi
+	@if [ "$$(uname -s)" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libglu1-mesa libgl1 libegl1 libosmesa6 2>/dev/null; fi
 	@failed=0; \
 	for notebook in \
 		docs/palace_demo_cpw.ipynb \
