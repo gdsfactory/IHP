@@ -51,7 +51,7 @@ docs = [
   "mkdocstrings[python]>=0.27.0",
   "zensical>=0.0.40,<0.2.0"
 ]
-lvs = ["gflvs>=0.3.1", "gfschema>=0.2.0", "oxymorph>=0.1.0"]
+lvs = ["gflvs>=0.3.2", "gfschema>=0.2.0", "oxymorph>=0.1.0"]
 pex = ["gfpex>=0.4.1", "gfschema>=0.2.0"]
 # inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX
 tutorial = ["ihp-gdsfactory[lvs,pex]", "kweb", "starlette<1", "pandas", "matplotlib", "pytest", "jupyter", "nbconvert[webpdf]"]
