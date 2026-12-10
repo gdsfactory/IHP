@@ -847,7 +847,7 @@ wheels = [
 
 [[package]]
 name = "gfpex"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" }
 dependencies = [
     { name = "gfschema" },
@@ -863,13 +863,9 @@ dependencies = [
     { name = "shapely" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.0/gfpex-0.4.0.tar.gz", hash = "sha256:d1c105817bde3c034f8a71820dee3074b7f413717aa3857311055675784625be" }
+sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1.tar.gz", hash = "sha256:27f9e63f2a54eb6121cdd0ef59fb5fab9db747df0583b66853151cc573865086" }
 wheels = [
-    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.0/gfpex-0.4.0-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:10a7d4504de0cac4362742769d498527ed486fb226e4f6b514ee8648f7bb608c" },
-    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.0/gfpex-0.4.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:fc177a303dbc95ae22abe0bddfe96e6f2075118033a5bea7c49b303d6a0093bc" },
-    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.0/gfpex-0.4.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:85ecd4769fd8a3e7b5f72771a1de23e89df21dc246e590144bde24b55ab28d2a" },
-    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.0/gfpex-0.4.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:589491afbbe86f30eaa51259ea1750e1ad6a35a773f6511704c468a332c3e5ff" },
-    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.0/gfpex-0.4.0-cp312-cp312-win_amd64.whl", hash = "sha256:13403fdafc2e712c7ea7b9b3ed9c61a8fec7fa180e283ad183ea09923552181c" },
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:80fc9f91c85f54cad9799a461e111eb663859bd9f88b935e6e7c11461a2ccb79" },
 ]
 
 [[package]]
@@ -1075,7 +1071,7 @@ dev = [
 requires-dist = [
     { name = "gdsfactory", specifier = "~=9.51.0" },
     { name = "gdsfactoryplus" },
-    { name = "gfpex", marker = "extra == 'pex'", specifier = ">=0.4.0", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
+    { name = "gfpex", marker = "extra == 'pex'", specifier = ">=0.4.1", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
     { name = "gfschema", marker = "extra == 'pex'", specifier = ">=0.2.0", index = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple" },
     { name = "gplugins", extras = ["sax"], specifier = "~=2.1.0" },
     { name = "gsim", marker = "python_full_version >= '3.12' and extra == 'simulation'", specifier = "~=0.7" },
