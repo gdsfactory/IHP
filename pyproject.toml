@@ -57,7 +57,7 @@ simulation = [
   "gsim~=0.7; python_version>='3.12'"
 ]
 # inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX
-tutorial = ["ihp-gdsfactory[lvs,pex]", "kweb", "starlette<1", "pandas", "matplotlib", "pytest", "jupyter", "nbconvert[webpdf]"]
+tutorial = ["ihp-gdsfactory[lvs,pex]", "pandas", "matplotlib", "pytest", "jupyter", "nbconvert[webpdf]"]
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"

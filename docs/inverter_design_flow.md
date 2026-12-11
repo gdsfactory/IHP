@@ -8,7 +8,7 @@ parasitic extraction and post-layout simulation.
 |---|---|
 | Schematic and testbench | [oxymorph](https://github.com/gdsfactory/oxymorph) |
 | Circuit simulation | ngspice, with the foundry PSP103 models |
-| Layout | gdsfactory, viewed with [kweb](https://github.com/gdsfactory/kweb) |
+| Layout | gdsfactory |
 | Design rule check (DRC) | drcgen, run locally |
 | Layout versus schematic (LVS) | gflvs |
 | Parasitic extraction (PEX) | gfpex |
@@ -35,6 +35,9 @@ from pathlib import Path
 
 import gdsfactory as gf
 import ihp
+import klayout.db
+import klayout.lay
+import klayout.rdb
 import matplotlib.pyplot as plt
 import numpy as np
 import oxymorph
@@ -43,7 +46,7 @@ import pytest
 from ihp.cells import nmos, ntap1, pmos, ptap1
 from ihp.cells.fet_transistors import nmos_schematic, pmos_schematic
 from ihp.tech import LAYER
-from IPython.display import IFrame, display
+from IPython.display import Image, display
 
 ihp.PDK.activate()
 
@@ -533,21 +536,6 @@ print(f"cell size: {layout.dxsize:.2f} um x {layout.dysize:.2f} um")
 
 
 
-kweb serves the layout to an interactive viewer when you run the notebook (pan, zoom, toggle layers).
-The static picture above is what ends up in the PDF.
-
-
-```python
-os.environ["KWEB_FILESLOCATION"] = str(BUILD)  # kweb reads it on import
-from kweb.server_jupyter import start as start_kweb  # noqa: E402
-
-# kweb serves on KWEB_PORT (default 8081); the frames below point there
-KWEB_VIEWER = f"http://localhost:{os.environ.get('KWEB_PORT', '8081')}/view"
-
-start_kweb()
-IFrame(f"{KWEB_VIEWER}?file=inverter.gds", width="100%", height=500)
-```
-
 ## 6. Design rule check (DRC)
 
 DRC runs locally with drcgen, gdsfactory's Python port of the IHP SG13G2 open rule deck.
@@ -567,23 +555,69 @@ def run_drc(gds: Path) -> dict[str, int]:
     return json.loads(result.stdout.splitlines()[-1])
 
 
+def plot_drc_markers(gds: Path) -> None:
+    """Show the layout and, as red boxes named by their rule,
+    every marker of the DRC report next to it (`.lyrdb`)."""
+    view = klayout.lay.LayoutView()
+    view.load_layout(str(gds))
+    view.max_hier()
+    layer_properties = gds.with_suffix(".lyp")
+    gf.get_active_pdk().layer_views.to_lyp(layer_properties)
+    view.load_layer_props(str(layer_properties))
+    view.zoom_fit()
+    view.zoom_out()  # room for the markers past the layout edge
+    report = klayout.rdb.ReportDatabase("")
+    report.load(str(gds.with_suffix(".lyrdb")))
+    rule_names = {
+        category.rdb_id(): category.name()
+        for category in report.each_category()
+    }
+    markers = []  # a marker is drawn only while it is referenced
+    for item in report.each_item():
+        for value in item.each_value():
+            if value.is_string():
+                continue
+            shape = next(
+                getattr(value, kind)()
+                for kind in ("box", "polygon", "edge_pair", "edge", "path")
+                if getattr(value, f"is_{kind}")()
+            )
+            for marker_shape in (
+                shape.bbox().enlarged(0.05),
+                klayout.db.DText(
+                    rule_names[item.category_id()],
+                    shape.bbox().right + 0.1,
+                    shape.bbox().top,
+                ),
+            ):
+                marker = klayout.lay.Marker(view)
+                marker.set(marker_shape)
+                marker.color = 0xFF0000
+                marker.line_width = 2
+                markers.append(marker)
+    display(Image(view.get_pixels_with_options(800, 600).to_png_data()))
+
+
 drc_violations = run_drc(gds_path)
 signoff["DRC clean"] = not drc_violations
 print("DRC violations:", drc_violations or "none")
-IFrame(
-    f"{KWEB_VIEWER}?file=inverter.gds&rdb=inverter.lyrdb",
-    width="100%",
-    height=500,
-)
+plot_drc_markers(gds_path)
 ```
 
     DRC violations: none
+
+
+
+
+![png](inverter_design_flow_files/inverter_design_flow_13_1.png)
+
+
 
 ### What a failing DRC run looks like
 
 Here is the same inverter with two common mistakes: a metal-1 line half the 0.16 um minimum width,
 and the output strap stretched to 0.1 um from the VDD rail (the minimum metal-1 spacing is 0.18 um).
-DRC names the broken rule for each, and kweb marks where it is; open the marker browser to step through them.
+DRC names the broken rule for each, and the plot draws each marker as a red box labelled with its rule.
 
 
 ```python
@@ -615,12 +649,7 @@ assert {"M1.a", "M1.b"} <= broken_drc_violations.keys(), broken_drc_violations
 display(
     pd.Series(broken_drc_violations, name="violations").rename_axis("rule")
 )
-IFrame(
-    f"{KWEB_VIEWER}?file=inverter_drc_errors.gds"
-    "&rdb=inverter_drc_errors.lyrdb",
-    width="100%",
-    height=500,
-)
+plot_drc_markers(BUILD / "inverter_drc_errors.gds")
 ```
 
 
@@ -629,7 +658,12 @@ IFrame(
     M1.b    1
     Name: violations, dtype: int64
 
-![inverter_drc_errors: DRC markers in red](inverter_design_flow_files/inverter_drc_errors.png)
+
+
+
+![png](inverter_design_flow_files/inverter_design_flow_15_1.png)
+
+
 
 ## 7. Layout versus schematic (LVS)
 
@@ -1157,7 +1191,7 @@ comparison.round(3)
 
 
 
-![png](inverter_design_flow_files/inverter_design_flow_28_1.png)
+![png](inverter_design_flow_files/inverter_design_flow_26_1.png)
 
 
 
