@@ -1,11 +1,21 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
     "sys_platform == 'emscripten'",
     "sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
+
+[options]
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
+exclude-newer-span = "P7D"
+
+[options.exclude-newer-package]
+gfpex = false
+gfschema = false
+oxymorph = false
+ray = "2026-12-05T12:00:00Z"
 
 [manifest]
 overrides = [{ name = "protobuf", specifier = ">=7.36" }]
@@ -856,7 +866,7 @@ dependencies = [
     { name = "pandas" },
     { name = "psutil" },
     { name = "rasterio" },
-    { name = "ray", marker = "(platform_machine == 'arm64' and sys_platform == 'darwin') or (platform_machine == 'aarch64' and sys_platform == 'linux') or (platform_machine == 'x86_64' and sys_platform == 'linux') or (platform_machine == 'AMD64' and sys_platform == 'win32')" },
+    { name = "ray", marker = "platform_machine == 'arm64' and sys_platform == 'darwin' or (platform_machine == 'aarch64' or platform_machine == 'x86_64') and sys_platform == 'linux' or platform_machine == 'AMD64' and sys_platform == 'win32'" },
     { name = "result" },
     { name = "rich" },
     { name = "scipy" },
@@ -865,7 +875,11 @@ dependencies = [
 ]
 sdist = { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1.tar.gz", hash = "sha256:27f9e63f2a54eb6121cdd0ef59fb5fab9db747df0583b66853151cc573865086" }
 wheels = [
-    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:80fc9f91c85f54cad9799a461e111eb663859bd9f88b935e6e7c11461a2ccb79" },
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:aeae36c2d83eba7fb7713bb4be4f9be61c441cd4fe7dcdeed0fc36f591394925" },
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:1794e7723f03e94761a86d2904597dded532c6723b5046c89406dd45961773af" },
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:77e7b91ef7dd927ebabcc2ea81cc1b8d130d20325f4c6fa5180e5a9f69995c04" },
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:aff17e155943e531e4c3adaea71e8bf9237c5b5f2f1fe92abc4bccef55ae6404" },
+    { url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/files/gfpex/0.4.1/gfpex-0.4.1-cp312-cp312-win_amd64.whl", hash = "sha256:f8bca92742acccd080d770f66e52d1a3192c1fdda4ae3baf41f2f78bac0ebb09" },
 ]
 
 [[package]]
