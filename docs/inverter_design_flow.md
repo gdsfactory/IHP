@@ -163,7 +163,7 @@ print(oxymorph.write_spice(schematic))
     XP1 out in vdd vdd pmos width=0.6 length=0.13 nf=1
     .ends inverter
     .end
-    
+
 
 
 ## 3. Testbench
@@ -265,7 +265,7 @@ print(spice_deck(schematic, "ac", trip_point_v=0.6))
     wrdata ac.txt vm(out)
     .endc
     .end
-    
+
 
 
 ## 4. Simulation before layout
@@ -401,9 +401,9 @@ assert pre_layout["trip_point_v"] == pytest.approx(0.619, rel=0.01)
 ```
 
 
-    
+
 ![png](inverter_design_flow_files/inverter_design_flow_9_0.png)
-    
+
 
 
 ## 5. Layout
@@ -528,9 +528,9 @@ print(f"cell size: {layout.dxsize:.2f} um x {layout.dysize:.2f} um")
 
 
 
-    
+
 ![png](inverter_design_flow_files/inverter_design_flow_11_1.png)
-    
+
 
 
 kweb serves the layout to an interactive viewer when you run the notebook (pan, zoom, toggle layers).
@@ -910,7 +910,7 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
     Rout_1 out P1/D 17.0275
     Rvdd_0 vdd P1/B 4.26203
     Rvdd_1 vdd P1/S 17.0285
-    C0 gnd 0 1.94722e-16 
+    C0 gnd 0 1.94722e-16
     ...
     gfpex warnings:
       none
@@ -1156,9 +1156,9 @@ comparison.round(3)
 
 
 
-    
+
 ![png](inverter_design_flow_files/inverter_design_flow_28_1.png)
-    
+
 
 
 ## 10. Sign-off summary
@@ -1212,4 +1212,3 @@ assert all(signoff.values()), signoff
   </tbody>
 </table>
 </div>
-
