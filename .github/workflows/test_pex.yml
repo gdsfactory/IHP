@@ -11,8 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     # gfpex and gfschema come from the GDSFactory+ private index (gfp-private in pyproject.toml)
     env:
-      UV_INDEX_GFP_PRIVATE_USERNAME: ${{ secrets.UV_INDEX_GFP_PRIVATE_USERNAME }}
-      UV_INDEX_GFP_PRIVATE_PASSWORD: ${{ secrets.UV_INDEX_GFP_PRIVATE_PASSWORD }}
+      UV_INDEX_GFP_PRIVATE_USERNAME: ${{ secrets.DEVPI_USERNAME }}
+      UV_INDEX_GFP_PRIVATE_PASSWORD: ${{ secrets.DEVPI_PASSWORD }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
