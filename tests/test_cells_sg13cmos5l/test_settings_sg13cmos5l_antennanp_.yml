@@ -1,0 +1,31 @@
+info: {}
+name: sg13cmos5l_antennanp
+ports:
+  A:
+    center:
+    - 0.504
+    - 1.77
+    layer: Metal1pin
+    name: A
+    orientation: 180
+    port_type: electrical
+    width: 1.28
+  VDD:
+    center:
+    - 0.72
+    - 3.78
+    layer: Metal1pin
+    name: VDD
+    orientation: 90
+    port_type: electrical
+    width: 1.44
+  VSS:
+    center:
+    - 0.72
+    - 0
+    layer: Metal1pin
+    name: VSS
+    orientation: 270
+    port_type: electrical
+    width: 1.44
+settings: {}

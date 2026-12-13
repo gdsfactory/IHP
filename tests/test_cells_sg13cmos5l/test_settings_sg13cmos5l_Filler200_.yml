@@ -1,0 +1,121 @@
+info: {}
+name: sg13cmos5l_Filler200
+ports:
+  iovdd:
+    center:
+    - 0.5
+    - 78.75
+    layer: TopMetal1pin
+    name: iovdd
+    orientation: 180
+    port_type: electrical
+    width: 25.5
+  iovdd_2:
+    center:
+    - 0.5
+    - 106.25
+    layer: TopMetal1pin
+    name: iovdd_2
+    orientation: 180
+    port_type: electrical
+    width: 25.5
+  iovss:
+    center:
+    - 0.524
+    - 65.73
+    layer: Metal1pin
+    name: iovss
+    orientation: 270
+    port_type: electrical
+    width: 0.31
+  iovss_2:
+    center:
+    - 0.524
+    - 91.44
+    layer: Metal1pin
+    name: iovss_2
+    orientation: 90
+    port_type: electrical
+    width: 0.31
+  iovss_3:
+    center:
+    - 0.524
+    - 115.83
+    layer: Metal1pin
+    name: iovss_3
+    orientation: 90
+    port_type: electrical
+    width: 0.31
+  iovss_4:
+    center:
+    - 0.5
+    - 19.75
+    layer: TopMetal1pin
+    name: iovss_4
+    orientation: 180
+    port_type: electrical
+    width: 25.5
+  iovss_5:
+    center:
+    - 0.5
+    - 47.25
+    layer: TopMetal1pin
+    name: iovss_5
+    orientation: 180
+    port_type: electrical
+    width: 25.5
+  iovss_6:
+    center:
+    - 0.5
+    - 130
+    layer: TopMetal1pin
+    name: iovss_6
+    orientation: 180
+    port_type: electrical
+    width: 8
+  vdd:
+    center:
+    - 0.5
+    - 169
+    layer: Metal3pin
+    name: vdd
+    orientation: 180
+    port_type: electrical
+    width: 18
+  vdd_2:
+    center:
+    - 0.5
+    - 147.9
+    layer: Metal4pin
+    name: vdd_2
+    orientation: 180
+    port_type: electrical
+    width: 15.8
+  vss:
+    center:
+    - 0.542
+    - 157.002
+    layer: Metal1pin
+    name: vss
+    orientation: 90
+    port_type: electrical
+    width: 0.306
+  vss_2:
+    center:
+    - 0.5
+    - 149
+    layer: Metal3pin
+    name: vss_2
+    orientation: 180
+    port_type: electrical
+    width: 18
+  vss_3:
+    center:
+    - 0.5
+    - 170.1
+    layer: Metal4pin
+    name: vss_3
+    orientation: 180
+    port_type: electrical
+    width: 15.8
+settings: {}

@@ -131,6 +131,8 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"ihp/sg13cmos5l/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13cmos5l/cells/sram.py" = ["F403"]  # re-exports the SG13G2 SRAM macros
 "ihp/sg13g2/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 "ihp/sg13g2/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 

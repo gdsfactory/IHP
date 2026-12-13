@@ -1,0 +1,67 @@
+info: {}
+name: sg13cmos5l_a22oi_1
+ports:
+  A1:
+    center:
+    - 0.404
+    - 1.816
+    layer: Metal1pin
+    name: A1
+    orientation: 180
+    port_type: electrical
+    width: 0.51
+  A2:
+    center:
+    - 2.496
+    - 1.7
+    layer: Metal1pin
+    name: A2
+    orientation: 0
+    port_type: electrical
+    width: 0.74
+  B1:
+    center:
+    - 0.968
+    - 2.02
+    layer: Metal1pin
+    name: B1
+    orientation: 180
+    port_type: electrical
+    width: 0.47
+  B2:
+    center:
+    - 1.93
+    - 2.104
+    layer: Metal1pin
+    name: B2
+    orientation: 0
+    port_type: electrical
+    width: 0.67
+  VDD:
+    center:
+    - 1.44
+    - 3.78
+    layer: Metal1pin
+    name: VDD
+    orientation: 90
+    port_type: electrical
+    width: 2.88
+  VSS:
+    center:
+    - 1.44
+    - 0
+    layer: Metal1pin
+    name: VSS
+    orientation: 270
+    port_type: electrical
+    width: 2.88
+  Y:
+    center:
+    - 1.456
+    - 2.6
+    layer: Metal1pin
+    name: Y
+    orientation: 90
+    port_type: electrical
+    width: 0.29
+settings: {}

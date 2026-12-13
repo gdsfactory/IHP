@@ -1,0 +1,40 @@
+info: {}
+name: sg13cmos5l_dlygate4sd3_1
+ports:
+  A:
+    center:
+    - 0.6
+    - 1.744
+    layer: Metal1pin
+    name: A
+    orientation: 180
+    port_type: electrical
+    width: 0.67
+  VDD:
+    center:
+    - 2.16
+    - 3.78
+    layer: Metal1pin
+    name: VDD
+    orientation: 90
+    port_type: electrical
+    width: 4.32
+  VSS:
+    center:
+    - 2.16
+    - 0
+    layer: Metal1pin
+    name: VSS
+    orientation: 270
+    port_type: electrical
+    width: 4.32
+  X:
+    center:
+    - 3.838
+    - 2.622
+    layer: Metal1pin
+    name: X
+    orientation: 0
+    port_type: electrical
+    width: 1.094
+settings: {}
