@@ -74,13 +74,25 @@ def test_xor_pcell(name: str, index: int) -> None:
     new = getattr(cells, XOR_SWEEPS[name]["cell"])(**kwargs)
 
     areas = xor_areas(ref.top_cell(), new.kdb_cell)
-    known = {k: v for k, v in areas.items() if (name, k) in KNOWN_DIFFERENCES}
+    known = {
+        layer: entry
+        for (n, i, layer), entry in KNOWN_DIFFERENCES.items()
+        if (n, i) == (name, index)
+    }
     failures = {k: v for k, v in areas.items() if k not in known}
     assert not failures, f"{name}_{index} {kwargs}: " + ", ".join(
         f"{layer[0]}/{layer[1]} XOR={area:.4f}um2" for layer, area in failures.items()
     )
+    stale = [k for k in known if k not in areas]
+    assert not stale, f"{name}_{index}: stale KNOWN_DIFFERENCES entry for {stale}"
+    changed = {
+        k: (known[k][0], round(areas[k], 3))
+        for k in known
+        if abs(areas[k] - known[k][0]) > 1e-3
+    }
+    assert not changed, f"{name}_{index}: known XOR area changed (was, now): {changed}"
     if known:
-        pytest.xfail("; ".join(f"{k}: {KNOWN_DIFFERENCES[(name, k)]}" for k in known))
+        pytest.xfail(f"{name}_{index}: {next(iter(known.values()))[1]}")
 
 
 def test_sweeps_match_refs() -> None:
@@ -88,5 +100,8 @@ def test_sweeps_match_refs() -> None:
     assert {n: len(s["params"]) for n, s in XOR_SWEEPS.items()} == {
         n: len(p) for n, p in PARAMS.items()
     }
+    for name, sweep in XOR_SWEEPS.items():
+        for override, recorded in zip(sweep["params"], PARAMS[name], strict=True):
+            assert override.items() <= recorded.items(), (name, override)
     expected = {f"{n}_{i}.oas" for n, i in CASES}
     assert {p.name for p in REF_DIR.glob("*.oas")} == expected

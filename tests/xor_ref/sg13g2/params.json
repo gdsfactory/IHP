@@ -17,6 +17,15 @@
       "l": "0.8u",
       "model": "sg13_hv_svaricap",
       "w": "9.74u"
+    },
+    {
+      "Nx": 4,
+      "bn": "sub!",
+      "guardRingDistance": "1u",
+      "guardRingType": "none",
+      "l": "0.3u",
+      "model": "sg13_hv_svaricap",
+      "w": "5u"
     }
   ],
   "bondpad": [
@@ -166,6 +175,28 @@
       "region": " ",
       "trise": "",
       "w": "2u"
+    },
+    {
+      "Calculate": "a",
+      "Display": "Selected",
+      "Vd": "",
+      "a": "608f",
+      "addRecLayer": "t",
+      "bn": "sub!",
+      "cdf_version": "8",
+      "dtemp": "",
+      "guardRingDistance": "1u",
+      "guardRingType": "none",
+      "l": "0.78u",
+      "m": "1",
+      "mode": "No",
+      "model": "dantenna",
+      "off": false,
+      "p": "3.12u",
+      "perim": "",
+      "region": " ",
+      "trise": "",
+      "w": "10u"
     }
   ],
   "dantenna_guard_ring": [
@@ -234,6 +265,27 @@
       "region": " ",
       "trise": "",
       "w": "2u"
+    },
+    {
+      "Calculate": "a",
+      "Display": "Selected",
+      "Vd": "",
+      "a": "608f",
+      "addRecLayer": "t",
+      "cdf_version": "8",
+      "dtemp": "",
+      "guardRingDistance": "1u",
+      "guardRingType": "none",
+      "l": "0.78u",
+      "m": "1",
+      "mode": "No",
+      "model": "dpantenna",
+      "off": false,
+      "p": "3.12u",
+      "perim": "",
+      "region": " ",
+      "trise": "",
+      "w": "10u"
     }
   ],
   "dpantenna_guard_ring": [
@@ -3142,6 +3194,19 @@
       "region": " ",
       "trise": "",
       "w": "2u"
+    },
+    {
+      "Calculate": "a",
+      "a": "1.4p",
+      "ac": "7.524p",
+      "l": "0.68u",
+      "m": "1",
+      "model": "pnpMPA",
+      "p": "5.4u",
+      "pc": "11.16u",
+      "region": " ",
+      "trise": "",
+      "w": "0.3u"
     }
   ],
   "ptap1": [

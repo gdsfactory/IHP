@@ -11,8 +11,10 @@ Shared by ``scripts/generate_xor_refs.py`` (writes the refs) and
 * ``params``: list of upstream param dicts (upstream naming and string
   values, as KLayout passes them); unset params take the PyCell defaults.
 
-``KNOWN_DIFFERENCES`` maps (sweep id, (layer, datatype)) -> reason, marking
-that layer's XOR as an expected failure. Every entry needs a written reason.
+``KNOWN_DIFFERENCES`` maps (sweep id, sweep index, (layer, datatype)) ->
+(measured XOR area in um^2, reason), marking that layer of that case as an
+expected failure. Entries are strict: the case must still differ on that
+layer by that area. Every entry needs a written reason.
 """
 
 from __future__ import annotations
@@ -159,7 +161,7 @@ XOR_SWEEPS: dict[str, dict] = {
     "pnpMPA": {
         "cell": "pnpMPA",
         "translate": {"w": ("width", um), "l": ("length", um)},
-        "params": [{}, {"w": "2u", "l": "5u"}],
+        "params": [{}, {"w": "2u", "l": "5u"}, {"w": "0.3u", "l": "0.68u"}],
     },
     "inductor2": {
         "cell": "inductor2",
@@ -174,7 +176,11 @@ XOR_SWEEPS: dict[str, dict] = {
     "dantenna": {
         "cell": "dantenna",
         "translate": ANTENNA,
-        "params": [{}, {"w": "2u", "l": "5u", "addRecLayer": "f"}],
+        "params": [
+            {},
+            {"w": "2u", "l": "5u", "addRecLayer": "f"},
+            {"w": "10u", "l": "0.78u"},
+        ],
     },
     "dantenna_guard_ring": {
         "pycell": "dantenna",
@@ -185,7 +191,11 @@ XOR_SWEEPS: dict[str, dict] = {
     "dpantenna": {
         "cell": "dpantenna",
         "translate": ANTENNA,
-        "params": [{}, {"w": "2u", "l": "5u", "addRecLayer": "f"}],
+        "params": [
+            {},
+            {"w": "2u", "l": "5u", "addRecLayer": "f"},
+            {"w": "10u", "l": "0.78u"},
+        ],
     },
     "dpantenna_guard_ring": {
         "pycell": "dpantenna",
@@ -219,7 +229,11 @@ XOR_SWEEPS: dict[str, dict] = {
     "SVaricap": {
         "cell": "svaricap",
         "translate": {"w": ("width", um), "l": ("length", um), "Nx": ("nf", int)},
-        "params": [{}, {"w": "9.74u", "l": "0.8u", "Nx": 2}],
+        "params": [
+            {},
+            {"w": "9.74u", "l": "0.8u", "Nx": 2},
+            {"w": "5u", "l": "0.3u", "Nx": 4},
+        ],
     },
     "via_stack": {
         "cell": "via_stack",
@@ -252,8 +266,9 @@ XOR_SWEEPS |= {
 }
 
 
-# Reviewed expected failures. Each reason ends with the worst XOR area
-# measured over the device's sweeps when the entry was added.
+# Reviewed expected failures, per (sweep id, sweep index, layer): the XOR area
+# measured when the entry was added and the reason. test_xor_pcells fails if
+# a listed layer stops differing (stale entry) or its area changes.
 REASONS = {
     "SVaricap": "gf svaricap is an independent layout (centred, different "
     "finger/contact/NWell/nBuLay/ThickGateOx structure), not a port of "
@@ -262,12 +277,13 @@ REASONS = {
     "upstream (stack='t') draws the Metal3..TopMetal2 stack with "
     "Via3/Via4/TopVia1/TopVia2 arrays and Passiv.drawing; needs a port of "
     "bondpad_code",
-    "inductor2": "octagon outline is 10-20 nm off upstream, feed lines do not "
-    "extend to y=-1, multi-turn crossings/underpasses differ; needs a port "
-    "of inductors_code",
-    "inductor3": "octagon outline is 10-20 nm off upstream, feed lines do not "
-    "extend to y=-1, multi-turn crossings/underpasses differ; needs a port "
-    "of inductors_code",
+    "inductor2": "octagon outline is 10-20 nm off upstream and feed lines do "
+    "not extend to y=-1; for nr_r>1 the gf spiral is far smaller than "
+    "upstream (nr_r=3: IND 7615 vs 13150 um2); needs a port of inductors_code",
+    "inductor3": "octagon outline is 10-20 nm off upstream and feed lines do "
+    "not extend to y=-1; for wider w/s or more turns the gf spiral is far "
+    "smaller than upstream (nr_r=4: IND 10849 vs 14922 um2); needs a port of "
+    "inductors_code",
     "via_stack": "API decision: gf via_stack sizes every metal to the explicit "
     "`size` argument and uses its own via rules; upstream sizes each metal "
     "from its via array plus tech_info enclosures (no `size` parameter)",
@@ -276,100 +292,241 @@ REASONS = {
     "dpantenna_guard_ring": "gf dpantenna accepts guardRingType but draws no "
     "guard ring; wire in the upstream-faithful guard_ring (Phase B)",
 }
-MEASURED_XOR_UM2 = {
+MEASURED_XOR_UM2: dict[str, dict[int, dict[tuple[int, int], float]]] = {
     "SVaricap": {
-        (1, 0): 57.922,
-        (5, 0): 43.486,
-        (6, 0): 3.610,
-        (7, 0): 12.272,
-        (8, 0): 30.938,
-        (14, 0): 0.669,
-        (31, 0): 69.419,
-        (32, 0): 51.468,
-        (44, 0): 67.308,
-        (70, 0): 19.782,
+        0: {
+            (1, 0): 10.337,
+            (5, 0): 5.144,
+            (6, 0): 0.742,
+            (7, 0): 3.59,
+            (8, 0): 8.948,
+            (14, 0): 0.669,
+            (31, 0): 14.095,
+            (32, 0): 7.164,
+            (44, 0): 14.922,
+            (70, 0): 6.92,
+        },
+        1: {
+            (1, 0): 57.922,
+            (5, 0): 43.486,
+            (6, 0): 3.61,
+            (7, 0): 12.272,
+            (8, 0): 30.938,
+            (14, 0): 0.669,
+            (31, 0): 69.419,
+            (32, 0): 51.468,
+            (44, 0): 67.308,
+            (70, 0): 19.782,
+        },
+        2: {
+            (1, 0): 31.548,
+            (5, 0): 19.37,
+            (6, 0): 3.739,
+            (7, 0): 4.8,
+            (8, 0): 23.167,
+            (14, 0): 0.669,
+            (31, 0): 41.26,
+            (32, 0): 30.069,
+            (44, 0): 42.996,
+            (70, 0): 10.95,
+        },
     },
     "bondpad": {
-        (9, 0): 4759.960,
-        (9, 35): 4759.871,
-        (30, 0): 4807.086,
-        (41, 0): 5024.960,
-        (49, 0): 20.216,
-        (50, 0): 4807.086,
-        (66, 0): 20.216,
-        (67, 0): 4807.086,
-        (125, 0): 47.275,
-        (126, 0): 4807.086,
-        (133, 0): 90.720,
-        (134, 0): 49.012,
-    },
-    "inductor2": {
-        (1, 23): 5534.082,
-        (5, 23): 5534.082,
-        (8, 23): 5534.082,
-        (10, 23): 5534.082,
-        (27, 0): 5534.082,
-        (30, 23): 5534.082,
-        (46, 21): 5534.082,
-        (50, 23): 5534.082,
-        (67, 23): 5534.082,
-        (126, 0): 389.769,
-        (126, 23): 5534.082,
-        (133, 0): 8.100,
-        (134, 0): 1370.841,
-        (134, 23): 5534.082,
-        (148, 0): 5534.082,
-    },
-    "inductor3": {
-        (1, 23): 4072.439,
-        (5, 23): 4072.439,
-        (8, 23): 4072.439,
-        (10, 23): 4072.439,
-        (27, 0): 4072.439,
-        (30, 23): 4072.439,
-        (46, 21): 4072.439,
-        (50, 23): 4072.439,
-        (67, 23): 4072.439,
-        (126, 0): 454.875,
-        (126, 23): 4072.439,
-        (133, 0): 16.200,
-        (134, 0): 2061.161,
-        (134, 23): 4072.439,
-        (148, 0): 4072.439,
-    },
-    "via_stack": {
-        (1, 0): 99.373,
-        (6, 0): 0.256,
-        (8, 0): 99.566,
-        (10, 0): 99.573,
-        (19, 0): 0.212,
-        (29, 0): 0.212,
-        (30, 0): 99.573,
-        (49, 0): 0.126,
-        (50, 0): 99.573,
-        (66, 0): 0.126,
-        (67, 0): 99.566,
-        (126, 0): 92.666,
-        (133, 0): 1.620,
-        (134, 0): 92.280,
+        0: {
+            (9, 0): 4759.96,
+            (9, 35): 4759.871,
+            (30, 0): 1024.795,
+            (41, 0): 0.894,
+            (49, 0): 20.216,
+            (50, 0): 1024.795,
+            (66, 0): 20.216,
+            (67, 0): 1024.795,
+            (125, 0): 47.275,
+            (126, 0): 1024.795,
+            (133, 0): 90.72,
+            (134, 0): 0.894,
+        },
+        1: {
+            (9, 0): 3113.64,
+            (9, 35): 3113.64,
+            (30, 0): 910.54,
+            (49, 0): 19.638,
+            (50, 0): 910.54,
+            (66, 0): 19.638,
+            (67, 0): 910.54,
+            (125, 0): 46.57,
+            (126, 0): 910.54,
+            (133, 0): 90.72,
+        },
+        2: {
+            (9, 0): 4665.102,
+            (9, 35): 4511.206,
+            (30, 0): 4807.086,
+            (41, 0): 5024.96,
+            (49, 0): 16.787,
+            (50, 0): 4807.086,
+            (66, 0): 16.787,
+            (67, 0): 4807.086,
+            (125, 0): 40.043,
+            (126, 0): 4807.086,
+            (133, 0): 78.57,
+            (134, 0): 49.012,
+        },
     },
     "dantenna_guard_ring": {
-        (1, 0): 4.224,
-        (6, 0): 1.024,
-        (8, 0): 4.224,
-        (14, 0): 5.069,
-        (40, 0): 5.069,
+        0: {
+            (1, 0): 4.224,
+            (6, 0): 1.024,
+            (8, 0): 4.224,
+            (14, 0): 5.069,
+            (40, 0): 5.069,
+        },
     },
     "dpantenna_guard_ring": {
-        (1, 0): 4.920,
-        (6, 0): 1.229,
-        (8, 0): 4.920,
-        (31, 0): 24.050,
-        (32, 0): 16.400,
+        0: {
+            (1, 0): 4.92,
+            (6, 0): 1.229,
+            (8, 0): 4.92,
+            (31, 0): 24.05,
+            (32, 0): 16.4,
+        },
+    },
+    "inductor2": {
+        0: {
+            (1, 23): 2.248,
+            (5, 23): 2.248,
+            (8, 23): 2.248,
+            (10, 23): 2.248,
+            (27, 0): 2.248,
+            (30, 23): 2.248,
+            (46, 21): 2.248,
+            (50, 23): 2.248,
+            (67, 23): 2.248,
+            (126, 23): 2.248,
+            (134, 0): 4.155,
+            (134, 23): 2.248,
+            (148, 0): 2.248,
+        },
+        1: {
+            (1, 23): 3.055,
+            (5, 23): 3.055,
+            (8, 23): 3.055,
+            (10, 23): 3.055,
+            (27, 0): 3.055,
+            (30, 23): 3.055,
+            (46, 21): 3.055,
+            (50, 23): 3.055,
+            (67, 23): 3.055,
+            (126, 23): 3.055,
+            (134, 0): 8.412,
+            (134, 23): 3.055,
+            (148, 0): 3.055,
+        },
+        2: {
+            (1, 23): 5534.082,
+            (5, 23): 5534.082,
+            (8, 23): 5534.082,
+            (10, 23): 5534.082,
+            (27, 0): 5534.082,
+            (30, 23): 5534.082,
+            (46, 21): 5534.082,
+            (50, 23): 5534.082,
+            (67, 23): 5534.082,
+            (126, 0): 389.769,
+            (126, 23): 5534.082,
+            (133, 0): 8.1,
+            (134, 0): 1370.841,
+            (134, 23): 5534.082,
+            (148, 0): 5534.082,
+        },
+    },
+    "inductor3": {
+        0: {
+            (1, 23): 6.121,
+            (5, 23): 6.121,
+            (8, 23): 6.121,
+            (10, 23): 6.121,
+            (27, 0): 6.121,
+            (30, 23): 6.121,
+            (46, 21): 6.121,
+            (50, 23): 6.121,
+            (67, 23): 6.121,
+            (126, 0): 5.371,
+            (126, 23): 6.121,
+            (133, 0): 0.9,
+            (134, 0): 5.58,
+            (134, 23): 6.121,
+            (148, 0): 6.121,
+        },
+        1: {
+            (1, 23): 1312.553,
+            (5, 23): 1312.553,
+            (8, 23): 1312.553,
+            (10, 23): 1312.553,
+            (27, 0): 1312.553,
+            (30, 23): 1312.553,
+            (46, 21): 1312.553,
+            (50, 23): 1312.553,
+            (67, 23): 1312.553,
+            (126, 0): 178.637,
+            (126, 23): 1312.553,
+            (133, 0): 16.2,
+            (134, 0): 1453.684,
+            (134, 23): 1312.553,
+            (148, 0): 1312.553,
+        },
+        2: {
+            (1, 23): 4072.439,
+            (5, 23): 4072.439,
+            (8, 23): 4072.439,
+            (10, 23): 4072.439,
+            (27, 0): 4072.439,
+            (30, 23): 4072.439,
+            (46, 21): 4072.439,
+            (50, 23): 4072.439,
+            (67, 23): 4072.439,
+            (126, 0): 454.875,
+            (126, 23): 4072.439,
+            (133, 0): 9.72,
+            (134, 0): 2061.161,
+            (134, 23): 4072.439,
+            (148, 0): 4072.439,
+        },
+    },
+    "via_stack": {
+        0: {
+            (8, 0): 99.566,
+            (10, 0): 99.573,
+            (19, 0): 0.126,
+        },
+        1: {
+            (1, 0): 99.373,
+            (6, 0): 0.256,
+            (8, 0): 99.312,
+            (10, 0): 99.323,
+            (19, 0): 0.212,
+            (29, 0): 0.212,
+            (30, 0): 99.323,
+        },
+        2: {
+            (8, 0): 99.566,
+            (10, 0): 99.573,
+            (19, 0): 0.126,
+            (29, 0): 0.126,
+            (30, 0): 99.573,
+            (49, 0): 0.126,
+            (50, 0): 99.573,
+            (66, 0): 0.126,
+            (67, 0): 99.566,
+            (126, 0): 92.666,
+            (133, 0): 1.62,
+            (134, 0): 92.28,
+        },
     },
 }
-KNOWN_DIFFERENCES: dict[tuple[str, tuple[int, int]], str] = {
-    (name, layer): f"{REASONS[name]} (max XOR {area} um2)"
-    for name, layers in MEASURED_XOR_UM2.items()
+KNOWN_DIFFERENCES: dict[tuple[str, int, tuple[int, int]], tuple[float, str]] = {
+    (name, index, layer): (area, REASONS[name])
+    for name, cases in MEASURED_XOR_UM2.items()
+    for index, layers in cases.items()
     for layer, area in layers.items()
 }
