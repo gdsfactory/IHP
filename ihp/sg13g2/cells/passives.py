@@ -66,35 +66,14 @@ def svaricap_schematic(
     return s
 
 
-@gf.cell(schematic_function=svaricap_schematic, tags=["IHP", "varicap", "hv"])
-def svaricap(
-    width: float = 3.74,
-    length: float = 0.3,
-    nf: int = 1,
-    guardRingType: Literal["none", "nwell"] = "none",
-    guardRingDistance: float = 1.0,
-) -> Component:
-    """Upstream ``SVaricap`` PCell: HV MOS varicap (``sg13_hv_svaricap``).
+def add_svaricap(
+    c: Component, width: float, length: float, nf: int, nbulay: bool = True
+) -> None:
+    """Draw the upstream ``SVaricap`` device (without guard ring) into ``c``.
 
-    ``nf`` columns of two interleaved gate fingers on nBuLay/NWell under
-    ThickGateOx, with the pSD tie taps above and below.
-
-    Args:
-        width: finger width in um (upstream choices 3.74 or 9.74).
-        length: finger length in um (upstream choices 0.3 or 0.8).
-        nf: number of columns (upstream ``Nx``), 1..10.
-        guardRingType: ``"none"`` or ``"nwell"`` guard ring.
-        guardRingDistance: guard ring distance from the device in um (>= 0.6).
-
-    Note:
-        Ports ``G1`` (bottom gate bar), ``G2`` (top gate bar) and ``W`` (well
-        contact, left) on Metal1, as upstream's pins. The bulk ``BN`` is the
-        substrate and has no port; with ``guardRingType="nwell"`` the guard
-        ring tie is port ``TIE``.
+    ``nbulay=False`` is the SG13CMOS5L PyCell, whose process has no nBuLay:
+    a ThickGateOx box over the whole device marks it instead.
     """
-    if not 1 <= nf <= 10:
-        raise ValueError(f"svaricap nf={nf} out of range [1, 10]")
-    c = Component()
     l, w, nx = length, width, nf  # noqa: E741
     gate_o_activ = 0.35
     cont_w, cont_s = 0.16, 0.18
@@ -107,14 +86,15 @@ def svaricap(
     step = (gate_s + l) * 2
     y1 = 0.39 + gate_s
     xr = x1 - gate_s + nx * step  # right end of the gate bars
-    add_box(
-        c,
-        "ThickGateOxdrawing",
-        -0.1,
-        -0.79,
-        x1 - gate_s + nx * step + 0.67,
-        y1 + w + 0.5 + 0.68,
-    )
+    if nbulay:
+        add_box(
+            c,
+            "ThickGateOxdrawing",
+            -0.1,
+            -0.79,
+            x1 - gate_s + nx * step + 0.67,
+            y1 + w + 0.5 + 0.68,
+        )
 
     span = 2 * nx * l + (2 * nx - 1) * gate_s
     nr_psd = round((span - 0.24) / 10 + 0.5)
@@ -217,19 +197,62 @@ def svaricap(
         xr + 0.57,
         y1 + w + 0.5 - gate_o_nwell,
     )
-    add_box(
-        c,
-        "nBuLaydrawing",
-        x1 - 0.49,
-        y1 - gate_s - 0.5 + gate_o_nbulay,
-        xr + 0.33,
-        y1 + w + 0.5 - gate_o_nbulay,
-    )
-    c.add_label(
-        "SVaricap",
-        position=(x1 - 0.49, y1 - gate_s - 0.5 + gate_o_nbulay + gate_o_activ),
-        layer="TEXTdrawing",
-    )
+    if nbulay:
+        add_box(
+            c,
+            "nBuLaydrawing",
+            x1 - 0.49,
+            y1 - gate_s - 0.5 + gate_o_nbulay,
+            xr + 0.33,
+            y1 + w + 0.5 - gate_o_nbulay,
+        )
+        label_y = y1 - gate_s - 0.5 + gate_o_nbulay + gate_o_activ
+    else:
+        # ThickGateOx marks the device instead (TGO.a: 0.27 over every Activ,
+        # including the 0.76 tie taps above and below).
+        o = 0.27
+        add_box(
+            c,
+            "ThickGateOxdrawing",
+            x1 - 0.49 - o,
+            y1 - gate_s - 0.5 + gate_o_activ - 0.76 - o,
+            xr + 0.33 + o,
+            y1 + w + 0.5 - gate_o_activ + 0.76 + o,
+        )
+        label_y = y1 - gate_s - 0.5 + gate_o_activ
+    c.add_label("SVaricap", position=(x1 - 0.49, label_y), layer="TEXTdrawing")
+
+
+@gf.cell(schematic_function=svaricap_schematic, tags=["IHP", "varicap", "hv"])
+def svaricap(
+    width: float = 3.74,
+    length: float = 0.3,
+    nf: int = 1,
+    guardRingType: Literal["none", "nwell"] = "none",
+    guardRingDistance: float = 1.0,
+) -> Component:
+    """Upstream ``SVaricap`` PCell: HV MOS varicap (``sg13_hv_svaricap``).
+
+    ``nf`` columns of two interleaved gate fingers on nBuLay/NWell under
+    ThickGateOx, with the pSD tie taps above and below.
+
+    Args:
+        width: finger width in um (upstream choices 3.74 or 9.74).
+        length: finger length in um (upstream choices 0.3 or 0.8).
+        nf: number of columns (upstream ``Nx``), 1..10.
+        guardRingType: ``"none"`` or ``"nwell"`` guard ring.
+        guardRingDistance: guard ring distance from the device in um (>= 0.6).
+
+    Note:
+        Ports ``G1`` (bottom gate bar), ``G2`` (top gate bar) and ``W`` (well
+        contact, left) on Metal1, as upstream's pins. The bulk ``BN`` is the
+        substrate and has no port; with ``guardRingType="nwell"`` the guard
+        ring tie is port ``TIE``.
+    """
+    if not 1 <= nf <= 10:
+        raise ValueError(f"svaricap nf={nf} out of range [1, 10]")
+    c = Component()
+    add_svaricap(c, width, length, nf)
     add_device_guard_ring(c, guardRingType, guardRingDistance, "TIE")
 
     c.info["model"] = "sg13_hv_svaricap"

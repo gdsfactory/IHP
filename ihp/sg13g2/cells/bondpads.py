@@ -1,6 +1,7 @@
 """Bondpad components for IHP PDK."""
 
 import math
+from collections.abc import Sequence
 from typing import Literal
 
 import gdsfactory as gf
@@ -75,7 +76,7 @@ BONDPAD_METALS = (
     "TopMetal2",
 )
 BONDPAD_CUTS = ("Via1", "Via2", "Via3", "Via4", "TopVia1", "TopVia2")
-BONDPAD_NOFILL = ("Activ", "GatPoly", *BONDPAD_METALS)
+BONDPAD_MET_OVER = max(0.42, 1.4)  # TV1_d, Pad_gR
 
 
 def octagon_points(rx: float, ry: float, off: float) -> list[tuple[float, float]]:
@@ -122,42 +123,29 @@ def add_simple_polygons(c: gf.Component, layer: str, region: gf.kdb.Region) -> N
         shapes.insert(polygon.to_simple_polygon())
 
 
-@gf.cell(schematic_function=bondpad_schematic, tags=["IHP", "bondpad"])
-def bondpad(
-    shape: Literal["octagon", "square", "circle"] = "octagon",
-    diameter: float = 80.0,
-    stack: bool = True,
-    flip_chip: bool = False,
-    hwquota: float = 1.0,
-    top_metal: Literal["TM1", "TM2"] = "TM2",
-    bottom_metal: Literal["1", "2", "3", "4", "5", "TM1"] = "3",
-    add_filler_ex: bool = False,
-    pad_type: Literal["bondpad", "probepad"] = "bondpad",
-    pass_encl: float = 2.1,
-) -> gf.Component:
-    """Upstream ``bondpad`` PCell, centred on the origin.
+def add_bondpad(
+    c: gf.Component,
+    metals: Sequence[str],
+    cuts: Sequence[tuple[str, float, float]],
+    stripe: float,
+    bottom_index: int,
+    shape: str,
+    diameter: float,
+    stack: bool,
+    flip_chip: bool,
+    hwquota: float,
+    add_filler_ex: bool,
+    pad_type: str,
+    pass_encl: float,
+) -> None:
+    """Draw the upstream ``bondpad`` PCell into ``c``, centred on the origin.
 
-    The pad sits on ``top_metal``; with ``stack`` every metal from
-    ``bottom_metal`` up draws a ring connected by via rings.
-
-    Args:
-        shape: ``"octagon"``, ``"square"`` or ``"circle"``.
-        diameter: pad size in um (across flats for octagon and square).
-        stack: draw the metal/via ring stack below the pad.
-        flip_chip: flip-chip pad (dfpad.sbump, 10 um passivation enclosure).
-        hwquota: height/width ratio (stretched octagon or square pads; upstream
-            fails on stretched circles, so circles need 1.0).
-        top_metal: pad metal, ``"TM1"`` or ``"TM2"``.
-        bottom_metal: lowest stacked metal, ``"1"``..``"5"`` or ``"TM1"``.
-        add_filler_ex: add the nofill keep-out (pad + 10 um) on every layer.
-        pad_type: ``"bondpad"`` (draws dfpad) or ``"probepad"``.
-        pass_encl: probe pad passivation enclosure in um.
-
-    Note:
-        Upstream's ``fill`` option (fully filled stack metals) is not ported.
-        Like upstream, the circle pad draws no dfpad shape and only the
-        Activ.nofill keep-out: upstream copies the pad and re-assigns the
-        copy's layer, which does not move the shape.
+    The process-specific part is the metal stack: the pad is on
+    ``metals[-1]``; with ``stack`` the metals from ``bottom_index`` (1-based,
+    clamped below the pad) draw rings of width ``stripe``, and ring
+    ``metals[i]`` connects to the next metal through ``cuts[i]`` =
+    ``(cut layer, cut size, cut distance)``. Adds the ``pad`` port. See
+    :func:`bondpad` for the other arguments.
     """
     if shape not in ("octagon", "square", "circle"):
         raise ValueError(f"Unknown shape: {shape}")
@@ -165,9 +153,7 @@ def bondpad(
         raise ValueError("circle bondpads need hwquota=1 (upstream fails otherwise)")
     if flip_chip and shape == "square":
         raise ValueError("flip chip requires an octagon or circle bondpad")
-    c = gf.Component()
     grid = 0.005
-    met_over = max(0.42, 1.4)  # TV1_d, Pad_gR
     met_over_pass = 2.1  # Pas_c
     pad_layer = "dfpaddrawing"
     if flip_chip:
@@ -181,29 +167,10 @@ def bondpad(
     elif hwquota < 1 and rad * 2 * hwquota >= 10:
         rady = tog(rad * hwquota)
 
-    top_index = 6 if top_metal == "TM1" else 7
-    bottom_index = 6 if bottom_metal == "TM1" else int(bottom_metal)
+    top_index = len(metals)
     bottom_index = min(max(bottom_index, 1), top_index - 1)
-    metals = BONDPAD_METALS[:top_index]
-    nofill = BONDPAD_NOFILL[: top_index + 2]
-    tv2 = top_index == 7
-    tv2_size = BONDPAD_VIAS["TopVia2"][0]
-    tv1_size = BONDPAD_VIAS["TopVia1"][0]
-    stripe = (
-        tog(met_over + math.sqrt(2) * tv2_size * 0.5) * 2
-        if tv2
-        else tog(met_over + math.sqrt(2) * tv1_size * 0.5)
-    )
+    nofill = ("Activ", "GatPoly", *metals)
     pad = f"{metals[-1]}drawing"
-
-    def cut_rule(metal: int) -> tuple[float, float]:
-        if metal == 1:
-            return BONDPAD_VIAS["Via1"]
-        if metal == 5:
-            return BONDPAD_VIAS["TopVia1"]
-        if metal == 6:
-            return BONDPAD_VIAS["TopVia2"]
-        return BONDPAD_VIAS["Vn"]
 
     def corners(x: float, y: float, vs: float, layer: str) -> None:
         for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
@@ -232,9 +199,9 @@ def bondpad(
                 radx, rady + 0.005, offset, ox, oy, chamfer(ox, oy)
             )
             for metal in range(bottom_index, top_index):
-                add_polygon(c, f"{BONDPAD_METALS[metal - 1]}drawing", ring)
-                vs, vd = cut_rule(metal)
-                cut = f"{BONDPAD_CUTS[metal - 1]}drawing"
+                add_polygon(c, f"{metals[metal - 1]}drawing", ring)
+                cut, vs, vd = cuts[metal - 1]
+                cut = f"{cut}drawing"
                 off = offset + vd
                 o = stripe * 0.5 - vd
                 contact_array(
@@ -273,9 +240,9 @@ def bondpad(
                 (-ox, -oy), (ox, -oy), (ox, oy), (-ox, oy), (-ox, -oy),
             ]  # fmt: skip
             for metal in range(bottom_index, top_index):
-                add_polygon(c, f"{BONDPAD_METALS[metal - 1]}drawing", frame)
-                vs, vd = cut_rule(metal)
-                cut = f"{BONDPAD_CUTS[metal - 1]}drawing"
+                add_polygon(c, f"{metals[metal - 1]}drawing", frame)
+                cut, vs, vd = cuts[metal - 1]
+                cut = f"{cut}drawing"
                 o = tog((stripe - vs) / 2)
                 o2 = o + vs + vd + grid * 2
                 contact_array(c, cut, -radx, rady - stripe, radx, rady, o, o, vs, vd)
@@ -293,9 +260,9 @@ def bondpad(
         if stack:
             ring = outline ^ circle_region(rad - stripe)
             for metal in range(bottom_index, top_index):
-                add_simple_polygons(c, f"{BONDPAD_METALS[metal - 1]}drawing", ring)
-                vs, vd = cut_rule(metal)
-                cut = f"{BONDPAD_CUTS[metal - 1]}drawing"
+                add_simple_polygons(c, f"{metals[metal - 1]}drawing", ring)
+                cut, vs, vd = cuts[metal - 1]
+                cut = f"{cut}drawing"
                 n = math.floor(math.pi * (rad * 2 - stripe) / ((vs + vd) * 1.25))
                 n = (n / 4) * 4
                 w = math.pi * 2 / n
@@ -312,6 +279,69 @@ def bondpad(
         orientation=0,
         layer=f"{metals[-1]}pin",
         port_type="electrical",
+    )
+
+
+@gf.cell(schematic_function=bondpad_schematic, tags=["IHP", "bondpad"])
+def bondpad(
+    shape: Literal["octagon", "square", "circle"] = "octagon",
+    diameter: float = 80.0,
+    stack: bool = True,
+    flip_chip: bool = False,
+    hwquota: float = 1.0,
+    top_metal: Literal["TM1", "TM2"] = "TM2",
+    bottom_metal: Literal["1", "2", "3", "4", "5", "TM1"] = "3",
+    add_filler_ex: bool = False,
+    pad_type: Literal["bondpad", "probepad"] = "bondpad",
+    pass_encl: float = 2.1,
+) -> gf.Component:
+    """Upstream ``bondpad`` PCell, centred on the origin.
+
+    The pad sits on ``top_metal``; with ``stack`` every metal from
+    ``bottom_metal`` up draws a ring connected by via rings.
+
+    Args:
+        shape: ``"octagon"``, ``"square"`` or ``"circle"``.
+        diameter: pad size in um (across flats for octagon and square).
+        stack: draw the metal/via ring stack below the pad.
+        flip_chip: flip-chip pad (dfpad.sbump, 10 um passivation enclosure).
+        hwquota: height/width ratio (stretched octagon or square pads; upstream
+            fails on stretched circles, so circles need 1.0).
+        top_metal: pad metal, ``"TM1"`` or ``"TM2"``.
+        bottom_metal: lowest stacked metal, ``"1"``..``"5"`` or ``"TM1"``.
+        add_filler_ex: add the nofill keep-out (pad + 10 um) on every layer.
+        pad_type: ``"bondpad"`` (draws dfpad) or ``"probepad"``.
+        pass_encl: probe pad passivation enclosure in um.
+
+    Note:
+        Upstream's ``fill`` option (fully filled stack metals) is not ported.
+        Like upstream, the circle pad draws no dfpad shape and only the
+        Activ.nofill keep-out: upstream copies the pad and re-assigns the
+        copy's layer, which does not move the shape.
+    """
+    top_index = 6 if top_metal == "TM1" else 7
+    tv2 = top_index == 7
+    via_size = BONDPAD_VIAS["TopVia2" if tv2 else "TopVia1"][0]
+    stripe = tog(BONDPAD_MET_OVER + math.sqrt(2) * via_size * 0.5) * (2 if tv2 else 1)
+    cut_rules = {1: "Via1", 5: "TopVia1", 6: "TopVia2"}
+    c = gf.Component()
+    add_bondpad(
+        c,
+        BONDPAD_METALS[:top_index],
+        [
+            (BONDPAD_CUTS[m - 1], *BONDPAD_VIAS[cut_rules.get(m, "Vn")])
+            for m in range(1, top_index)
+        ],
+        stripe,
+        6 if bottom_metal == "TM1" else int(bottom_metal),
+        shape=shape,
+        diameter=diameter,
+        stack=stack,
+        flip_chip=flip_chip,
+        hwquota=hwquota,
+        add_filler_ex=add_filler_ex,
+        pad_type=pad_type,
+        pass_encl=pass_encl,
     )
     c.info["shape"] = shape
     c.info["diameter"] = diameter

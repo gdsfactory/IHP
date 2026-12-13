@@ -87,12 +87,15 @@ def add_guard_ring(
     height: float,
     x_center: float = 0.0,
     y_center: float = 0.0,
+    nbulay: bool = True,
 ) -> tuple[float, float, float, float]:
     """Draw the upstream ``generate_guard_ring`` into ``c``.
 
     The contacted Activ/Metal1 ring has outer size ``width`` x ``height``
     around the centre. ``nwell`` adds an NWell box and an nBuLay ring,
     ``psub`` the pSD and Substrate rings. Returns the bottom Metal1 bar box.
+    ``nbulay=False`` is the upstream ring of a process without nBuLay
+    (SG13CMOS5L): no nBuLay ring, and the NWell box only covers the tie.
     """
     t = _TECH
     min_span = min_guard_ring_span()
@@ -141,12 +144,13 @@ def add_guard_ring(
 
     label = ((xl + xr) / 2, yb + wring / 2)
     if guard_ring_type == "nwell":
-        o = max(nbulay_over, t.nw_tie_over)
+        o = max(nbulay_over, t.nw_tie_over) if nbulay else t.nw_tie_over
         add_box(c, "NWelldrawing", xl - o, yb - o, xr + o, yt + o)
         c.add_label("well", position=(x_center, y_center), layer="NWelldrawing")
         ring("Activdrawing", 0.0)
         c.add_label("well", position=label, layer="TEXTdrawing")
-        ring("nBuLaydrawing", nbulay_over)
+        if nbulay:
+            ring("nBuLaydrawing", nbulay_over)
     elif guard_ring_type == "psub":
         o = t.psd_activ_over_pwell
         ring("Substratedrawing", o)
@@ -164,11 +168,12 @@ def add_device_guard_ring(
     guard_ring_type: str,
     distance: float,
     port: str,
+    nbulay: bool = True,
 ) -> None:
     """Upstream ``DeviceBase`` guard ring: ``distance`` around the drawn shapes.
 
     Adds port ``port`` (the ring's tie) on the bottom Metal1 bar. Does nothing
-    for ``guard_ring_type == "none"``.
+    for ``guard_ring_type == "none"``. ``nbulay`` as in :func:`add_guard_ring`.
     """
     if guard_ring_type == "none":
         return
@@ -185,6 +190,7 @@ def add_device_guard_ring(
         box.height() + 2 * distance,
         box.center().x,
         box.center().y,
+        nbulay,
     )
     add_metal1_port(c, port, x1, y1, x2, y2)
 

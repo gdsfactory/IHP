@@ -1,9 +1,22 @@
 """Via stack components for IHP PDK."""
 
+from collections.abc import Sequence
+
 import gdsfactory as gf
 from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
+
+# SG13G2 metals, bottom to top.
+BEOL_ORDER = (
+    "Metal1",
+    "Metal2",
+    "Metal3",
+    "Metal4",
+    "Metal5",
+    "TopMetal1",
+    "TopMetal2",
+)
 
 # Via design rules (in micrometers)
 VIA_RULES = {
@@ -52,10 +65,8 @@ VIA_RULES = {
 
 def upstream_spacing(space: float, space_big: float, big_nr: float):
     """Upstream via spacing: wider in x when both counts exceed ``big_nr``."""
-    return (
-        lambda nx, ny: (space_big, space)
-        if nx > big_nr and ny > big_nr
-        else (space, space)
+    return lambda nx, ny: (
+        (space_big, space) if nx > big_nr and ny > big_nr else (space, space)
     )
 
 
@@ -122,6 +133,17 @@ UPSTREAM_VIAS = {
         0.05,
         0.19,
         upstream_spacing(0.22, 0.29, 3),
+    ),
+    # SG13CMOS5L: TopVia1 sits on Metal4 (same rules as on Metal5).
+    ("Metal4", "TopVia1", "TopMetal1"): (
+        0.2,
+        1.64,
+        0.1,
+        0.1,
+        0.42,
+        0.42,
+        0.42,
+        upstream_spacing(0.42, 0.42, 0),
     ),
     ("Metal5", "TopVia1", "TopMetal1"): (
         0.2,
@@ -233,6 +255,7 @@ def get_via_name(bottom_metal: str, top_metal: str) -> str | None:
         ("Metal2", "Metal3"): "Via2",
         ("Metal3", "Metal4"): "Via3",
         ("Metal4", "Metal5"): "Via4",
+        ("Metal4", "TopMetal1"): "TopVia1",  # SG13CMOS5L
         ("MIM", "TopMetal1"): "Vmim",
         ("Metal5", "TopMetal1"): "TopVia1",
         ("TopMetal1", "TopMetal2"): "TopVia2",
@@ -395,48 +418,74 @@ def via_stack(
         Component with via stack.
     """
     c = Component()
+    add_via_stack(
+        c,
+        BEOL_ORDER,
+        bottom_layer,
+        top_layer,
+        size,
+        {
+            "TopVia1": (vt1_columns, vt1_rows),
+            "TopVia2": (vt2_columns, vt2_rows),
+        }
+        | dict.fromkeys(
+            ("Cont", "Via1", "Via2", "Via3", "Via4"), (vn_columns, vn_rows)
+        ),
+        {
+            "Activ": (layer_activ, layer_activ_pin),
+            "GatPoly": (layer_gatpoly, layer_gatpoly_pin),
+            "Metal1": (layer_metal1, layer_metal1_pin),
+            "Metal2": (layer_metal2, layer_metal2_pin),
+            "Metal3": (layer_metal3, layer_metal3_pin),
+            "Metal4": (layer_metal4, layer_metal4_pin),
+            "Metal5": (layer_metal5, layer_metal5_pin),
+            "TopMetal1": (layer_topmetal1, layer_topmetal1_pin),
+            "TopMetal2": (layer_topmetal2, layer_topmetal2_pin),
+        },
+        {
+            "Cont": layer_cont,
+            "Via1": layer_via1,
+            "Via2": layer_via2,
+            "Via3": layer_via3,
+            "Via4": layer_via4,
+            "TopVia1": layer_topvia1,
+            "TopVia2": layer_topvia2,
+        },
+    )
+    return c
 
-    # BEOL metal stack (Metal1 and above)
-    _beol_order = [
-        "Metal1",
-        "Metal2",
-        "Metal3",
-        "Metal4",
-        "Metal5",
-        "TopMetal1",
-        "TopMetal2",
-    ]
+
+def add_via_stack(
+    c: Component,
+    beol_order: Sequence[str],
+    bottom_layer: str,
+    top_layer: str,
+    size: tuple[float, float] | None,
+    counts: dict[str, tuple[int, int]],
+    layers: dict[str, tuple[LayerSpec, LayerSpec]],
+    cuts: dict[str, LayerSpec],
+) -> None:
+    """Draw a via stack into ``c`` (see :func:`via_stack`).
+
+    Args:
+        c: component to draw into.
+        beol_order: the process metals, bottom to top (Metal1 first).
+        bottom_layer: bottom layer name (Activ, GatPoly or a metal).
+        top_layer: top metal name.
+        size: metal size, or ``None`` for the upstream PyCell geometry.
+        counts: (columns, rows) per cut name.
+        layers: (drawing, pin) layer per conductor name.
+        cuts: layer per cut name.
+    """
+    layer_map = {name: drawing for name, (drawing, _) in layers.items()}
+    pin_layer_map = {name: pin for name, (_, pin) in layers.items()}
+    beol = list(beol_order)
 
     # Sub-Metal1 layers that connect to Metal1 via Cont
     _sub_metal1 = {"Activ", "GatPoly"}
 
-    # Map layer names to layer parameters
-    layer_map = {
-        "Activ": layer_activ,
-        "GatPoly": layer_gatpoly,
-        "Metal1": layer_metal1,
-        "Metal2": layer_metal2,
-        "Metal3": layer_metal3,
-        "Metal4": layer_metal4,
-        "Metal5": layer_metal5,
-        "TopMetal1": layer_topmetal1,
-        "TopMetal2": layer_topmetal2,
-    }
-
-    pin_layer_map = {
-        "Activ": layer_activ_pin,
-        "GatPoly": layer_gatpoly_pin,
-        "Metal1": layer_metal1_pin,
-        "Metal2": layer_metal2_pin,
-        "Metal3": layer_metal3_pin,
-        "Metal4": layer_metal4_pin,
-        "Metal5": layer_metal5_pin,
-        "TopMetal1": layer_topmetal1_pin,
-        "TopMetal2": layer_topmetal2_pin,
-    }
-
     # Normalize layer names (case-insensitive match against known names)
-    _all_names = {n.lower(): n for n in _beol_order + list(_sub_metal1)}
+    _all_names = {n.lower(): n for n in beol + list(_sub_metal1)}
     bottom_port_label = bottom_layer
     top_port_label = top_layer
     bottom_layer = _all_names.get(bottom_layer.lower(), bottom_layer)
@@ -450,45 +499,25 @@ def via_stack(
                 f"Cannot stack between two sub-Metal1 layers: "
                 f"{bottom_layer} -> {top_layer}"
             )
-        if top_layer not in _beol_order:
+        if top_layer not in beol:
             raise ValueError(f"Invalid top layer: {top_layer}")
-        top_idx = _beol_order.index(top_layer)
-        layer_order = [bottom_layer] + _beol_order[: top_idx + 1]
+        top_idx = beol.index(top_layer)
+        layer_order = [bottom_layer] + beol[: top_idx + 1]
     else:
-        if bottom_layer not in _beol_order:
+        if bottom_layer not in beol:
             raise ValueError(f"Invalid bottom layer: {bottom_layer}")
-        if top_layer not in _beol_order:
+        if top_layer not in beol:
             raise ValueError(f"Invalid top layer: {top_layer}")
-        bottom_idx = _beol_order.index(bottom_layer)
-        top_idx = _beol_order.index(top_layer)
+        bottom_idx = beol.index(bottom_layer)
+        top_idx = beol.index(top_layer)
         if bottom_idx > top_idx:
             raise ValueError(
                 f"Bottom layer must be below top layer: {bottom_layer} -> {top_layer}"
             )
-        layer_order = _beol_order[bottom_idx : top_idx + 1]
+        layer_order = beol[bottom_idx : top_idx + 1]
 
     if size is None:
-        boxes = upstream_via_stack(
-            c,
-            layer_order,
-            {
-                "TopVia1": (vt1_columns, vt1_rows),
-                "TopVia2": (vt2_columns, vt2_rows),
-            }
-            | dict.fromkeys(
-                ("Cont", "Via1", "Via2", "Via3", "Via4"), (vn_columns, vn_rows)
-            ),
-            layer_map,
-            {
-                "Cont": layer_cont,
-                "Via1": layer_via1,
-                "Via2": layer_via2,
-                "Via3": layer_via3,
-                "Via4": layer_via4,
-                "TopVia1": layer_topvia1,
-                "TopVia2": layer_topvia2,
-            },
-        )
+        boxes = upstream_via_stack(c, layer_order, counts, layer_map, cuts)
         width, height = boxes[layer_order[-1]].width(), boxes[layer_order[-1]].height()
     else:
         boxes = {}
@@ -517,16 +546,7 @@ def via_stack(
             via_spacing = rules["spacing"]
             via_enclosure = rules["enclosure"]
 
-            # Determine number of vias based on type
-            if via_name == "TopVia1":
-                columns = vt1_columns
-                rows = vt1_rows
-            elif via_name == "TopVia2":
-                columns = vt2_columns
-                rows = vt2_rows
-            else:
-                columns = vn_columns
-                rows = vn_rows
+            columns, rows = counts[via_name]
 
             # Calculate maximum number of vias that fit
             max_columns = int((width - 2 * via_enclosure - via_size) / via_spacing) + 1
@@ -544,13 +564,7 @@ def via_stack(
                     via_size=via_size,
                     via_spacing=via_spacing,
                     via_enclosure=via_enclosure,
-                    layer_cont=layer_cont,
-                    layer_via1=layer_via1,
-                    layer_via2=layer_via2,
-                    layer_via3=layer_via3,
-                    layer_via4=layer_via4,
-                    layer_topvia1=layer_topvia1,
-                    layer_topvia2=layer_topvia2,
+                    **{f"layer_{cut.lower()}": layer for cut, layer in cuts.items()},
                 )
 
                 # Center the via array
@@ -598,7 +612,6 @@ def via_stack(
             p.name: [p.name] for p in c.ports if p.port_type == "electrical"
         },
     )
-    return c
 
 
 @gf.cell(tags=["IHP", "via", "stack"])
