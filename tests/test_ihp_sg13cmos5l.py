@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gdsfactory as gf
 import pytest
+from gdsfactory.routing import route_single
 
 import ihp
 import ihp.sg13cmos5l
@@ -138,8 +140,65 @@ def test_derived_cell_not_shadowed_by_sg13g2(name: str) -> None:
     """Both flavours in one process: the layout cache must not mix them up."""
     ihp.sg13g2.PDK.activate()
     kwargs = {"top_layer": "TopMetal1"} if name == "via_stack" else {}
-    sg13g2_cell = getattr(ihp.sg13g2.cells, name)(**kwargs)
+    sg13g2_name = getattr(ihp.sg13g2.cells, name)(**kwargs).name
     PDK.activate()
-    cell = getattr(ihp.sg13cmos5l.cells, name)(**kwargs)
-    assert cell.name != sg13g2_cell.name
-    assert cell.kdb_cell.cell_index() != sg13g2_cell.kdb_cell.cell_index()
+    assert getattr(ihp.sg13cmos5l.cells, name)(**kwargs).name != sg13g2_name
+
+
+FLAVOURS = {"sg13g2": ihp.sg13g2, "sg13cmos5l": ihp.sg13cmos5l}
+TOP_METAL = {"sg13g2": 134, "sg13cmos5l": 126}  # TopMetal2, TopMetal1
+
+
+def drawn_layers(c) -> set[int]:
+    layout = c.kcl.layout
+    return {
+        layout.get_info(index).layer
+        for index in layout.layer_indexes()
+        if not c.kdb_cell.bbox(index).empty()
+    }
+
+
+def cells_resolved_by_name(flavour: str) -> dict[str, set[int]]:
+    """Cells whose arguments the active PDK resolves by name, built in ``flavour``."""
+    package = FLAVOURS[flavour]
+    package.PDK.activate()
+    straight = gf.get_component("straight", length=7, cross_section="strip")
+    doe = package.cells.pack_doe(doe="bondpad", settings={"diameter": (60.0, 80.0)})
+    c = gf.Component()
+    a = c << gf.get_component("straight", length=10, cross_section="metal_routing")
+    b = c << gf.get_component("straight", length=10, cross_section="metal_routing")
+    b.move((50, 50))
+    route_single(c, a.ports["e2"], b.ports["e1"], cross_section="metal_routing")
+    return {
+        "straight": drawn_layers(straight),
+        "pack_doe": drawn_layers(doe),
+        "route_single": drawn_layers(c),
+    }
+
+
+@pytest.mark.parametrize(
+    "first,second", [("sg13g2", "sg13cmos5l"), ("sg13cmos5l", "sg13g2")]
+)
+def test_flavour_switch_clears_cell_cache(first: str, second: str) -> None:
+    """Same cell name, different geometry per flavour: a switch must rebuild."""
+    cells_resolved_by_name(first)
+    for name, layers in cells_resolved_by_name(second).items():
+        assert TOP_METAL[second] in layers, (name, sorted(layers))
+        if second == "sg13cmos5l":
+            assert not layers & ABSENT_LAYERS.keys(), (name, sorted(layers))
+
+
+@pytest.mark.parametrize(
+    "name, kwargs",
+    [
+        ("NoFillerStack", {"noM5": True}),
+        ("NoFillerStack", {"noTM2": True}),
+        ("cmomi", {"mmax": 5}),
+        ("cmomf", {"mmax": 5}),
+        ("bondpad", {"top_metal": "TM2"}),
+        ("via_stack", {"top_layer": "TopMetal2"}),
+    ],
+)
+def test_absent_metal_rejected(name: str, kwargs: dict) -> None:
+    with pytest.raises(ValueError):
+        getattr(ihp.sg13cmos5l.cells, name)(**kwargs)
