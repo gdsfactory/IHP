@@ -1,17 +1,17 @@
-# tools/palace — capacitance and inductance with Palace
+# tools/palace — capacitance, inductance, IR drop and S-parameters with Palace
 
-Palace config writer (Electrostatic / Magnetostatic), runner and CSV reader for a
+Palace config writer (Electrostatic / Magnetostatic / Driven), runner and CSV reader for a
 `tools.common.geometry.Model3D` built with `conductor_volumes=False` (conductors are holes bounded by their net's
 surface group, the stack's dielectrics are meshed with tetrahedra). Needs `uv sync --extra em`.
 
 | module | public API |
 | --- | --- |
-| `config.py` | `palace_config(model, problem, *, materials, terminals, mesh="model.msh", boundaries=None, order=2, output="postpro") -> dict`, `add_air(model, height)`, `add_outer_boundary(model)`, `add_entity(model, entity, name, kind)`, `material_properties(card)` |
+| `config.py` | `palace_config(model, problem, *, materials, terminals, mesh="model.msh", boundaries=None, order=2, output="postpro", frequencies_Hz=()) -> dict`, `add_air(model, height)`, `add_airbox(model, margin)`, `add_outer_boundary(model)`, `add_entity(model, entity, name, kind)`, `material_properties(card)` |
 | `capacitance.py` | `capacitance(component, flavour, directory, *, nets=None, max_size=4.0, min_size=0.2, margin=10.0, air=10.0, order=2, processes=1) -> (names, C in F)` |
 | `inductance.py` | `inductance(component, flavour, directory, *, ports, nets=None, max_size=8.0, min_size=0.5, margin=40.0, air=40.0, ...) -> (ports, L in H)`, `add_port_face(model, name, corners)` |
 | `run.py` | `run(config_path, *, processes=1) -> output dir`, `solve(model, config, directory, *, max_size, min_size, processes=1)`, `write_mesh(model, path, *, max_size, min_size)` |
 | `ir_drop.py` | `ir_drop(component, flavour, directory, *, source_port, sink_ports, current_A, max_size=2.0, min_size=0.1, ...) -> IRDrop` (mesh, potential per point and per cell, drop in V, resistance in Ω), `conduction_model`, `conduction_config` |
-| `parse.py` | `read_terminal_matrix(path)` (`terminal-C.csv`, `terminal-M.csv`, ...) |
+| `parse.py` | `read_terminal_matrix(path)` (`terminal-C.csv`, `terminal-M.csv`, ...), `read_s_parameters(path) -> skrf.Network` (`port-S.csv`), `read_columns(path)` (any Palace CSV by column name) |
 
 - The box: the stack over the bounding box plus `margin`, and `air` µm of air on top (the stack ends ~2 µm above
   TopMetal2: a boundary there acts as a lid; a 10 µm box halved a 40 µm loop's L).
@@ -26,6 +26,10 @@ surface group, the stack's dielectrics are meshed with tetrahedra). Needs `uv sy
   the sinks' Terminal 2 and every other face `ZeroCharge`; C11 / ε0 is the conductance and the saved potential is
   φ. Exact at DC (a 50-square Metal1 strip: 5.5013 mV for 1 mA vs I · R□(ITF) · squares = 5.5000 mV, 0.8 s). Palace
   has no DC conduction mode, and a near-DC Driven run gives E only (no φ) and needs a return path and ports.
+- Driven: each port is a 50 Ω `LumpedPort` of one or more planar faces (`terminals={"P1": [(face group,
+  "+Y"), ...]}`), port *k* is excitation *k* (the full S matrix), conductors `PEC`, the `outer` group `Absorbing`
+  (order 2). `tools/antenna` adds the far field; the demo notebooks (`docs/palace_demo_*.ipynb`) run CPW and
+  microstrip lines.
 - Materials: εr, loss tangent and conductivity from `ihp.<flavour>.MATERIAL_CARDS`. Mesh: gmsh 2.2, attributes =
   physical-group tags, `Model.L0 = 1e-6` (µm).
 - Schema: the keys used are the same in Palace v0.16 (checked against its `bin/schema` in

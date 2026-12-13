@@ -1,4 +1,4 @@
-"""Palace configuration (JSON) for a :class:`tools.common.geometry.Model3D`: Electrostatic or Magnetostatic.
+"""Palace configuration (JSON) for a :class:`tools.common.geometry.Model3D`: Electrostatic, Magnetostatic or Driven.
 
 Example::
 
@@ -33,6 +33,7 @@ from tools.common.geometry import Model3D, PhysicalGroup
 
 __all__ = [
     "add_air",
+    "add_airbox",
     "add_entity",
     "add_outer_boundary",
     "material_properties",
@@ -47,7 +48,9 @@ LINEAR = {
         "MaxIts": 1000,
     },
     "Magnetostatic": {"Type": "AMS", "KSPType": "CG", "Tol": 1e-8, "MaxIts": 1000},
+    "Driven": {"Type": "Default", "KSPType": "GMRES", "Tol": 1e-8, "MaxIts": 1000},
 }
+PORT_RESISTANCE = 50.0  # Ω, every lumped port's reference
 
 
 def add_entity(
@@ -109,6 +112,28 @@ def add_air(model: Model3D, height: float, material: str = "air") -> Model3D:
     return add_entity(model, box, material, "dielectric", material)
 
 
+def add_airbox(model: Model3D, margin: float, material: str = "air") -> Model3D:
+    """*model* inside a box of air *margin* µm larger on every side (below too) than everything in it.
+
+    The box's faces are then the only outer faces: a far field taken on them sees one homogeneous medium.
+    """
+    gmsh.model.setCurrent(model.name)
+    occ = gmsh.model.occ
+    x0, y0, z0, x1, y1, z1 = gmsh.model.getBoundingBox(-1, -1)
+    box = occ.addBox(
+        x0 - margin,
+        y0 - margin,
+        z0 - margin,
+        x1 - x0 + 2 * margin,
+        y1 - y0 + 2 * margin,
+        z1 - z0 + 2 * margin,
+    )
+    volumes = [(3, tag) for g in model.groups if g.dim == 3 for tag in g.entities]
+    (shell,), _ = occ.cut([(3, box)], volumes, removeTool=False)
+    occ.synchronize()
+    return add_entity(model, shell, material, "dielectric", material)
+
+
 def add_outer_boundary(model: Model3D, name: str = "outer") -> Model3D:
     """*model* plus a 2D group *name* of the faces that bound the dielectric box (not a conductor)."""
     gmsh.model.setCurrent(model.name)
@@ -152,13 +177,17 @@ def palace_config(
     boundaries: dict | None = None,
     order: int = 2,
     output: str = "postpro",
+    frequencies_Hz: tuple[float, ...] = (),
 ) -> dict[str, Any]:
-    """The Palace config dict of *model* for *problem* ``"Electrostatic"`` or ``"Magnetostatic"``.
+    """The Palace config dict of *model* for *problem* ``"Electrostatic"``, ``"Magnetostatic"`` or ``"Driven"``.
 
     - Electrostatic: *terminals* lists the conductor groups (nets), ``Terminal`` 1, 2, ... in that order; the
       ``outer`` group, when present, is ``Ground`` (a stand-in for infinity, *margin* away).
     - Magnetostatic: *terminals* maps a port name to ``(face group, direction)`` (``SurfaceCurrent`` 1, 2, ...);
       every conductor surface and the ``outer`` group are ``PEC``.
+    - Driven: *terminals* maps a port name to its elements, a list of ``(face group, direction)``
+      (``LumpedPort`` 1, 2, ..., 50 Ω, port *k* is excitation *k*: the full S matrix); conductors are ``PEC``, the
+      ``outer`` group ``Absorbing`` (order 2); solved at *frequencies_Hz*.
 
     *materials* is ``ihp.<flavour>.MATERIAL_CARDS`` (each dielectric volume group's material); *boundaries* is merged
     over the generated ``Boundaries``.
@@ -190,12 +219,43 @@ def palace_config(
                 for k, (face, direction) in enumerate(terminals.values(), 1)
             ],
         }
+    elif problem == "Driven":
+        conductors = [
+            g.tag for g in model.groups if g.kind == "conductor" and g.dim == 2
+        ]
+        bounds = {
+            "PEC": {"Attributes": conductors},
+            "LumpedPort": [
+                {
+                    "Index": k,
+                    "R": PORT_RESISTANCE,
+                    "Excitation": k,
+                    "Elements": [
+                        {"Attributes": [groups[face].tag], "Direction": direction}
+                        for face, direction in elements
+                    ],
+                }
+                for k, elements in enumerate(terminals.values(), 1)
+            ],
+        }
+        if outer:
+            bounds["Absorbing"] = {"Attributes": outer, "Order": 2}
     else:
-        raise ValueError(f"problem {problem!r}: 'Electrostatic' or 'Magnetostatic'")
+        raise ValueError(
+            f"problem {problem!r}: 'Electrostatic', 'Magnetostatic' or 'Driven'"
+        )
+    if problem == "Driven":
+        if not frequencies_Hz:
+            raise ValueError("a Driven config needs frequencies_Hz")
+        solver = {
+            "Samples": [{"Type": "Point", "Freq": [f / 1e9 for f in frequencies_Hz]}]
+        }  # GHz
+    else:
+        solver = {"Save": 0}
     return {
         "Problem": {"Type": problem, "Verbose": 2, "Output": output},
         "Model": {"Mesh": mesh, "L0": 1e-6},
         "Domains": {"Materials": domains},
         "Boundaries": {**bounds, **(boundaries or {})},
-        "Solver": {"Order": order, problem: {"Save": 0}, "Linear": LINEAR[problem]},
+        "Solver": {"Order": order, problem: solver, "Linear": LINEAR[problem]},
     }

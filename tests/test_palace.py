@@ -126,7 +126,7 @@ def test_read_terminal_matrix(tmp_path) -> None:
 @pytest.mark.skipif(
     not (SCHEMA and SCHEMA.is_dir()), reason="no Palace config schema installed"
 )
-@pytest.mark.parametrize("problem", ["Electrostatic", "Magnetostatic"])
+@pytest.mark.parametrize("problem", ["Electrostatic", "Magnetostatic", "Driven"])
 def test_config_matches_the_installed_palace_schema(problem) -> None:
     jsonschema = pytest.importorskip("jsonschema")
     from referencing import Registry, Resource
@@ -138,13 +138,26 @@ def test_config_matches_the_installed_palace_schema(problem) -> None:
 
     schema = json.loads((SCHEMA / "config-schema.json").read_text())
     validator = jsonschema.Draft7Validator(schema, registry=Registry(retrieve=retrieve))
-    terminals = (
-        ["bottom", "top"] if problem == "Electrostatic" else {"p": ("outer", "+X")}
-    )
+    terminals = {
+        "Electrostatic": ["bottom", "top"],
+        "Magnetostatic": {"p": ("outer", "+X")},
+        "Driven": {"p": [("outer", "+X")]},
+    }[problem]
     config = palace_config(
         plate_model(),
         problem,
         materials=ihp.sg13g2.MATERIAL_CARDS,
         terminals=terminals,
+        frequencies_Hz=(1e9,),
     )
     assert [error.message for error in validator.iter_errors(config)] == []
+
+
+def test_driven_config_needs_frequencies() -> None:
+    with pytest.raises(ValueError, match="frequencies_Hz"):
+        palace_config(
+            plate_model(),
+            "Driven",
+            materials=ihp.sg13g2.MATERIAL_CARDS,
+            terminals={"p": [("outer", "+X")]},
+        )

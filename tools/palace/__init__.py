@@ -1,1 +1,1 @@
-"""Capacitance and inductance with Palace (Electrostatic / Magnetostatic): config writer, runner, CSV readers."""
+"""Capacitance, inductance, IR drop and S-parameters with Palace: config writer, runner, CSV readers."""
