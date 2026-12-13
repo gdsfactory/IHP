@@ -4,7 +4,7 @@ from typing import Literal
 
 import gdsfactory as gf
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import dantenna as dantennaIHP
 from .ihp_pycell import dpantenna as dpantennaIHP
 from .utils import *

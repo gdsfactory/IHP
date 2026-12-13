@@ -4,7 +4,7 @@ from typing import Literal
 
 import gdsfactory as gf
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import CbResCalc, CbResCurrent, eng_string_to_float
 from .ihp_pycell import rhigh as rhighIHP
 from .ihp_pycell import rppd as rppdIHP

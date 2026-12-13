@@ -4,7 +4,7 @@ from typing import Literal
 
 import gdsfactory as gf
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import CbTapCalc, eng_string_to_float
 from .ihp_pycell import esd as esdIHP
 from .ihp_pycell import ntap1 as ntap1IHP

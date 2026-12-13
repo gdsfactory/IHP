@@ -167,7 +167,7 @@ def pack_doe_grid(
 
 
 if __name__ == "__main__":
-    from ihp import PDK
+    from ihp.sg13g2 import PDK
 
     PDK.activate()
     c = add_pads_top()

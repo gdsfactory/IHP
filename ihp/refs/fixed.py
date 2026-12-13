@@ -5,7 +5,7 @@ from functools import partial
 
 import gdsfactory as gf
 
-from ..config import PATH
+from ihp.sg13g2.config import PATH
 
 
 def _safe_add_ports_from_markers(component, pin_layer, port_layer):
@@ -918,7 +918,7 @@ def sealring_corner_CDNS_675179387641() -> gf.Component:
 
 
 if __name__ == "__main__":
-    from ihp import PDK
+    from ihp.sg13g2 import PDK
 
     PDK.activate()
     # c = sealring_corner_CDNS_675179387641()

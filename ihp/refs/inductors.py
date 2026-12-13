@@ -2,7 +2,7 @@ from typing import Literal
 
 import gdsfactory as gf
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import inductor2 as inductor2IHP
 from .ihp_pycell import inductor3 as inductor3IHP
 from .utils import *
