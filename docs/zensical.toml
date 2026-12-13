@@ -10,6 +10,10 @@ nav = [
     { "Gap Analysis" = "gap_analysis.md" },
     { "Changelog" = "changelog.md" }
   ] },
+  { "Simulation" = [
+    { "Palace CPW Demo" = "palace_demo_cpw.md" },
+    { "Palace Microstrip Demo" = "palace_demo_microstrip.md" }
+  ] },
   { "Examples" = [
     { "SPICE to pic.yml" = "examples/spice_to_yml.md" },
     { "SPICE + GDS to pic.yml" = "examples/spice_and_gds_to_yml.md" },

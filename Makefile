@@ -82,15 +82,22 @@ notebooks:
 	@if [ "$$(uname -s)" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libglu1-mesa libgl1 libegl1 libosmesa6 2>/dev/null; fi
 	@failed=0; \
 	for notebook in \
+		docs/palace_demo_cpw.ipynb \
+		docs/palace_demo_microstrip.ipynb \
 		examples/design_examples/spice_to_yml/spice_to_yml.ipynb \
 		examples/design_examples/spice_and_gds_to_yml/spice_and_gds_to_yml.ipynb \
 		examples/design_examples/ihp_160g_lna/design_data/factory/lna_notebook.ipynb; do \
 		echo "Executing $$notebook"; \
-		VTK_DEFAULT_RENDER_WINDOW_OFFSCREEN=1 uv run --extra docs jupyter nbconvert --to notebook --execute \
+		VTK_DEFAULT_RENDER_WINDOW_OFFSCREEN=1 uv run --extra docs --extra em jupyter nbconvert --to notebook --execute \
 			--ExecutePreprocessor.timeout=600 \
 			--output-dir /tmp/ihp-notebooks "$$notebook" || failed=1; \
 	done; \
 	exit $$failed
+	uv run --extra docs jupyter nbconvert --to markdown \
+		--output-dir docs \
+		/tmp/ihp-notebooks/palace_demo_cpw.ipynb \
+		/tmp/ihp-notebooks/palace_demo_microstrip.ipynb
+	uv run python docs/hooks.py docs/palace_demo_cpw.md docs/palace_demo_microstrip.md
 	mkdir -p docs/examples
 	uv run --extra docs jupyter nbconvert --to markdown \
 		--output-dir docs/examples \
