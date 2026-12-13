@@ -1,6 +1,6 @@
 install:
 	uv venv --python 3.12
-	uv sync --extra docs --extra dev
+	uv sync --extra docs --extra dev --extra em
 
 rm-samples:
 	rm -rf ihp/sg13g2/samples
