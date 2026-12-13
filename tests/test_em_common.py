@@ -11,11 +11,27 @@ import ihp.sg13g2
 gmsh = pytest.importorskip("gmsh")
 pytest.importorskip("meshio")
 
-from tools.common.geometry import build_model, conductor_polygons, mesh  # noqa: E402
+from gdsfactory.technology import LogicalLayer  # noqa: E402
+
+from tools.common.geometry import (  # noqa: E402
+    build_model,
+    conductor_polygons,
+    layer_polygons,
+    mesh,
+    reset,
+)
 from tools.common.nets import extract_nets, nets_for_ports  # noqa: E402
 
 LAYER = ihp.sg13g2.LAYER
 STACK = ihp.sg13g2.LAYER_STACK.layers
+
+
+@pytest.fixture(autouse=True)
+def gmsh_session():
+    """Each test starts and ends with an empty gmsh session."""
+    reset()
+    yield
+    reset()
 
 
 def parallel_plate() -> gf.Component:
@@ -104,3 +120,63 @@ def test_build_cmos5l_without_top_metal2() -> None:
     names = {g.name for g in model.groups}
     assert "metal3" in names
     assert not any("topmetal2" in name for name in names)
+
+
+def test_passivation_has_the_pad_opening() -> None:
+    """The passivation slabs leave out the bondpad's Passiv opening (background_exclude_layers)."""
+    component = ihp.sg13g2.cells.bondpad()
+    margin = 5.0
+    model = build_model(component, "sg13g2", margin=margin)
+    (nitride,) = [g for g in model.groups if g.name == "si3n4_sg13g2_passivation"]
+    level = STACK["passivation_nitride"]
+    bbox = component.dbbox()
+    slab = (bbox.width() + 2 * margin) * (bbox.height() + 2 * margin)
+    opening = sum(
+        p.area
+        for p in layer_polygons(component, LogicalLayer(layer=LAYER.Passivdrawing))
+    )
+    assert opening > 1000  # um^2: the 80 um octagon's opening
+    expected = (slab - opening) * level.thickness
+    assert volume(model, nitride) == pytest.approx(expected, rel=1e-6)
+    z = level.zmin + level.thickness / 2
+    assert not any(gmsh.model.isInside(3, tag, [0, 0, z]) for tag in nitride.entities)
+
+
+def test_surfaces_only_with_nets() -> None:
+    """conductor_volumes=False: each net is its outer faces (dim 2), the dielectric keeps the holes."""
+    component = parallel_plate()
+    nets = extract_nets(component, "sg13g2")
+    model = build_model(component, "sg13g2", nets=nets, conductor_volumes=False)
+    conductors = {(g.name, g.dim) for g in model.groups if g.kind == "conductor"}
+    assert conductors == {("bottom", 2), ("top", 2)}
+    assert {"sio2"} <= {g.name for g in model.groups if g.kind == "dielectric"}
+    assert len(
+        mesh(model, max_size=4.0, min_size=0.5, dim=2).get_cells_type("triangle")
+    )
+
+
+def test_no_dielectrics_with_nets() -> None:
+    component = parallel_plate()
+    nets = extract_nets(component, "sg13g2")
+    model = build_model(component, "sg13g2", nets=nets, dielectrics=False)
+    assert {g.kind for g in model.groups} == {"conductor"}
+    assert {g.name for g in model.groups} == {
+        "bottom",
+        "bottom/surface",
+        "top",
+        "top/surface",
+    }
+
+
+def test_same_component_name_gets_two_models() -> None:
+    first = build_model(parallel_plate(), "sg13g2", dielectrics=False)
+    second = build_model(parallel_plate(), "sg13g2", dielectrics=False)
+    assert first.name != second.name
+    assert gmsh.model.list()[-2:] == [first.name, second.name]
+
+
+def test_mesh_restores_the_session_sizes() -> None:
+    model = build_model(parallel_plate(), "sg13g2", dielectrics=False)
+    before = gmsh.option.getNumber("Mesh.MeshSizeMax")
+    mesh(model, max_size=2.0, min_size=0.5, dim=2)
+    assert gmsh.option.getNumber("Mesh.MeshSizeMax") == before

@@ -15,12 +15,21 @@ Every conducting level (``layer_type`` conductor or via) is its polygons extrude
 ``zmin + thickness``; every background level (on ``WAFER``) is the layout's bounding box plus *margin*, minus its
 ``background_exclude_layers``; patterned dielectric levels (MIM dielectric, SalBlock...) are extruded like the
 conductors. Everything is fragmented together so the interfaces conform, and an overlap goes to the level with the
-lowest ``mesh_order``. Semiconductor levels (wells, implants) are left out.
+lowest ``mesh_order``.
+
+What the model contains: interconnect only. The metals, vias, TopMetals, MIM and resistor/heater levels, and Cont,
+which ends on Activ; Activ and GatPoly are present as drawn (as plain conductors, grouped by level when gflvs does
+not trace them). What it omits: wells, implants and junctions (semiconductor levels), so there are no device
+terminals: a transistor or diode is just the shapes of its layers, not a port. Use the layout's ports
+(``tools.common.nets.nets_for_ports``) for terminals.
+
+gmsh is one global session: each :func:`build_model` adds a uniquely named model to it; :func:`reset` clears it.
 """
 
 from __future__ import annotations
 
 import importlib
+import itertools
 import tempfile
 from collections import defaultdict
 from collections.abc import Iterable
@@ -41,8 +50,15 @@ __all__ = [
     "PhysicalGroup",
     "build_model",
     "conductor_polygons",
+    "layer_polygons",
     "mesh",
+    "reset",
 ]
+# layer_stack, extrude and level_pieces are public steps of build_model, left out of __all__: not an entry point.
+
+MODEL_NUMBERS = itertools.count(
+    1
+)  # model names: component name + a number, unique within the session
 
 CONDUCTING = ("conductor", "via")
 
@@ -64,11 +80,20 @@ class PhysicalGroup:
 
 @dataclass(frozen=True)
 class Model3D:
-    """The gmsh model *name* (in the global gmsh session), its physical groups and the stack it was built from."""
+    """The gmsh model *name* (in the global gmsh session), its physical groups and the stack it was built from.
+
+    *name* is ``"<component name>#<n>"``: two components of the same name get two models.
+    """
 
     name: str
     groups: list[PhysicalGroup]
     stack: LayerStack
+
+
+def reset() -> None:
+    """Finalize the gmsh session, dropping every model; the next :func:`build_model` starts a new one."""
+    if gmsh.isInitialized():
+        gmsh.finalize()
 
 
 def layer_stack(flavour: str) -> LayerStack:
@@ -109,19 +134,27 @@ def conductor_polygons(
 
 
 def extrude(polygon: Polygon, zmin: float, thickness: float) -> list[int]:
-    """OCC volume tags of *polygon* (holes kept) extruded from *zmin* by *thickness*."""
+    """OCC volume tags of *polygon* extruded from *zmin* by *thickness*: its outline's prism minus its holes'.
+
+    The holes are cut, not passed as hole loops of one plane surface: OCC adds such a hole to the area when the
+    loops wind in opposite directions (shapely's do), which gives solids of wrong, even negative, volume.
+    """
     occ = gmsh.model.occ
 
-    def loop(ring) -> int:
+    def prism(ring) -> tuple[int, int]:
         points = [occ.addPoint(x, y, zmin) for x, y in list(ring.coords)[:-1]]
         lines = [occ.addLine(a, b) for a, b in zip(points, points[1:] + points[:1])]
-        return occ.addCurveLoop(lines)
+        surface = occ.addPlaneSurface([occ.addCurveLoop(lines)])
+        (volume,) = [
+            d_t for d_t in occ.extrude([(2, surface)], 0, 0, thickness) if d_t[0] == 3
+        ]
+        return volume
 
-    loops = [loop(polygon.exterior)] + [loop(ring) for ring in polygon.interiors]
-    surface = occ.addPlaneSurface(loops)
-    return [
-        tag for dim, tag in occ.extrude([(2, surface)], 0, 0, thickness) if dim == 3
-    ]
+    outline = prism(polygon.exterior)
+    if not polygon.interiors:
+        return [outline[1]]
+    solids, _ = occ.cut([outline], [prism(ring) for ring in polygon.interiors])
+    return [tag for _, tag in solids]
 
 
 def level_pieces(
@@ -169,12 +202,11 @@ def build_model(
     """
     stack = layer_stack(flavour)
     if not gmsh.isInitialized():
+        # interruptible=False: gmsh would install a SIGINT handler, which only works from the main thread
         gmsh.initialize(interruptible=False)
         gmsh.option.setNumber("General.Terminal", 0)
-    if component.name in gmsh.model.list():
-        gmsh.model.setCurrent(component.name)
-        gmsh.model.remove()
-    gmsh.model.add(component.name)
+    name = f"{component.name}#{next(MODEL_NUMBERS)}"
+    gmsh.model.add(name)
     occ = gmsh.model.occ
 
     bbox = component.dbbox()
@@ -183,16 +215,19 @@ def build_model(
     )
     # (group name, kind, material, mesh_order) of every extruded volume
     owners: dict[int, tuple[str, str, str, int]] = {}
-    for name, level in stack.layers.items():
+    for level_name, level in stack.layers.items():
         layer_type = level.info.get("layer_type")
         kind = "conductor" if layer_type in CONDUCTING else "dielectric"
         if layer_type == "semiconductor" or (kind == "dielectric" and not dielectrics):
             continue
-        for owner, polygon in level_pieces(component, name, level, nets, background):
+        for owner, polygon in level_pieces(
+            component, level_name, level, nets, background
+        ):
             for tag in extrude(polygon, level.zmin, level.thickness):
                 owners[tag] = (owner, kind, level.material, level.mesh_order)
 
     inputs = [(3, tag) for tag in owners]
+    # one volume has nothing to conform to (and OCC fragment wants two): it is its own only piece
     _, children = occ.fragment(inputs, []) if len(inputs) > 1 else (inputs, [inputs])
     occ.synchronize()
     piece_owner: dict[int, tuple[str, str, str, int]] = {}  # lowest mesh_order wins
@@ -230,7 +265,7 @@ def build_model(
             occ.remove(volumes)  # keeps the faces: the dielectric around shares them
             add(owner, 2, faces, kind, material)
     occ.synchronize()
-    return Model3D(component.name, groups, stack)
+    return Model3D(name, groups, stack)
 
 
 def mesh(
@@ -243,11 +278,17 @@ def mesh(
     """
     gmsh.model.setCurrent(model.name)
     gmsh.model.mesh.clear()
-    gmsh.option.setNumber("Mesh.MeshSizeMax", max_size)
-    gmsh.option.setNumber("Mesh.MeshSizeMin", min_size)
-    gmsh.model.mesh.generate(dim)
+    sizes = {"Mesh.MeshSizeMax": max_size, "Mesh.MeshSizeMin": min_size}
+    previous = {option: gmsh.option.getNumber(option) for option in sizes}
+    try:
+        for option, value in sizes.items():
+            gmsh.option.setNumber(option, value)
+        gmsh.model.mesh.generate(dim)
+    finally:  # the session's sizes are global: leave them as they were
+        for option, value in previous.items():
+            gmsh.option.setNumber(option, value)
     with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / f"{model.name}.msh"
+        path = Path(directory) / "model.msh"
         gmsh.write(str(path))
         result = meshio.read(path)
     result.cell_sets = {}  # meshio's entity sets index cells gmsh did not save; cell_data has the groups
