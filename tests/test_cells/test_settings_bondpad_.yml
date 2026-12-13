@@ -4,12 +4,12 @@ info:
   top_metal: TM2
 name: bondpad_Soctagon_D80_STrue_FCFalse_H1_TMTM2_BM3_AFEFals_6f3da63a
 ports:
-  pad:
+  PAD:
     center:
     - 0
     - 0
     layer: TopMetal2pin
-    name: pad
+    name: PAD
     orientation: 0
     port_type: electrical
     width: 80

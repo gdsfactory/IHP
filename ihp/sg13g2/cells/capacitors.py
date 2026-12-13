@@ -768,8 +768,8 @@ def rfcmim(
     """Create an RF MIM capacitor in a p+ ground ring (upstream ``rfcmim`` PyCell).
 
     The MIM spans (0, 0)-(length, width). PLUS is a TopMetal1 feed to the
-    left, MINUS a Metal5 feed to the right, and TIE_LOW the bottom side of
-    the Metal1/Activ/pSD ground ring.
+    left, MINUS a Metal5 feed to the right, and BN (the ``cap_rfcmim`` subckt
+    pin ``bn``) the bottom side of the Metal1/Activ/pSD ground ring.
 
     Args:
         width: MIM width (y) in micrometers.
@@ -857,7 +857,7 @@ def rfcmim(
     ports = (
         ("PLUS", (-5.6, feedoy + wf / 2), wf, 180, layer_topmetal1pin),
         ("MINUS", (lu + 5.6, feedoy + wf / 2), wf, 0, layer_metal5pin),
-        ("TIE_LOW", (lu / 2, -5.6), lu + 11.2, 270, layer_metal1pin),
+        ("BN", (lu / 2, -5.6), lu + 11.2, 270, layer_metal1pin),
     )
     for name, center, port_width, orientation, layer in ports:
         c.add_port(
@@ -879,7 +879,7 @@ def rfcmim(
 
     add_electrical_pins(
         c,
-        port_pin_mapping={"MINUS": ["MINUS"], "PLUS": ["PLUS"], "TIE_LOW": ["TIE_LOW"]},
+        port_pin_mapping={"MINUS": ["MINUS"], "PLUS": ["PLUS"], "BN": ["BN"]},
     )
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c

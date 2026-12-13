@@ -144,7 +144,7 @@ def add_bondpad(
     ``metals[-1]``; with ``stack`` the metals from ``bottom_index`` (1-based,
     clamped below the pad) draw rings of width ``stripe``, and ring
     ``metals[i]`` connects to the next metal through ``cuts[i]`` =
-    ``(cut layer, cut size, cut distance)``. Adds the ``pad`` port. See
+    ``(cut layer, cut size, cut distance)``. Adds the ``PAD`` port (the upstream ``padPin`` and the ``bondpad PAD`` subckt pin). See
     :func:`bondpad` for the other arguments.
     """
     if shape not in ("octagon", "square", "circle"):
@@ -273,7 +273,7 @@ def add_bondpad(
                     add_box(c, cut, x, y, x + vs, y + vs)
 
     c.add_port(
-        name="pad",
+        name="PAD",
         center=(0, 0),
         width=2 * radx,
         orientation=0,
@@ -346,7 +346,7 @@ def bondpad(
     c.info["shape"] = shape
     c.info["diameter"] = diameter
     c.info["top_metal"] = top_metal
-    add_electrical_pins(c, port_pin_mapping={"pad": ["pad"]})
+    add_electrical_pins(c, port_pin_mapping={"PAD": ["PAD"]})
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c
 
@@ -382,7 +382,7 @@ def bondpad_array(
             center=(i * pad_pitch, 0),
             width=pad_diameter,
             orientation=0,
-            layer=pad.ports["pad"].layer,
+            layer=pad.ports["PAD"].layer,
             port_type="electrical",
         )
 

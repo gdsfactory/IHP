@@ -5,6 +5,15 @@ info:
   width: 7
 name: rfcmim_W7_L7_W2_LPPWellblock_LMMetal5drawing_LMMIMdrawi_c0a93bed
 ports:
+  BN:
+    center:
+    - 3.5
+    - -5.6
+    layer: Metal1pin
+    name: BN
+    orientation: 270
+    port_type: electrical
+    width: 18.2
   MINUS:
     center:
     - 12.6
@@ -23,15 +32,6 @@ ports:
     orientation: 180
     port_type: electrical
     width: 2
-  TIE_LOW:
-    center:
-    - 3.5
-    - -5.6
-    layer: Metal1pin
-    name: TIE_LOW
-    orientation: 270
-    port_type: electrical
-    width: 18.2
 settings:
   layer_activ: Activdrawing
   layer_cont: Contdrawing
