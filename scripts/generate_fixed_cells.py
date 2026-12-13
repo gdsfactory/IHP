@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import re
 import subprocess
 from pathlib import Path
 
@@ -84,9 +85,13 @@ def stdcell_family(flavour: str, name: str) -> str:
 
 
 def pycell_names(flavour: str) -> set[str]:
-    """Return the upstream PyCell names (``ihp/<name>_code.py`` modules)."""
+    """Return the upstream PyCell names: ``*_code.py`` stems and their classes."""
     lib = REPO / "ihp" / "refs" / f"{flavour}_pycell_lib" / "ihp"
-    return {p.name.removesuffix("_code.py") for p in lib.glob("*_code.py")}
+    names = set()
+    for path in lib.glob("*_code.py"):
+        names.add(path.name.removesuffix("_code.py"))
+        names.update(re.findall(r"^class (\w+)", path.read_text(), re.MULTILINE))
+    return names
 
 
 def pr_cells(flavour: str) -> list[str]:

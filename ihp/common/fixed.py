@@ -75,7 +75,7 @@ def labelled_pins(
         for label, point in texts(cell, f"{metal}text")
     ]
     if not labels:
-        # "key=value" TEXT labels (e.g. "layer=M1", "l=1p") are properties, not nets.
+        # Skip "key=value" property annotations (e.g. "layer=M1", "net=NoName").
         labels = [
             (label, point, list(boxes))
             for label, point in texts(cell, "TEXTdrawing")

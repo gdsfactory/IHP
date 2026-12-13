@@ -16,8 +16,9 @@ from ihp.sg13g2.config import PATH
 
 LEF = PATH.module / "lef"
 
-# Top cells of sg13g2_pr.oas that are neither upstream PyCells, nor wrapped
-# elsewhere (diodevdd_*/diodevss_* in esd.py), nor helpers (colors_and_stipples).
+# Top cells of sg13g2_pr.oas that are neither upstream PyCells (``*_code.py``
+# stems or their classes), nor wrapped elsewhere (diodevdd_*/diodevss_* in
+# esd.py), nor helpers (colors_and_stipples).
 PR_CELLS = [
     "L2_IND_LVS",
     "ViaStack",
@@ -29,7 +30,6 @@ PR_CELLS = [
     "nmoscl_4",
     "ntap",
     "ptap",
-    "schottky_nbl1",
     "scr1",
     "sealring_complete",
 ]

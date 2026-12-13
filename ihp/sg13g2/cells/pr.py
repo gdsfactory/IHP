@@ -71,12 +71,6 @@ def ptap() -> gf.Component:
 
 
 @gf.cell(tags=["IHP", "pr"])
-def schottky_nbl1() -> gf.Component:
-    """Returns schottky_nbl1 fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "schottky_nbl1", PR_METALS)
-
-
-@gf.cell(tags=["IHP", "pr"])
 def scr1() -> gf.Component:
     """Returns scr1 fixed cell."""
     return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "scr1", PR_METALS)
