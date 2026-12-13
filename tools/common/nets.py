@@ -24,7 +24,7 @@ import gflvs
 import shapely
 from shapely.geometry import Point, Polygon
 
-__all__ = ["Nets", "Terminal", "extract_nets"]
+__all__ = ["Nets", "Terminal", "extract_nets", "nets_for_ports"]
 
 # a port this close (µm) to a net's polygons lands on it: ports sit on polygon edges
 PORT_TOLERANCE_UM = 1e-3
@@ -136,3 +136,11 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
         if net is not None:
             terminals[port.name] = Terminal(net, layer, tuple(port.center))
     return Nets(nets, terminals)
+
+
+def nets_for_ports(component: gf.Component, flavour: str) -> dict[str, str]:
+    """Port name -> the extracted net it lands on (see :func:`extract_nets`; ports on no net are left out)."""
+    return {
+        port: terminal.net
+        for port, terminal in extract_nets(component, flavour).terminals.items()
+    }
