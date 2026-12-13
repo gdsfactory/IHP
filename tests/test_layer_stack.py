@@ -315,3 +315,14 @@ def test_sg13cmos5l_has_no_absent_levels():
     absent = {"via4", "metal5", "mim_diel", "mim", "vmim", "topvia2", "topmetal2"}
     assert not absent & levels.keys()
     assert not [n for n in ihp.sg13cmos5l.PDK.material_cards if "sg13g2" in n]
+
+
+def test_waveguide_geometry_from_z():
+    from ihp.sg13g2.cells.waveguides import _get_stack_geometry
+
+    ihp.sg13g2.PDK.activate()
+    # Metal1 top 1.46 to TopMetal2 bottom 11.23; the MIM is not counted.
+    assert _get_stack_geometry("topmetal2_routing", "metal1_routing") == (
+        pytest.approx(9.77),
+        3.0,
+    )

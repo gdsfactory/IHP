@@ -60,16 +60,12 @@ def _calculate_effective_dielectric_constant(
     h_p, t = _get_stack_geometry(signal_cross_section, ground_cross_section)
 
     # calculate distance from signal layer to surface
-    signal_layer_name = signal_cross_section.split("_")[0]
-    if signal_layer_name == "topmetal2":
-        h_above = 1.5  # passivation/overcoat estimate for topmost metal
-    else:
-        layers = gf.get_active_pdk().get_layer_stack().layers
-        signal = layers[signal_layer_name]
-        passivation = layers["passivation_nitride"]
-        h_above = (passivation.zmin + passivation.thickness) - (
-            signal.zmin + signal.thickness
-        )
+    layers = gf.get_active_pdk().get_layer_stack().layers
+    signal = layers[signal_cross_section.split("_")[0]]
+    passivation = layers["passivation_nitride"]
+    h_above = (passivation.zmin + passivation.thickness) - (
+        signal.zmin + signal.thickness
+    )
 
     e_eff = e_r * (1 - exp(-1.55 * (h_p + t + h_above) / h_p))
 
