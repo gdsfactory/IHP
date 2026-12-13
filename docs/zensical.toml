@@ -7,6 +7,7 @@ nav = [
   { "Reference" = [
     { "Cells" = "cells.md" },
     { "Layer Stack" = "layer_stack.md" },
+    { "Gap Analysis" = "gap_analysis.md" },
     { "Changelog" = "changelog.md" }
   ] },
   { "Simulation" = [
