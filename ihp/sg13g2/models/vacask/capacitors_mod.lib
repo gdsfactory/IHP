@@ -7,8 +7,8 @@ model capacitors_mod_default_mod_c sp_capacitor
 model capacitors_mod_default_mod_l sp_inductor
 model capacitors_mod_default_mod_r sp_resistor
 
-//******************************************************************************* 
-//*                                                                             * 
+//*******************************************************************************
+//*                                                                             *
 //* Copyright 2023 IHP PDK Authors                                              *
 //*                                                                             *
 //* Licensed under the Apache License, Version 2.0 (the "License");             *
@@ -23,7 +23,7 @@ model capacitors_mod_default_mod_r sp_resistor
 //* See the License for the specific language governing permissions and         *
 //* limitations under the License.                                              *
 //*                                                                             *
-//******************************************************************************* 
+//*******************************************************************************
 
 //*******************************************************************************
 //* Interdigitated MoM capacitor (cap_cmomi): OSDI compact-model wrapper subckt.
@@ -91,7 +91,7 @@ parameters m=1
 ncap (plus minus 0) cap_cmomi_mod (
   w=w l=l mmin=mmin mmax=mmax feed=feed subblock=subblock $mfactor=m
 )
-model cap_cmomi_mod cap_cmomi 
+model cap_cmomi_mod cap_cmomi
 ends
 
 //*******************************************************************************
@@ -164,11 +164,11 @@ parameters m=1
 ncap (plus minus) cap_cmomf_mod (
   w=w l=l mmin=mmin mmax=mmax subblock=subblock $mfactor=m
 )
-model cap_cmomf_mod cap_cmomf 
+model cap_cmomf_mod cap_cmomf
 ends
 
 //*******************************************************************************
-//* parasitics 
+//* parasitics
 //*******************************************************************************
 
 //* SiO2: only area cap., prozess tol. cap_cpara
@@ -190,10 +190,10 @@ ends
 
 
 //*******************************************************************************
-//* cmim 
+//* cmim
 //*******************************************************************************
 
-model cmim_core sp_capacitor ( 
+model cmim_core sp_capacitor (
   tc1=3.6e-6 tc2=2e-9 tnom=27 cj=cap_carea cjsw=40e-18
 )
 
@@ -218,7 +218,7 @@ ends
 
 
 //*******************************************************************************
-//* rfcmim 
+//* rfcmim
 //*******************************************************************************
 
 //* subcircuit for rfcmim

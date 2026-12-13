@@ -6,13 +6,13 @@ include "sg13g2_vacask_common.lib"
 //*#######################################################################
 //*
 //* Copyright 2023 IHP PDK Authors
-//* 
+//*
 //* Licensed under the Apache License, Version 2.0 (the "License");
 //* you may not use this file except in compliance with the License.
 //* You may obtain a copy of the License at
-//* 
+//*
 //*    https://www.apache.org/licenses/LICENSE-2.0
-//* 
+//*
 //* Unless required by applicable law or agreed to in writing, software
 //* distributed under the License is distributed on an "AS IS" BASIS,
 //* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -40,16 +40,16 @@ include "sg13g2_vacask_common.lib"
 
 //*########################## dantenna models ############################
 
-model darea sp_diode ( 
+model darea sp_diode (
   tnom=27 is=2.315e-019 n=1.009 ik=1.434e-007 rs=2.193e+005 cj0=9.371e-016
   m=0.3036 vj=0.696 fc=0.5 bv=11.64 ibv=3.458e-007 tlev=1 tcv=-0.001
   isr=7.413e-019 xti=5.039 eg=1.20 trs=0 trs2=0 tt=7.009e-007
 )
-model dperim sp_diode ( 
+model dperim sp_diode (
   tnom=27 is=3.851e-021 n=1.022 rs=1.688e+006 ik=7.838e-008 isr=1.011e-017 xti=3
   bv=31.86 ibv=6.115e-014 cj0=1.821e-017 m=0.01923 vj=0.598 eg=1.20 tt=7.009e-007
 )
-model dcorner sp_diode ( 
+model dcorner sp_diode (
   tnom=27 is=6.502e-021 n=1 rs=4.857e+005 ik=1e-006 isr=0 xti=3 bv=11.64
   ibv=3.458e-007 cj0=5e-18 m=0.5 vj=0.7 eg=1.20
 )
@@ -85,17 +85,17 @@ ends
 
 //*########################## dpantenna models ###########################
 
-model dparea sp_diode ( 
+model dparea sp_diode (
   tnom=27 is=8.569e-020 n=1.003 ik=2.957e-007 rs=1.728e+005 cj0=8.252e-016
   m=0.3171 vj=0.6628 fc=0.5 bv=12.14 ibv=1e-006 tlev=1 tcv=-0.001 isr=2.421e-019
   xti=4.56 eg=1.20 trs=0 trs2=0 tt=1e-012
 )
-model dpperim sp_diode ( 
+model dpperim sp_diode (
   tnom=27 is=1.186e-020 n=1.006 rs=1.577e+006 ik=2.158e-008 isr=7.211e-018
   xti=4.118 bv=27.26 ibv=1.832e-011 cj0=3.657e-017 m=0.1512 vj=0.5241 eg=1.20
   tt=1e-012
 )
-model dpcorner sp_diode ( 
+model dpcorner sp_diode (
   tnom=27 is=6.965e-021 n=1 rs=4.734e+005 ik=1.19e-008 isr=0 xti=3 cj0=3e-18
   m=0.5 vj=0.7 eg=1.20
 )

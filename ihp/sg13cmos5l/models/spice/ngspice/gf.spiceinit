@@ -1,6 +1,21 @@
-* ngspice init for the gdsfactory IHP PDK (replaces upstream's $PDK_ROOT-based .spiceinit).
-* Paths are relative to this directory: run ngspice from here (the OSDI files are
-* built by `make osdi` into ../../vacask/osdi).
+* ngspice OSDI list for the gdsfactory IHP PDK (replaces upstream's $PDK_ROOT-based .spiceinit).
+*
+* ngspice only auto-loads ./.spiceinit (upstream's, which needs $PDK_ROOT), so this
+* file is NOT picked up automatically. Paths are relative to THIS directory; build
+* the OSDI files first with `make osdi`. Working invocation, from this directory:
+*
+*   ngspice -n -b deck.cir        (-n skips the upstream .spiceinit)
+*
+* with each `osdi` line below repeated as `pre_osdi` in the deck's control block
+* (pre_osdi runs before the netlist is parsed, which model lookup needs):
+*
+*   .control
+*   pre_osdi ../../vacask/osdi/psp103.osdi
+*   ...
+*   .endc
+*
+* tests/test_model_libraries.py generates exactly that from the lines below.
+* Interactive ngspice (run from this directory) can use the lines as written.
 
 setcs sourcepath = ( $sourcepath . local )
 

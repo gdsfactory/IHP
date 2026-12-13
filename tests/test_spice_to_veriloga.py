@@ -32,9 +32,7 @@ def test_esd_subckts_become_modules() -> None:
 
 def test_cli_writes_va(tmp_path: Path) -> None:
     out = tmp_path / "esd.va"
-    subprocess.run(
-        [sys.executable, str(SCRIPT), str(ESD_LIB), str(out)], check=True
-    )
+    subprocess.run([sys.executable, str(SCRIPT), str(ESD_LIB), str(out)], check=True)
     assert "module diodevdd_2kv" in out.read_text()
 
 
