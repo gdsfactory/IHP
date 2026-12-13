@@ -1,15 +1,16 @@
 """Capacitor components for IHP PDK."""
 
+import math
+
 import gdsfactory as gf
 from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
-from numpy import floor
 
 from ihp.sg13g2 import tech
-from ihp.sg13g2.cells.passives import guard_ring
-from ihp.sg13g2.cells.via_stacks import via_array, via_stack
+from ihp.sg13g2.cells.bjt_transistors import contactArray
+from ihp.sg13g2.cells.via_stacks import via_stack
 from ihp.sg13g2.tech import CbCapCalc
 
 _XS = "metal1_routing"
@@ -317,6 +318,69 @@ def cmom(
     return c
 
 
+# Upstream sg13g2_tech.json design rules used by the MIM PyCells.
+MIM_RULES = {"Mim_c": 0.6, "Mim_d": 0.36, "TV1_a": 0.42, "TV1_d": 0.42, "TM1_a": 1.64}
+VMIM_SPACE = 0.84  # hard-coded Vmim pitch spacing in cmim_code.generateVias
+
+
+def grid_fix(x: float) -> float:
+    """Upstream ``GridFix``: floor to the 5 nm grid."""
+    grid = tech.TECH.grid
+    return math.floor(x / grid + tech.TECH.epsilon) * grid
+
+
+def mim_plates(
+    c: Component,
+    width: float,
+    length: float,
+    layer_metal5: LayerSpec,
+    layer_mim: LayerSpec,
+    layer_vmim: LayerSpec,
+    layer_topmetal1: LayerSpec,
+) -> gf.kdb.DBox:
+    """Draw the MIM, Metal5, Vmim array and TopMetal1 of a MIM capacitor.
+
+    Ports upstream ``cmim_code.genDeviceLayout``/``generateVias``. Returns
+    the TopMetal1 box.
+    """
+    eps = tech.TECH.epsilon
+    over, size, space = MIM_RULES["Mim_d"], MIM_RULES["TV1_a"], VMIM_SPACE
+
+    nx = math.floor((width - 2 * over + space) / (size + space) + eps)
+    xoffset = grid_fix((width - (nx * (size + space) - space + 2 * over)) / 2)
+    ny = math.floor((length - 2 * over + space) / (size + space) + eps)
+    yoffset = grid_fix((length - (ny * (size + space) - space + 2 * over)) / 2)
+
+    y = over + yoffset
+    while y + size + over <= length + eps:
+        x = over + xoffset
+        while x + size + over <= width + eps:
+            c.add_polygon(
+                gf.kdb.DPolygon(gf.kdb.DBox(x, y, x + size, y + size)), layer=layer_vmim
+            )
+            x += size + space
+        y += size + space
+    x2 = x + MIM_RULES["TV1_d"] - space
+    y2 = y + MIM_RULES["TV1_d"] - space
+    x1 = over - MIM_RULES["TV1_d"] + xoffset
+    y1 = over - MIM_RULES["TV1_d"] + yoffset
+
+    tm1 = MIM_RULES["TM1_a"]
+    tm1_x1 = grid_fix((width - tm1) / 2)
+    tm1_y1 = grid_fix((length - tm1) / 2)
+    top = gf.kdb.DBox(
+        min(x1, tm1_x1), min(y1, tm1_y1), max(x2, tm1_x1 + tm1), max(y2, tm1_y1 + tm1)
+    )
+    enc = MIM_RULES["Mim_c"]
+    c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(0, 0, width, length)), layer=layer_mim)
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-enc, -enc, width + enc, length + enc)),
+        layer=layer_metal5,
+    )
+    c.add_polygon(gf.kdb.DPolygon(top), layer=layer_topmetal1)
+    return top
+
+
 def cmim_schematic(
     width: float = 6.0,
     length: float = 6.0,
@@ -362,44 +426,31 @@ def cmim(
     layer_mim: LayerSpec = "MIMdrawing",
     layer_vmim: LayerSpec = "Vmimdrawing",
     layer_topmetal1: LayerSpec = "TopMetal1drawing",
-    layer_cap_mark: LayerSpec = "MemCapdrawing",
-    layer_m4nofill: LayerSpec = "Metal4nofill",
-    layer_m5nofill: LayerSpec = "Metal5nofill",
-    layer_tm1nofill: LayerSpec = "TopMetal1nofill",
-    layer_tm2nofill: LayerSpec = "TopMetal2nofill",
     layer_text: LayerSpec = "TEXTdrawing",
-    layer_metal5label: LayerSpec = "Metal5label",
-    layer_topmetal1label: LayerSpec = "TopMetal1label",
     layer_metal5pin: LayerSpec = "Metal5pin",
     layer_topmetal1pin: LayerSpec = "TopMetal1pin",
     model: str = "cmim",
     m: int = 1,
     **kwargs,
 ) -> Component:
-    """Create a MIM (Metal-Insulator-Metal) capacitor.
+    """Create a MIM (Metal-Insulator-Metal) capacitor (upstream ``cmim`` PyCell).
+
+    The MIM layer spans (0, 0)-(width, length); Metal5 (MINUS) encloses it
+    by Mim_c and TopMetal1 (PLUS) covers the Vmim array.
 
     Args:
-        width: Width of the capacitor in micrometers.
-        length: Length of the capacitor in micrometers.
-        m: Multiplier (number of parallel devices, netlist only).
-        bot_enclosure: Bottol Metal5 layer enclosure
-        top_enclosure:
-        layer_metal5: Metal 5 drawing layer.
-        layer_mim: MIM device drawing layer.
-        layer_vmim: Vmim (MIM-TopMetal1 Via) drawing layer.
-        layer_topmetal1: TopMetal1 drawing layer.
-        layer_cap_mark: MemCap drawing layer.
-        layer_m4nofill: Metal4 nofill logic layer.
-        layer_m5nofill: Metal5 nofill logic layer.
-        layer_tm1nofill: TopMetal1 nofill logic layer.
-        layer_tm2nofill: TopMetal2 nofill logic layer.
-        layer_text: TEXT drawing layer.
-        layer_metal5label: Metal5 label logic layer.
-        layer_topmetal1label: TopMetal1 label logic layer.
-        layer_metal5pin: Metal5 pin logic layer.
-        layer_topmetal1pin: TopMetal1 pin logic layer.
-
+        width: MIM width in micrometers.
+        length: MIM length in micrometers.
+        layer_metal5: Metal5 (bottom plate) layer.
+        layer_mim: MIM layer.
+        layer_vmim: Vmim (MIM-TopMetal1 via) layer.
+        layer_topmetal1: TopMetal1 (top plate) layer.
+        layer_text: TEXT layer.
+        layer_metal5pin: Metal5 pin layer.
+        layer_topmetal1pin: TopMetal1 pin layer.
         model: Device model name.
+        m: Multiplier (number of parallel devices, netlist only).
+        kwargs: Ignored; accepted for backwards compatibility.
 
     Returns:
         Component with MIM capacitor layout.
@@ -417,152 +468,31 @@ def cmim(
         )
 
     c = Component()
-
-    mim_drc = {
-        # capacitor
-        "mim_min_size": tech.TECH.mim_min_size,
-        "mim_cap_density": tech.TECH.mim_cap_density,
-        # metals
-        "m5_min_width": tech.TECH.metal5_width,
-        "m5_min_spacing": tech.TECH.metal5_spacing,
-        "topmetal1_width": tech.TECH.topmetal1_width,
-        "topmetal1_spacing": tech.TECH.topmetal1_spacing,
-        # vias
-        "vmim_size": 0.42,
-        "vmim_spacing": 0.52,
-        "vmim_enc_metal": 0.42,
-        "vmim_enc": 0.6,  # bot_enclosure
-        "mim_enc": 0.36,  # top_enclosure
-    }
-
-    bot_enclosure = mim_drc["vmim_enc"]
-    top_enclosure = mim_drc["mim_enc"]
-
-    # snap to grid
-    grid = tech.TECH.grid
-    width = round(width / grid) * grid
-    length = round(length / grid) * grid
-
-    # build capacitor stack
-
-    # Bottom plate (Metal4)
-    bottom_plate_width = width + 2 * bot_enclosure + 2 * top_enclosure
-    bottom_plate_length = length + 2 * bot_enclosure + 2 * top_enclosure
-
-    bottom_plate = gf.components.rectangle(
-        size=(bottom_plate_length, bottom_plate_width),
-        layer=layer_metal5,
-        centered=True,
+    top = mim_plates(
+        c, width, length, layer_metal5, layer_mim, layer_vmim, layer_topmetal1
     )
-    bot = c.add_ref(bottom_plate)
+    bottom_enc = MIM_RULES["Mim_c"]
 
-    # MIM layer
-    mim_layer = gf.components.rectangle(
-        size=(length + 2 * top_enclosure, width + 2 * top_enclosure),
-        layer=layer_mim,
-        centered=True,
-    )
-    c.add_ref(mim_layer)
-
-    # add vmim via array
-    vmim_min_width = mim_drc["vmim_size"] + mim_drc["vmim_spacing"]
-    nrows = int(floor(width / vmim_min_width))
-    ncols = int(floor(length / vmim_min_width))
-
-    # Top plate (TopMetal1)
-    top_plate = gf.components.rectangle(
-        size=(length, width),
-        layer=layer_topmetal1,
-        centered=True,
-    )
-    top = c.add_ref(top_plate)
-
-    vmim_array = via_array(
-        via_type=layer_vmim.split("drawing")[0],
-        via_size=mim_drc["vmim_size"],
-        via_spacing=mim_drc["vmim_size"] + mim_drc["vmim_spacing"],
-        via_enclosure=mim_drc["vmim_enc_metal"],
-        columns=ncols,
-        rows=nrows,
-    )
-    vias = c.add_ref(vmim_array)
-    vias.x = top.x
-    vias.y = top.y
-
-    # Add no fill logic layers
-
-    logic = [
-        layer_cap_mark,
-        layer_m4nofill,
-        layer_m5nofill,
-        layer_tm1nofill,
-        layer_tm2nofill,
-    ]
-    for layer_spec in logic:
-        ll = gf.components.rectangle(
-            size=(bottom_plate_length, bottom_plate_width),
-            layer=layer_spec,
-            centered=True,
-        )
-        c.add_ref(ll)
-
-    minus = c.add_port(
+    c.add_port(
         name="MINUS",
-        center=(bot.xmin + mim_drc["m5_min_width"] / 2, bot.y),
-        width=mim_drc["m5_min_width"],
+        center=(-bottom_enc + tech.TECH.metal5_width / 2, length / 2),
+        width=tech.TECH.metal5_width,
         orientation=180,
         layer=layer_metal5pin,
         port_type="electrical",
     )
-
-    plus = c.add_port(
+    c.add_port(
         name="PLUS",
-        center=(top.xmax - mim_drc["topmetal1_width"] / 2, top.y),
-        width=mim_drc["topmetal1_width"],
+        center=(top.right - tech.TECH.topmetal1_width / 2, top.center().y),
+        width=tech.TECH.topmetal1_width,
         orientation=0,
         layer=layer_topmetal1pin,
         port_type="electrical",
     )
 
-    pin_minus = gf.components.rectangle(
-        size=(mim_drc["topmetal1_width"], 2 * mim_drc["topmetal1_width"]),
-        layer=layer_metal5pin,
-        centered=True,
-    )
-    pin_minus_ref = c.add_ref(pin_minus)
-    pin_minus_ref.xmin = bot.xmin
-    pin_minus_ref.y = minus.y
-
-    pin_plus = gf.components.rectangle(
-        size=(mim_drc["topmetal1_width"], 2 * mim_drc["topmetal1_width"]),
-        layer=layer_topmetal1pin,
-        centered=True,
-    )
-    pin_plus_ref = c.add_ref(pin_plus)
-    pin_plus_ref.xmax = top.xmax
-    pin_plus_ref.y = plus.y
-
-    c.add_label(
-        text="PLUS",
-        position=(top.xmax - mim_drc["topmetal1_width"] / 2, top.y),
-        layer=layer_text,
-    )
-    c.add_label(
-        text="MINUS",
-        position=(bot.xmin + mim_drc["m5_min_width"] / 2, bot.y),
-        layer=layer_text,
-    )
-
-    c.add_label(text=model, position=(c.x, c.y + width / 2), layer=layer_text)
-
-    # fringe_factor = kwargs.get("fringe_factor", 0.355)
-    # capacitance = width * length * mim_drc['mim_cap_density']
-    # capacitance *= (1+fringe_factor)
     capacitance = CbCapCalc("C", 0, length, width, model)
-
-    c.add_label(
-        text=f"C = {capacitance} fF", position=(c.x, c.y - width / 2), layer=layer_text
-    )
+    c.add_label(text=model, position=(width / 2, length / 2), layer=layer_text)
+    c.add_label(text=f"C = {capacitance} fF", position=(width / 2, 0), layer=layer_text)
 
     c.info["model"] = model
     c.info["width"] = width
@@ -578,6 +508,7 @@ def cmim(
 def rfcmim_schematic(
     width: float = 7.0,
     length: float = 7.0,
+    wfeed: float = 2.0,
 ) -> DSchematic:
     s = DSchematic()
     s.info["ports"] = [
@@ -594,7 +525,11 @@ def rfcmim_schematic(
             "library": "ihp/sg13g2/models/spice/ngspice/cornerCAP.lib",
             "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
             "port_order": ["PLUS", "MINUS", "BN"],
-            "params": {"l": "length * 1e-6", "w": "width * 1e-6"},
+            "params": {
+                "l": "length * 1e-6",
+                "w": "width * 1e-6",
+                "wfeed": "wfeed * 1e-6",
+            },
         },
         {
             "language": "spectre",
@@ -604,7 +539,11 @@ def rfcmim_schematic(
             "library": "ihp/sg13g2/models/vacask/cornerCAP.lib",
             "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
             "port_order": ["PLUS", "MINUS", "BN"],
-            "params": {"l": "length * 1e-6", "w": "width * 1e-6"},
+            "params": {
+                "l": "length * 1e-6",
+                "w": "width * 1e-6",
+                "wfeed": "wfeed * 1e-6",
+            },
         },
     ]
     s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
@@ -617,63 +556,59 @@ def rfcmim_schematic(
 def rfcmim(
     width: float = 7.0,
     length: float = 7.0,
+    wfeed: float = 2.0,
     layer_pwellblock: LayerSpec = "PWellblock",
     layer_metal5: LayerSpec = "Metal5drawing",
     layer_mim: LayerSpec = "MIMdrawing",
     layer_vmim: LayerSpec = "Vmimdrawing",
     layer_topmetal1: LayerSpec = "TopMetal1drawing",
-    layer_cap_mark: LayerSpec = "MemCapdrawing",
-    layer_m4nofill: LayerSpec = "Metal4nofill",
-    layer_m5nofill: LayerSpec = "Metal5nofill",
-    layer_tm1nofill: LayerSpec = "TopMetal1nofill",
-    layer_tm2nofill: LayerSpec = "TopMetal2nofill",
     layer_activ: LayerSpec = "Activdrawing",
     layer_cont: LayerSpec = "Contdrawing",
     layer_metal1: LayerSpec = "Metal1drawing",
     layer_psd: LayerSpec = "pSDdrawing",
-    # layer_rfpad: LayerSpec = "RFPaddrawing",
-    layer_activnoqrc: LayerSpec = "Activnoqrc",
-    layer_metal1noqrc: LayerSpec = "Metal1noqrc",
-    layer_metal2noqrc: LayerSpec = "Metal2noqrc",
-    layer_metal3noqrc: LayerSpec = "Metal3noqrc",
-    layer_metal4noqrc: LayerSpec = "Metal4noqrc",
-    layer_metal5noqrc: LayerSpec = "Metal5noqrc",
-    layer_topmetal1noqrc: LayerSpec = "TopMetal1noqrc",
+    noqrc_layers: tuple[LayerSpec, ...] = (
+        "Activnoqrc",
+        "Metal1noqrc",
+        "Metal2noqrc",
+        "Metal3noqrc",
+        "Metal4noqrc",
+        "Metal5noqrc",
+        "TopMetal1noqrc",
+    ),
     layer_text: LayerSpec = "TEXTdrawing",
     layer_metal1pin: LayerSpec = "Metal1pin",
     layer_metal5pin: LayerSpec = "Metal5pin",
     layer_topmetal1pin: LayerSpec = "TopMetal1pin",
-    layer_metal5label: LayerSpec = "Metal5label",
-    layer_topmetal1label: LayerSpec = "TopMetal1label",
-    layer_metal1label: LayerSpec = "Metal1label",
     model: str = "rfcmim",
 ) -> Component:
-    """Create a MIM (Metal-Insulator-Metal) capacitor isolated by a
-    bulk charge-drift encapsulation P-Plus guard-ring.
+    """Create an RF MIM capacitor in a p+ ground ring (upstream ``rfcmim`` PyCell).
+
+    The MIM spans (0, 0)-(length, width). PLUS is a TopMetal1 feed to the
+    left, MINUS a Metal5 feed to the right, and TIE_LOW the bottom side of
+    the Metal1/Activ/pSD ground ring.
 
     Args:
-        width: Width of the capacitor in micrometers.
-        length: Length of the capacitor in micrometers.
-
-        layer_metal5: Metal 5 drawing layer.
-        layer_mim: MIM device drawing layer.
-        layer_vmim: Vmim (MIM-TopMetal1 Via) drawing layer.
-        layer_topmetal1: TopMetal1 drawing layer.
-        layer_cap_mark: MemCap drawing layer.
-        layer_m4nofill: Metal4 nofill logic layer.
-        layer_m5nofill: Metal5 nofill logic layer.
-        layer_tm1nofill: TopMetal1 nofill logic layer.
-        layer_tm2nofill: TopMetal2 nofill logic layer.
-        layer_text: TEXT drawing layer.
-        layer_metal5label: Metal5 label logic layer.
-        layer_topmetal1label: TopMetal1 label logic layer.
-        layer_metal5pin: Metal5 pin logic layer.
-        layer_topmetal1pin: TopMetal1 pin logic layer.
-
+        width: MIM width (y) in micrometers.
+        length: MIM length (x) in micrometers.
+        wfeed: Width of the PLUS/MINUS feed lines in micrometers.
+        layer_pwellblock: PWell block layer.
+        layer_metal5: Metal5 (bottom plate) layer.
+        layer_mim: MIM layer.
+        layer_vmim: Vmim (MIM-TopMetal1 via) layer.
+        layer_topmetal1: TopMetal1 (top plate) layer.
+        layer_activ: Ground ring Activ layer.
+        layer_cont: Ground ring contact layer.
+        layer_metal1: Ground ring Metal1 layer.
+        layer_psd: Ground ring pSD layer.
+        noqrc_layers: Extraction-exclusion layers covering the device.
+        layer_text: TEXT layer.
+        layer_metal1pin: Metal1 pin layer.
+        layer_metal5pin: Metal5 pin layer.
+        layer_topmetal1pin: TopMetal1 pin layer.
         model: Device model name.
 
     Returns:
-        Component with MIM capacitor layout.
+        Component with RF MIM capacitor layout.
 
     Raises:
         ValueError: If width or length is outside allowed range.
@@ -688,109 +623,75 @@ def rfcmim(
         )
 
     c = Component()
+    dbu = c.kcl.dbu
+    lu, wu, wf = grid_fix(length), grid_fix(width), grid_fix(wfeed)
+    feedoy = grid_fix((wu - wf) / 2)
+    via_over = MIM_RULES["Mim_d"]
+    enc = MIM_RULES["Mim_c"]
+    cont_size, cont_dist = tech.TECH.cont_size, tech.TECH.cont_spacing
 
-    cap = cmim(
-        width=width,
-        length=length,
-        layer_metal5=layer_metal5,
-        layer_mim=layer_mim,
-        layer_vmim=layer_vmim,
-        layer_topmetal1=layer_topmetal1,
-        layer_cap_mark=layer_cap_mark,
-        layer_m4nofill=layer_m4nofill,
-        layer_m5nofill=layer_m5nofill,
-        layer_tm1nofill=layer_tm1nofill,
-        layer_tm2nofill=layer_tm2nofill,
-        layer_text=layer_text,
-        layer_metal5pin=layer_metal5pin,
-        layer_topmetal1pin=layer_topmetal1pin,
-        layer_metal5label=layer_metal5label,
-        layer_topmetal1label=layer_topmetal1label,
-        model=model,
+    def box(layer: LayerSpec, x1: float, y1: float, x2: float, y2: float) -> None:
+        c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(x1, y1, x2, y2)), layer=layer)
+
+    def ring(inner: float, outer: float) -> gf.kdb.Region:
+        region = gf.kdb.Region(
+            gf.kdb.DBox(-outer, -outer, lu + outer, wu + outer).to_itype(dbu)
+        )
+        return region - gf.kdb.Region(
+            gf.kdb.DBox(-inner, -inner, lu + inner, wu + inner).to_itype(dbu)
+        )
+
+    o = via_over + MIM_RULES["TV1_d"]
+    contactArray(c, lu, wu, layer_vmim, 0, 0, o, o, MIM_RULES["TV1_a"], 0.42)
+    box(layer_mim, 0, 0, lu, wu)
+    box(layer_topmetal1, via_over, via_over, lu - via_over, wu - via_over)
+    box(layer_metal5, -enc, -enc, lu + enc, wu + enc)
+    box(layer_pwellblock, -3, -3, lu + 3, wu + 3)
+    box(layer_topmetal1, -5.6, feedoy, via_over, feedoy + wf)
+    for layer in noqrc_layers:
+        box(layer, -5.6, -5.6, lu + 5.6, wu + 5.6)
+    box(layer_metal5, lu + 5.6, feedoy, lu + 0.6, feedoy + wf)
+
+    # Ground ring, notched on the right where the Metal5 feed leaves
+    notch = gf.kdb.Region(
+        gf.kdb.DBox(lu + 3.6, feedoy, lu + 5.6, feedoy + wf).to_itype(dbu)
     )
-    c.info = cap.info
+    for layer in (layer_activ, layer_metal1):
+        c.shapes(gf.get_layer(layer)).insert(ring(3.6, 5.6) ^ notch)
+    c.shapes(gf.get_layer(layer_psd)).insert(ring(3.57, 5.63))
+    for xl, yl, xh, yh in (
+        (lu + 3.6, -3.6, lu + 5.6, feedoy),
+        (lu + 3.6, feedoy + wf, lu + 5.6, wu + 3.6),
+        (-5.6, -3.6, -3.6, wu + 3.6),
+        (-5.6, wu + 3.6, lu + 5.6, wu + 5.6),
+        (-5.6, -5.6, lu + 5.6, -3.6),
+    ):
+        contactArray(
+            c, xh - xl, yh - yl, layer_cont, xl, yl, 0.36, 0.36, cont_size, cont_dist
+        )
+
+    ports = (
+        ("PLUS", (-5.6, feedoy + wf / 2), wf, 180, layer_topmetal1pin),
+        ("MINUS", (lu + 5.6, feedoy + wf / 2), wf, 0, layer_metal5pin),
+        ("TIE_LOW", (lu / 2, -5.6), lu + 11.2, 270, layer_metal1pin),
+    )
+    for name, center, port_width, orientation, layer in ports:
+        c.add_port(
+            name=name,
+            center=center,
+            width=port_width,
+            orientation=orientation,
+            layer=layer,
+            port_type="electrical",
+        )
+
+    capacitance = CbCapCalc("C", 0, length, width, model)
+    c.add_label(text=model, position=(lu / 2, wu + 2), layer=layer_text)
+    c.add_label(text=f"C={capacitance}fF", position=(lu / 2, -2), layer=layer_text)
     c.info["model"] = "cap_rfcmim"
-    c.add_ref(cap)
-    c.ports = cap.ports
-    # add pwell block
-    size = c.bbox_np()
-    size = size[1] - size[0]
-    pwellblock_enc = 2.4
-    pwell = gf.components.rectangle(
-        size=(size[0] + 2 * pwellblock_enc, size[1] + 2 * pwellblock_enc),
-        layer=layer_pwellblock,
-        centered=True,
-    )
-    ccenter = (c.x, c.y)
-    pwell_ref = c.add_ref(pwell)
-    pwell_ref.x = ccenter[0]
-    pwell_ref.y = ccenter[1]
-
-    # add p guard ring
-    pguardring_seq = 0.6
-    pguardring_width = 2.0
-    c.add_ref(
-        guard_ring(
-            width=pguardring_width,
-            guardRingSpacing=pguardring_seq,
-            guardRingType="psub",
-            bbox=tuple(tuple(p) for p in c.bbox_np()),
-            path=None,
-            layer_activ=layer_activ,
-            layer_cont=layer_cont,
-            layer_metal1=layer_metal1,
-            layer_psd=layer_psd,
-        )
-    )
-
-    logic_layers = [
-        layer_activnoqrc,
-        layer_metal1noqrc,
-        layer_metal2noqrc,
-        layer_metal3noqrc,
-        layer_metal4noqrc,
-        layer_metal5noqrc,
-        layer_topmetal1noqrc,
-    ]
-
-    size = c.bbox_np()
-    size = size[1] - size[0]
-    ccenter = (c.x, c.y)
-    for layer_spec in logic_layers:
-        ll = gf.components.rectangle(
-            size=(size[0], size[1]),
-            layer=layer_spec,
-            centered=True,
-        )
-        ref = c.add_ref(ll)
-        ref.x = ccenter[0]
-        ref.y = ccenter[1]
-
-    gr_drc = {
-        "active_min_enclose_pp": 0.14,
-    }
-
-    # add TIE LOW pin
-    tie_low = gf.components.rectangle(
-        size=(size[0] - 2 * gr_drc["active_min_enclose_pp"], pguardring_width),
-        layer=layer_metal1pin,
-        centered=True,
-    )
-    xmin, ymin = c.xmin, c.ymin
-    tie_low_ref = c.add_ref(tie_low)
-    tie_low_ref.xmin = xmin + gr_drc["active_min_enclose_pp"]
-    tie_low_ref.ymin = ymin + gr_drc["active_min_enclose_pp"]
-
-    tie = c.add_port(
-        name="TIE_LOW",
-        center=(tie_low_ref.x, tie_low_ref.y),
-        width=pguardring_width,
-        orientation=0,
-        layer=layer_metal1pin,
-        port_type="electrical",
-    )
-    c.add_label(text="TIE_LOW", position=(tie.x, tie.y), layer=layer_metal1label)
-    c.add_label(text="TIE_LOW", position=(tie.x, tie.y), layer=layer_text)
+    c.info["width"] = width
+    c.info["length"] = length
+    c.info["capacitance_fF"] = capacitance
 
     add_electrical_pins(
         c,

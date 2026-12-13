@@ -145,6 +145,7 @@ def npn13G2(
     layer_metal1: LayerSpec = "Metal1drawing"
     layer_cont: LayerSpec = "Contdrawing"
     layer_emwind: LayerSpec = "EmWinddrawing"
+    layer_heattrans: LayerSpec = "HeatTransdrawing"
     layer_activmask: LayerSpec = "Activmask"
     layer_activ: LayerSpec = "Activdrawing"
     layer_metal1: LayerSpec = "Metal1drawing"
@@ -211,85 +212,61 @@ def npn13G2(
                 + 0.2
                 - via1_size
             )
-            c.add_ref(
-                gf.components.rectangle(
-                    size=(
-                        via1_size,
-                        via1_size,
-                    ),
-                    layer=layer_via1,
-                )
-            ).move((left, bottom))
+            c.add_polygon(
+                gf.kdb.DPolygon(
+                    gf.kdb.DBox(left, bottom, left + via1_size, bottom + via1_size)
+                ),
+                layer=layer_via1,
+            )
 
             left = (stepX * pcIndexX) + 0.11
             # Via on the right side
-            c.add_ref(
-                gf.components.rectangle(
-                    size=(
-                        via1_size,
-                        via1_size,
-                    ),
-                    layer=layer_via1,
-                )
-            ).move((left, bottom))
+            c.add_polygon(
+                gf.kdb.DPolygon(
+                    gf.kdb.DBox(left, bottom, left + via1_size, bottom + via1_size)
+                ),
+                layer=layer_via1,
+            )
 
         # Emitter metal
         left = (stepX * pcIndexX) - 0.35
         bottom = -(0.335 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
         right = stepX * pcIndexX + 0.35
         top = -(-0.32 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_metal1,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1
+        )
         # Cont layer
         left = stepX * pcIndexX - 0.79 - le / 2
         top = -(-0.76 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
         right = stepX * pcIndexX + 0.79 + le / 2
         bottom = -(-0.6 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_cont,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_cont
+        )
 
         left = stepX * pcIndexX - 0.76
         top = -(0.61 + we / 2 - leoffset - bipwinyoffset - empolyyoffset)
         right = stepX * pcIndexX + 0.76
         bottom = -(0.77 + we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_cont,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_cont
+        )
 
         # EmWind
         left = stepX * pcIndexX - le / 2
         top = we / 2 + leoffset
         right = stepX * pcIndexX + le / 2
         bottom = -we / 2 - leoffset
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_emwind,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_emwind
+        )
+        c.add_polygon(
+            gf.kdb.DPolygon(
+                gf.kdb.DBox(left - 0.05, bottom - 0.05, right + 0.05, top + 0.05)
+            ),
+            layer=layer_heattrans,
+        )
 
         # Activmask
         xl = stepX * pcIndexX - 0.06
@@ -330,15 +307,9 @@ def npn13G2(
             + STIoffset
         )
         bottom = -(-0.89 - we / 2 + 0.36 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_activ,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_activ
+        )
 
         c.add_polygon(
             [
@@ -469,45 +440,27 @@ def npn13G2(
         top = CMetY1
         right = stretchX + 0.89 + le / 2
         bottom = CMetY2
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_metal1,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1
+        )
 
         # Base metal
         left = -0.94 - le / 2
         bottom = -(0.81 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
         right = stretchX + 0.94 + le / 2
         top = -(0.57 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_metal1,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1
+        )
 
         # Metal2
         left = -0.89 - le / 2
         bottom = -(0.335 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
         right = stretchX + 0.89 + le / 2
         top = -(-0.32 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_metal2,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal2
+        )
 
         c.add_label(
             text=text,
@@ -669,15 +622,10 @@ def npn13G2(
         bottom = 0.57 + we / 2 - leoffset - bipwinyoffset - empolyyoffset
         right = stretchX + 0.89 + le / 2
         top = 1.01 + we / 2 - leoffset - bipwinyoffset - empolyyoffset
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_metal1_pin,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)),
+            layer=layer_metal1_pin,
+        )
         c.add_label(
             text="C",
             layer=layer_text,
@@ -691,15 +639,10 @@ def npn13G2(
         bottom = 0.56 + we / 2 + leoffset + bipwinyoffset + empolyyoffset
         right = stretchX + 0.89 + le / 2
         top = 0.8 + we / 2 + leoffset + bipwinyoffset + empolyyoffset
-        c.add_ref(
-            gf.components.rectangle(
-                size=(
-                    right - left,
-                    top - bottom,
-                ),
-                layer=layer_metal1_pin,
-            )
-        ).move((left, bottom))
+        c.add_polygon(
+            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)),
+            layer=layer_metal1_pin,
+        )
         c.add_label(
             text="C",
             layer=layer_text,
@@ -722,15 +665,9 @@ def npn13G2(
     bottom = -0.81 - we / 2 - leoffset - bipwinyoffset - empolyyoffset
     right = stretchX + 0.94 + le / 2
     top = -0.57 - we / 2 - leoffset - bipwinyoffset - empolyyoffset
-    c.add_ref(
-        gf.components.rectangle(
-            size=(
-                right - left,
-                top - bottom,
-            ),
-            layer=layer_metal1_pin,
-        )
-    ).move((left, bottom))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1_pin
+    )
     c.add_label(
         text="B",
         layer=layer_text,
@@ -754,15 +691,9 @@ def npn13G2(
     bottom = -0.335 - we / 2 - leoffset - bipwinyoffset - empolyyoffset
     right = stretchX + 0.71 + le / 2
     top = 0.32 + we / 2 + leoffset + bipwinyoffset + empolyyoffset
-    c.add_ref(
-        gf.components.rectangle(
-            size=(
-                right - left,
-                top - bottom,
-            ),
-            layer=layer_metal2_pin,
-        )
-    ).move((left, bottom))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal2_pin
+    )
     c.add_label(
         text="E",
         layer=layer_text,
@@ -1224,15 +1155,10 @@ def npn13G2L(
     ).move((emWindOrigin_x - Col_Metal1_distance - Col_Metal1_width, 2.9))
 
     # Draw Guard Ring
-    c.add_ref(
-        gf.components.rectangle(
-            size=(
-                6 + ((Nx - 1) * 2.8),
-                le + 4.4,
-            ),
-            layer=layer_trans,
-        )
-    ).move((0.9, 0.9))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(0.9, 0.9, 6.9 + (Nx - 1) * 2.8, 5.3 + le)),
+        layer=layer_trans,
+    )
 
     outer = c << gf.components.rectangle(
         size=(
@@ -1538,56 +1464,39 @@ def npn13G2V(
         ),
     )
 
-    # Activ Drawing
-    outer = c << gf.components.rectangle(
-        size=(
-            we + 2 * Activ_enc_hori,
-            le + 2 * Activ_enc_vert,
-        ),
-        layer=layer_activ,
+    # Activ drawing minus the two Activ mask windows, repeated Nx times
+    dbu = c.kcl.dbu
+    activ_y1 = emWindOrigin_y - Activ_enc_vert
+    activ_y2 = emWindOrigin_y + le + Activ_enc_vert
+    outer = gf.kdb.Region(
+        gf.kdb.DBox(
+            emWindOrigin_x - Activ_enc_hori,
+            activ_y1,
+            emWindOrigin_x + we + Activ_enc_hori,
+            activ_y2,
+        ).to_itype(dbu)
     )
-    outer.move((emWindOrigin_x - Activ_enc_hori, emWindOrigin_y - Activ_enc_vert))
-
-    # Activ mask
-    inner = c << gf.components.rectangle(
-        size=(
-            0.705 - Emi_Metal1_enc_hori,
-            le + 2 * Activ_enc_vert,
-        ),
-        layer=layer_activ_mask,
+    masks = gf.kdb.Region()
+    masks.insert(
+        gf.kdb.DBox(
+            emWindOrigin_x - 0.705,
+            activ_y1,
+            emWindOrigin_x - Emi_Metal1_enc_hori,
+            activ_y2,
+        ).to_itype(dbu)
     )
-    inner.move((emWindOrigin_x - 0.705, emWindOrigin_y - Activ_enc_vert))
-
-    inner1 = c << gf.components.rectangle(
-        size=(
-            0.705 - Emi_Metal1_enc_hori,
-            le + 2 * Activ_enc_vert,
-        ),
-        layer=layer_activ_mask,
+    masks.insert(
+        gf.kdb.DBox(
+            emWindOrigin_x + we + Emi_Metal1_enc_hori,
+            activ_y1,
+            emWindOrigin_x + we + 0.705,
+            activ_y2,
+        ).to_itype(dbu)
     )
-    inner1.move(
-        (emWindOrigin_x + we + Emi_Metal1_enc_hori, emWindOrigin_y - Activ_enc_vert)
-    )
-
-    # Combine mask's rectangles in order to remove them from activ
-    inners = gf.boolean(inner, inner1, operation="xor", layer=layer_activ_mask)
-
-    c.add_ref(inners, columns=Nx, column_pitch=column_pitch)
-
-    c.add_ref(
-        gf.boolean(
-            outer,
-            inners,
-            operation="not",
-            layer=layer_activ,
-            layer1=layer_activ,
-            layer2=layer_activ_mask,
-        ),
-        columns=Nx,
-        column_pitch=column_pitch,
-    )
-    # Delete the rectangle that was covering the whole region
-    outer.delete()
+    for i in range(Nx):
+        shift = gf.kdb.Trans(round(i * column_pitch / dbu), 0)
+        c.shapes(gf.get_layer(layer_activ)).insert((outer - masks).transformed(shift))
+        c.shapes(gf.get_layer(layer_activ_mask)).insert(masks.transformed(shift))
 
     # Draw Via
     via_cnt = int((le + 0.46) / (0.19 + 0.22))
@@ -1852,15 +1761,10 @@ def npn13G2V(
     ).move((emWindOrigin_x - Col_Metal1_distance - Col_Metal1_width, 2.82))
 
     # Draw Guard Ring
-    c.add_ref(
-        gf.components.rectangle(
-            size=(
-                5.94 + ((Nx - 1) * 2.34),
-                le + 4.4,
-            ),
-            layer=layer_trans,
-        )
-    ).move((0.9, 0.9))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(0.9, 0.9, 6.84 + (Nx - 1) * 2.34, 5.3 + le)),
+        layer=layer_trans,
+    )
 
     outer = c << gf.components.rectangle(
         size=(
@@ -2225,9 +2129,9 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     nBuLayer: LayerSpec = "nBuLaydrawing"  # 32
     textLayer: LayerSpec = "TEXTdrawing"  # 63
 
-    c.add_ref(
-        gf.components.rectangle(size=(2 * wact, 2 * hact), layer=activLayer)
-    ).move((-wact, -hact))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-wact, -hact, wact, hact)), layer=activLayer
+    )
 
     # Labels
     c.add_label(
@@ -2243,8 +2147,8 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
 
     c.add_label(text="pnpMPA", layer=textLayer, position=(0, -(hnwell + h2psd) / 2))
 
-    c.add_ref(gf.components.rectangle(size=(2 * wpsd, 2 * hpsd), layer=pSdLayer)).move(
-        (-wpsd, -hpsd)
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-wpsd, -hpsd, wpsd, hpsd)), layer=pSdLayer
     )
 
     _xl = -w1m1
@@ -2353,13 +2257,13 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
         ds=_ds,
     )
 
-    c.add_ref(
-        gf.components.rectangle(size=(2 * wbulay, 2 * hbulay), layer=nBuLayer)
-    ).move((-wbulay, -hbulay))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-wbulay, -hbulay, wbulay, hbulay)), layer=nBuLayer
+    )
 
-    c.add_ref(
-        gf.components.rectangle(size=(2 * wnwell, 2 * hnwell), layer=nwellLayer)
-    ).move((-wnwell, -hnwell))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-wnwell, -hnwell, wnwell, hnwell)), layer=nwellLayer
+    )
 
     # Ring
     ref1 = c << gf.components.rectangle(size=(2 * w2psd, 2 * h2psd), layer=pSdLayer)
@@ -2566,17 +2470,18 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
 
             c.add_label(text="TIE", layer=textLayer, position=(w3act + d3act / 2, 0))
 
-    c.add_ref(
-        gf.components.rectangle(size=(2 * w1m1, 2 * h1m1), layer=metal1_pin_Layer)
-    ).move((-w1m1, -h1m1))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-w1m1, -h1m1, w1m1, h1m1)), layer=metal1_pin_Layer
+    )
 
-    c.add_ref(
-        gf.components.rectangle(size=(2 * w1m1, 2 * h1m1), layer=metal1Layer)
-    ).move((-w1m1, -h1m1))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-w1m1, -h1m1, w1m1, h1m1)), layer=metal1Layer
+    )
 
-    c.add_ref(
-        gf.components.rectangle(size=(dw2m1, 2 * h2m1), layer=metal1_pin_Layer)
-    ).move((-w2m1 - dw2m1, -h2m1))
+    c.add_polygon(
+        gf.kdb.DPolygon(gf.kdb.DBox(-w2m1 - dw2m1, -h2m1, -w2m1, h2m1)),
+        layer=metal1_pin_Layer,
+    )
 
     if idtie != 0:
         c.add_port(

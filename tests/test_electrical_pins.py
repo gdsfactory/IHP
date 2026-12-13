@@ -18,11 +18,14 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     "pmos": {"S", "D", "G"},
     "nmos_hv": {"S", "D", "G"},
     "pmos_hv": {"S", "D", "G"},
-    # RF transistors (TIE present at default guard_ring="Yes")
-    "rfnmos": {"S", "D", "G", "TIE"},
-    "rfpmos": {"S", "D", "G", "TIE"},
-    "rfnmos_hv": {"S", "D", "G", "TIE"},
-    "rfpmos_hv": {"S", "D", "G", "TIE"},
+    # Antennas: one drawn diode terminal each (the other is substrate/NWell)
+    "dantenna": {"2"},
+    "dpantenna": {"1"},
+    # RF transistors (bulk B on the guard ring at default guard_ring="Yes")
+    "rfnmos": {"S", "D", "G", "B"},
+    "rfpmos": {"S", "D", "G", "B"},
+    "rfnmos_hv": {"S", "D", "G", "B"},
+    "rfpmos_hv": {"S", "D", "G", "B"},
     # Capacitors
     "cmom": {"PLUS", "MINUS"},
     "cmim": {"PLUS", "MINUS"},

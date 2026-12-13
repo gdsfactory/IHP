@@ -151,7 +151,6 @@ def _mos_core(
     layer_nwell: LayerSpec = "NWelldrawing",
     layer_thickgateox: LayerSpec = "ThickGateOxdrawing",
     layer_heattrans: LayerSpec = "HeatTransdrawing",
-    layer_substrate: LayerSpec = "Substratedrawing",
     layer_metal1_pin: LayerSpec = "Metal1pin",
     layer_gatpoly_pin: LayerSpec = "GatPolypin",
 ) -> Component:
@@ -431,19 +430,6 @@ def _mos_core(
         )
 
     # -----------------------------------------------------------------------
-    # B-Pin on Substrate (pmos only)
-    # -----------------------------------------------------------------------
-    if is_pmos:
-        _add_rect(
-            c,
-            layer_substrate,
-            xcont_beg - cont_Activ_overRec,
-            ycont_beg - cont_Activ_overRec,
-            xcont_end + cont_Activ_overRec,
-            ycont_beg + cont_size + cont_Activ_overRec,
-        )
-
-    # -----------------------------------------------------------------------
     # HV: ThickGateOx layer
     # -----------------------------------------------------------------------
     if is_hv:
@@ -587,6 +573,11 @@ def nmos(
 
     Raises:
         ValueError: If width, length, or nf is outside allowed range.
+
+    Note:
+        The schematic bulk terminal ``B`` is not physically drawn: the
+        layout has no substrate tie, so there is no ``B`` port. Tie the
+        body with a separate ``ptap1``/``ntap1`` or guard ring.
     """
     if length < TECH.nmos_min_length or length > TECH.nmos_max_length:
         raise ValueError(
@@ -668,6 +659,11 @@ def pmos(
 
     Raises:
         ValueError: If width, length, or nf is outside allowed range.
+
+    Note:
+        The schematic bulk terminal ``B`` is not physically drawn: the
+        layout has no substrate tie, so there is no ``B`` port. Tie the
+        body with a separate ``ptap1``/``ntap1`` or guard ring.
     """
     if width < TECH.pmos_min_width or width > TECH.pmos_max_width:
         raise ValueError(
@@ -749,6 +745,11 @@ def nmos_hv(
 
     Raises:
         ValueError: If width, length, or nf is outside allowed range.
+
+    Note:
+        The schematic bulk terminal ``B`` is not physically drawn: the
+        layout has no substrate tie, so there is no ``B`` port. Tie the
+        body with a separate ``ptap1``/``ntap1`` or guard ring.
     """
     if width < TECH.nmos_hv_min_width or width > TECH.nmos_hv_max_width:
         raise ValueError(
@@ -830,6 +831,11 @@ def pmos_hv(
 
     Raises:
         ValueError: If width, length, or nf is outside allowed range.
+
+    Note:
+        The schematic bulk terminal ``B`` is not physically drawn: the
+        layout has no substrate tie, so there is no ``B`` port. Tie the
+        body with a separate ``ptap1``/``ntap1`` or guard ring.
     """
     if width < TECH.pmos_hv_min_width or width > TECH.pmos_hv_max_width:
         raise ValueError(

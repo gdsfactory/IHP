@@ -215,9 +215,9 @@ EXTRACT_CASES: list[Any] = [
         {"dx": 1.5, "dy": 7.0},
     ),
     # cmim w/l are the MIM extents, as the IHP deck measures them (w = x, l = y); the PCell
-    # draws MIM 0.72 um larger than its width (y) / length (x) arguments
-    ("cmim", {}, "cmim", 2, {"width": 6.72, "length": 6.72}),
-    ("cmim", {"width": 8.0, "length": 5.0}, "cmim", 2, {"width": 5.72, "length": 8.72}),
+    # draws the MIM as (0, 0)-(width, length), like the upstream PyCell
+    ("cmim", {}, "cmim", 2, {"width": 6.0, "length": 6.0}),
+    ("cmim", {"width": 8.0, "length": 5.0}, "cmim", 2, {"width": 8.0, "length": 5.0}),
     # cmom parameters are the PCell arguments, metals numbered 1-5
     (
         "cmom",
@@ -345,7 +345,10 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
     fet = layout.add_ref(getattr(cells, transistor)(width=width, length=0.13))
     fet.dmove((-fet.ports["G"].dcenter[0], 0))
     tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
-    layout.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4)).dmovey(tap_y)
+    # 1.78 um (x) by 0.78 um (y) tap centred on (0, tap_y); the tap's origin is its lower-left corner
+    layout.add_ref(getattr(cells, tap)(width=1.78, length=0.78)).dmove(
+        (-0.89, tap_y - 0.39)
+    )
     if tap == "ntap1":  # the n-well holding the pmos and its tap
         layout.add_polygon(
             [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],

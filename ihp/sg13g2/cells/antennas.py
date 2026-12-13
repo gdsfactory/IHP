@@ -4,6 +4,7 @@ import math
 from typing import Literal
 
 import gdsfactory as gf
+from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
@@ -39,6 +40,24 @@ def GridFix(x: float) -> float:
     return (
         fix(x * SG13_IGRID + SG13_EPSILON) * SG13_GRID
     )  # always use "nice" numbers, as 1/grid may be irrational
+
+
+def add_box(c, layer, x1: float, y1: float, x2: float, y2: float) -> None:
+    """Add the rectangle (x1, y1)-(x2, y2) to ``c`` without size snapping."""
+    c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(x1, y1, x2, y2)), layer=layer)
+
+
+def add_metal1_port(c, name: str, x1: float, y1: float, x2: float, y2: float) -> None:
+    """Add electrical port ``name`` with its Metal1pin over the Metal1 box."""
+    c.add_port(
+        name=name,
+        center=((x1 + x2) / 2, y2),
+        width=round((x2 - x1) / 2, 3) * 2,
+        orientation=90,
+        layer="Metal1drawing",
+        port_type="electrical",
+    )
+    add_electrical_pins(c, port_pin_mapping={name: [name]})
 
 
 def DrawContArray(
@@ -83,7 +102,8 @@ def DrawContArray(
     cont_dist_big = _TECH.cont_b1
     cont_dist_big_nr = _TECH.cont_b1_nr
     # now check, if it is cont and more than 4 rows/lines
-    if cont_layer == "Cont" and xanz >= cont_dist_big_nr and yanz >= cont_dist_big_nr:
+    is_cont = gf.get_layer(cont_layer) == gf.get_layer("Contdrawing")
+    if is_cont and xanz >= cont_dist_big_nr and yanz >= cont_dist_big_nr:
         # it has to be bigger space between contacts
         cont_dist = cont_dist_big
         # it has to be bigger space between contacts
@@ -104,16 +124,9 @@ def DrawContArray(
 
     for j in range(int(yanz)):
         for i in range(int(xanz)):
-            cont = c << gf.components.rectangle(
-                size=(cont_size, cont_size), layer=cont_layer
-            )
-
-            cont.move(
-                (
-                    x_min + xoff + cont_diff_over + (cont_size + cont_dist) * i,
-                    y_min + yoff + cont_diff_over + (cont_size + cont_dist) * j,
-                )
-            )
+            x = x_min + xoff + cont_diff_over + (cont_size + cont_dist) * i
+            y = y_min + yoff + cont_diff_over + (cont_size + cont_dist) * j
+            add_box(c, cont_layer, x, y, x + cont_size, y + cont_size)
 
     x_min = x_min + xoff + cont_diff_over
     y_min = y_min + yoff + cont_diff_over
@@ -190,6 +203,10 @@ def dantenna(
     Returns:
         gdsfactory.Component: The generated antenna component.
 
+    Note:
+        ``2`` (cathode, nSD) on the Metal1 contact. The anode ``1`` is the
+        p-substrate, which this cell does not tie, so it has no port.
+
     Raises:
         ValueError: If width or length is outside allowed range.
     """
@@ -233,22 +250,15 @@ def dantenna(
     )
 
     # Metal1 encloses the contacts
-    metal1_ref = c << gf.components.rectangle(
-        size=(x_max - x_min, y_max - y_min), layer=layer_metal1
-    )
-
-    metal1_ref.move((x_min, y_min))
+    add_box(c, layer_metal1, x_min, y_min, x_max, y_max)
+    add_metal1_port(c, "2", x_min, y_min, x_max, y_max)
 
     if typ == "N":
-        c.add_ref(gf.components.rectangle(size=(width, length), layer=ndiff_layer))
+        add_box(c, ndiff_layer, 0, 0, width, length)
     else:
-        c.add_ref(gf.components.rectangle(size=(width, length), layer=pdiff_layer))
-        c.add_ref(
-            gf.components.rectangle(
-                size=(width + 2 * pdiffx_over, length + 2 * pdiffx_over),
-                layer=pdiffx_layer,
-            )
-        ).move((-pdiffx_over, -pdiffx_over))
+        add_box(c, pdiff_layer, 0, 0, width, length)
+        o = pdiffx_over
+        add_box(c, pdiffx_layer, -o, -o, width + o, length + o)
 
     c.add_label(
         "dant",
@@ -260,12 +270,8 @@ def dantenna(
     )
 
     if addRecLayer == "t":
-        c.add_ref(
-            gf.components.rectangle(
-                size=(width + 2 * diods_over, length + 2 * diods_over),
-                layer=diods_layer,
-            )
-        ).move((-diods_over, -diods_over))
+        o = diods_over
+        add_box(c, diods_layer, -o, -o, width + o, length + o)
 
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c
@@ -340,6 +346,10 @@ def dpantenna(
     Returns:
         gdsfactory.Component: The generated antenna component.
 
+    Note:
+        ``1`` (anode, pSD) on the Metal1 contact. The cathode ``2`` is the
+        NWell, which this cell does not tap, so it has no port.
+
     Raises:
         ValueError: If width or length is outside allowed range.
     """
@@ -382,19 +392,12 @@ def dpantenna(
     )
 
     # Metal1 encloses the contacts
-    metal1_ref = c << gf.components.rectangle(
-        size=(x_max - x_min, y_max - y_min), layer=layer_metal1
-    )
+    add_box(c, layer_metal1, x_min, y_min, x_max, y_max)
+    add_metal1_port(c, "1", x_min, y_min, x_max, y_max)
 
-    metal1_ref.move((x_min, y_min))
-
-    c.add_ref(gf.components.rectangle(size=(width, length), layer=pdiff_layer))
-    c.add_ref(
-        gf.components.rectangle(
-            size=(width + 2 * pdiffx_over, length + 2 * pdiffx_over),
-            layer=pdiffx_layer,
-        )
-    ).move((-pdiffx_over, -pdiffx_over))
+    add_box(c, pdiff_layer, 0, 0, width, length)
+    o = pdiffx_over
+    add_box(c, pdiffx_layer, -o, -o, width + o, length + o)
 
     c.add_label(
         "dant",
@@ -406,19 +409,10 @@ def dpantenna(
     )
 
     if addRecLayer == "t":
-        c.add_ref(
-            gf.components.rectangle(
-                size=(width + 2 * diods_over, length + 2 * diods_over),
-                layer=diods_layer,
-            )
-        ).move((-diods_over, -diods_over))
+        o = diods_over
+        add_box(c, diods_layer, -o, -o, width + o, length + o)
 
-    c.add_ref(
-        gf.components.rectangle(
-            size=(width + 2 * NW_c, length + 2 * NW_c),
-            layer=layer_nwell,
-        )
-    ).move((-NW_c, -NW_c))
+    add_box(c, layer_nwell, -NW_c, -NW_c, width + NW_c, length + NW_c)
 
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c

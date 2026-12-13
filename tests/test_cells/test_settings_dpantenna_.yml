@@ -1,6 +1,15 @@
 info: {}
 name: dpantenna_W0p78_L0p78_At_Gnone_G1
-ports: {}
+ports:
+  '1':
+    center:
+    - 0.39
+    - 0.64
+    layer: Metal1drawing
+    name: '1'
+    orientation: 90
+    port_type: electrical
+    width: 0.5
 settings:
   addRecLayer: t
   guardRingDistance: 1

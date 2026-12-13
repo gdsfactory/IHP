@@ -1,5 +1,6 @@
 """Passive components (varicaps, ESD, taps, seal rings) for IHP PDK."""
 
+import builtins
 from typing import Literal
 
 import gdsfactory as gf
@@ -11,6 +12,7 @@ from kfactory.schematic import DSchematic
 from numpy import floor, round
 
 from ihp.sg13g2 import cells, tech
+from ihp.sg13g2.cells.antennas import DrawContArray, add_box
 
 _XS = "metal1_routing"
 
@@ -437,11 +439,41 @@ def esd_nmos(
     return c
 
 
+def tap_metal1(
+    c: Component,
+    width: float,
+    length: float,
+    layer_cont: LayerSpec,
+    layer_metal1: LayerSpec,
+    layer_metal1_pin: LayerSpec,
+) -> None:
+    """Draw the tap contact array, its Metal1 and the ``TAP`` port."""
+    x1, y1, x2, y2 = DrawContArray(
+        c,
+        layer_cont,
+        0,
+        0,
+        width,
+        length,
+        tech.TECH.cont_size,
+        tech.TECH.cont_spacing,
+        tech.TECH.cont_enc_active,
+    )
+    endcap = tech.TECH.m1_endcap
+    add_box(c, layer_metal1, x1, y1 - endcap, x2, y2 + endcap)
+    c.add_port(
+        name="TAP",
+        center=((x1 + x2) / 2, (y1 + y2) / 2),
+        width=builtins.round((x2 - x1) / 2, 3) * 2,
+        orientation=90,
+        layer=layer_metal1_pin,
+        port_type="electrical",
+    )
+
+
 def ptap1_schematic(
     width: float = 1.0,
     length: float = 1.0,
-    rows: int = 1,
-    cols: int = 1,
 ) -> DSchematic:
     s = DSchematic()
     s.info["symbol"] = "tap"
@@ -480,25 +512,27 @@ def ptap1_schematic(
 def ptap1(
     width: float = 1.0,
     length: float = 1.0,
-    rows: int = 1,
-    cols: int = 1,
     layer_activ: LayerSpec = "Activdrawing",
     layer_psd: LayerSpec = "pSDdrawing",
     layer_cont: LayerSpec = "Contdrawing",
     layer_metal1: LayerSpec = "Metal1drawing",
     layer_metal1_pin: LayerSpec = "Metal1pin",
+    layer_substrate: LayerSpec = "Substratedrawing",
 ) -> Component:
-    """Create a P+ substrate tap.
+    """Create a P+ substrate tap (upstream ``ptap1`` PyCell geometry).
+
+    The tap's lower-left Activ corner is at the origin; the contact array
+    is sized automatically to fill the Activ.
 
     Args:
-        width: Width of the tap in micrometers.
-        length: Length of the tap in micrometers.
-        rows: Number of contact rows.
-        cols: Number of contact columns.
+        width: Width (x) of the tap Activ in micrometers.
+        length: Length (y) of the tap Activ in micrometers.
         layer_activ: Active region layer.
         layer_psd: P+ source/drain doping layer.
         layer_cont: Contact layer.
         layer_metal1: Metal1 layer.
+        layer_metal1_pin: Metal1 pin layer.
+        layer_substrate: Substrate marker layer.
 
     Returns:
         Component with P+ tap layout.
@@ -516,76 +550,15 @@ def ptap1(
         )
 
     c = Component()
+    tap_metal1(c, width, length, layer_cont, layer_metal1, layer_metal1_pin)
+    add_box(c, layer_activ, 0, 0, width, length)
+    o = tech.TECH.psd_activ_over_pwell
+    add_box(c, layer_psd, -o, -o, width + o, length + o)
+    add_box(c, layer_substrate, 0, 0, width, length)
 
-    # Design rules
-    cont_size = 0.16
-    cont_spacing = 0.18
-    metal_enc = 0.06
-    tap_enc = 0.1
-
-    # Grid snap
-    grid = 0.005
-    width = round(width / grid) * grid
-    length = round(length / grid) * grid
-
-    # P+ active region
-    active = gf.components.rectangle(
-        size=(length, width),
-        layer=layer_activ,
-        centered=True,
-    )
-    c.add_ref(active)
-
-    # P+ implant
-    psd = gf.components.rectangle(
-        size=(length + 2 * tap_enc, width + 2 * tap_enc),
-        layer=layer_psd,
-        centered=True,
-    )
-    c.add_ref(psd)
-
-    # Contact array
-    cont_array_width = cont_size * cols + cont_spacing * (cols - 1)
-    cont_array_height = cont_size * rows + cont_spacing * (rows - 1)
-
-    for i in range(cols):
-        for j in range(rows):
-            x = -cont_array_width / 2 + cont_size / 2 + i * (cont_size + cont_spacing)
-            y = -cont_array_height / 2 + cont_size / 2 + j * (cont_size + cont_spacing)
-
-            cont = gf.components.rectangle(
-                size=(cont_size, cont_size),
-                layer=layer_cont,
-                centered=True,
-            )
-            cont_ref = c.add_ref(cont)
-            cont_ref.move((x, y))
-
-    # Metal1 connection
-    metal = gf.components.rectangle(
-        size=(cont_array_width + 2 * metal_enc, cont_array_height + 2 * metal_enc),
-        layer=layer_metal1,
-        centered=True,
-    )
-    c.add_ref(metal)
-
-    # Add port
-    c.add_port(
-        name="TAP",
-        center=(0, 0),
-        width=width,
-        orientation=0,
-        layer=layer_metal1_pin,
-        port_type="electrical",
-    )
-
-    # Add metadata
     c.info["type"] = "ptap"
     c.info["width"] = width
     c.info["length"] = length
-    c.info["rows"] = rows
-    c.info["cols"] = cols
-
     add_electrical_pins(c, port_pin_mapping={"TAP": ["TAP"]})
     return c
 
@@ -593,8 +566,6 @@ def ptap1(
 def ntap1_schematic(
     width: float = 1.0,
     length: float = 1.0,
-    rows: int = 1,
-    cols: int = 1,
 ) -> DSchematic:
     s = DSchematic()
     s.info["symbol"] = "tap"
@@ -633,27 +604,27 @@ def ntap1_schematic(
 def ntap1(
     width: float = 1.0,
     length: float = 1.0,
-    rows: int = 1,
-    cols: int = 1,
     layer_nwell: LayerSpec = "NWelldrawing",
+    layer_nbulay: LayerSpec = "nBuLaydrawing",
     layer_activ: LayerSpec = "Activdrawing",
-    layer_nsd: LayerSpec = "nSDdrawing",
     layer_cont: LayerSpec = "Contdrawing",
     layer_metal1: LayerSpec = "Metal1drawing",
     layer_metal1_pin: LayerSpec = "Metal1pin",
 ) -> Component:
-    """Create an N+ substrate tap.
+    """Create an N+ NWell tap (upstream ``ntap1`` PyCell geometry).
+
+    The tap's lower-left Activ corner is at the origin; the contact array
+    is sized automatically to fill the Activ.
 
     Args:
-        width: Width of the tap in micrometers.
-        length: Length of the tap in micrometers.
-        rows: Number of contact rows.
-        cols: Number of contact columns.
+        width: Width (x) of the tap Activ in micrometers.
+        length: Length (y) of the tap Activ in micrometers.
         layer_nwell: N-well layer.
+        layer_nbulay: N buried layer.
         layer_activ: Active region layer.
-        layer_nsd: N+ source/drain doping layer.
         layer_cont: Contact layer.
         layer_metal1: Metal1 layer.
+        layer_metal1_pin: Metal1 pin layer.
 
     Returns:
         Component with N+ tap layout.
@@ -671,85 +642,15 @@ def ntap1(
         )
 
     c = Component()
+    tap_metal1(c, width, length, layer_cont, layer_metal1, layer_metal1_pin)
+    add_box(c, layer_activ, 0, 0, width, length)
+    o = tech.TECH.nw_tie_over
+    add_box(c, layer_nwell, -o, -o, width + o, length + o)
+    add_box(c, layer_nbulay, -o, -o, width + o, length + o)
 
-    # Design rules
-    cont_size = 0.16
-    cont_spacing = 0.18
-    metal_enc = 0.06
-    tap_enc = 0.1
-    nwell_enc = 0.31
-
-    # Grid snap
-    grid = 0.005
-    width = round(width / grid) * grid
-    length = round(length / grid) * grid
-
-    # N-Well
-    nwell = gf.components.rectangle(
-        size=(length + 2 * nwell_enc, width + 2 * nwell_enc),
-        layer=layer_nwell,
-        centered=True,
-    )
-    c.add_ref(nwell)
-
-    # N+ active region
-    active = gf.components.rectangle(
-        size=(length, width),
-        layer=layer_activ,
-        centered=True,
-    )
-    c.add_ref(active)
-
-    # N+ implant
-    nsd = gf.components.rectangle(
-        size=(length + 2 * tap_enc, width + 2 * tap_enc),
-        layer=layer_nsd,
-        centered=True,
-    )
-    c.add_ref(nsd)
-
-    # Contact array
-    cont_array_width = cont_size * cols + cont_spacing * (cols - 1)
-    cont_array_height = cont_size * rows + cont_spacing * (rows - 1)
-
-    for i in range(cols):
-        for j in range(rows):
-            x = -cont_array_width / 2 + cont_size / 2 + i * (cont_size + cont_spacing)
-            y = -cont_array_height / 2 + cont_size / 2 + j * (cont_size + cont_spacing)
-
-            cont = gf.components.rectangle(
-                size=(cont_size, cont_size),
-                layer=layer_cont,
-                centered=True,
-            )
-            cont_ref = c.add_ref(cont)
-            cont_ref.move((x, y))
-
-    # Metal1 connection
-    metal = gf.components.rectangle(
-        size=(cont_array_width + 2 * metal_enc, cont_array_height + 2 * metal_enc),
-        layer=layer_metal1,
-        centered=True,
-    )
-    c.add_ref(metal)
-
-    # Add port
-    c.add_port(
-        name="TAP",
-        center=(0, 0),
-        width=width,
-        orientation=0,
-        layer=layer_metal1_pin,
-        port_type="electrical",
-    )
-
-    # Add metadata
     c.info["type"] = "ntap"
     c.info["width"] = width
     c.info["length"] = length
-    c.info["rows"] = rows
-    c.info["cols"] = cols
-
     add_electrical_pins(c, port_pin_mapping={"TAP": ["TAP"]})
     return c
 

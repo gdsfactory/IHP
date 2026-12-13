@@ -858,11 +858,13 @@ class TechIHP(BaseModel):
     gatpoly_activ_over: float = 0.18  # Gat_c
     gat_d: float = 0.07  # Gat_d
     psd_activ_over: float = 0.18  # pSD_c
+    psd_activ_over_pwell: float = 0.03  # pSD_c1 (p+ tie in PWell)
     psd_gate_over_lv: float = 0.3  # pSD_i
     pSD_a: float = 0.31
     psd_gate_over_hv: float = 0.4  # pSD_i1
     nw_activ_over_lv: float = 0.31  # NW_c
     nw_activ_over_hv: float = 0.62  # NW_c1
+    nw_tie_over: float = 0.24  # NW_e (NWell tie)
     tgo_activ: float = 0.27  # TGO_a
     tgo_gatpoly: float = 0.34  # TGO_c
     m1_over: float = 0.0  # M1_c
