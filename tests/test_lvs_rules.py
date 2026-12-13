@@ -526,11 +526,23 @@ def test_flattened_design_lvs_clean(flavour: str, tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("flavour", FLAVOURS)
-@pytest.mark.parametrize("shape", ["octagon", "circle"])
-def test_bondpad_diameter_with_lead(flavour: str, shape: str, tmp_path: Path) -> None:
-    """In a flat layout a lead on the pad metal does not widen the measured diameter."""
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"shape": "octagon"},
+        {"shape": "square"},
+        {"shape": "circle"},
+        {"shape": "circle", "flip_chip": True},  # 10 um enclosure, no dfpad
+        {"pad_type": "probepad", "pass_encl": 5.0},  # no dfpad
+    ],
+    ids=["octagon", "square", "circle", "circle-flip-chip", "probepad-encl5"],
+)
+def test_bondpad_diameter_with_lead(
+    flavour: str, kwargs: dict[str, Any], tmp_path: Path
+) -> None:
+    """In a flat layout a lead on the pad metal does not widen the measured diameter, whatever the enclosure."""
     package, flavour_rules = activate(flavour)
-    pad = package.cells.bondpad(shape=shape)
+    pad = package.cells.bondpad(**kwargs)
     top_metal = pad.ports["PAD"].layer_info.layer
     layout = gf.Component()
     layout.add_ref(pad)
@@ -540,7 +552,7 @@ def test_bondpad_diameter_with_lead(flavour: str, shape: str, tmp_path: Path) ->
     assert device.class_name == "bondpad"
     assert {p.name: p.value for p in device.parameters}["diameter"] == pytest.approx(
         80.0, rel=rules.PARAMETER_RELATIVE_TOLERANCE
-    )  # a circle opening grown by its enclosure: 80.005
+    )
 
 
 # inductor3 also matches the inductor2 template (no geometric key tells them apart; the deck reads the LA/LB/LC

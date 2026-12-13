@@ -348,9 +348,7 @@ VARICAP_PGATE_REACH = (
 )
 ESD_REACH = 2.0  # esd_nmos Metal2 PAD strip from the gate (max 2.0)
 IND_TAP_REACH = 10.0  # inductor3 TopMetal2 centre tap near the TopMetal1 pins
-BONDPAD_PASSIV_ENCLOSURE = (
-    2.1  # pad metal beyond the passivation opening (10 um on a flip-chip pad)
-)
+BONDPAD_REACH = 10.5  # pad metal beyond the passivation opening (2.1 um, 10 um flip chip, probepad pass_encl)
 SCHOTTKY_REACH = (
     1.0  # schottky_nbl1 Metal2 anode / Metal1 n-ring around the Schottky window
 )
@@ -895,20 +893,33 @@ INDUCTOR_TEMPLATES = _extract(
 ]
 
 
+def pad_diameter(polys: list[Polygon]) -> float:
+    """The smaller side of the bbox of all *polys*: a pad's diameter, unchanged by a lead along one axis."""
+    # ponytail: leads on both axes within BONDPAD_REACH of the opening still widen it; measure the opening's
+    # largest inscribed square if such layouts show up
+    if not polys:
+        return float("nan")
+    (x0, y0), (x1, y1) = _bbox(polys)
+    return float(min(x1 - x0, y1 - y0))
+
+
 def bondpad_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
     """bondpad: PAD is *top_metal* under the passivation opening, which every shape draws (a circle pad
-    draws no dfpad, as upstream). Its diameter is the dfpad (dfpad.sbump on a flip-chip pad) where drawn, else
-    the opening plus the 2.1 um metal enclosure: never the metal, which a lead attached in a flat layout widens.
+    draws no dfpad, as upstream).
+
+    Its diameter (:func:`pad_diameter`) is the smaller bbox side of the dfpad / dfpad.sbump where drawn united
+    with the pad metal within BONDPAD_REACH of the opening (circle and probe pads draw no dfpad; every enclosure,
+    2.1 um, 10 um flip chip or a probepad's ``pass_encl``, is inside the reach). Where drawn, the dfpad is the pad
+    metal's extent, so the union is the dfpad's. The smaller side keeps a lead along one axis, attached in a
+    flat layout, from widening it.
 
     It keys on *top_metal* & Passiv alone, so any other passivation opening over the top metal (a user's probe
     window) also extracts as a bondpad.
     """
-    # ponytail: a flip-chip circle pad (10 um enclosure, no dfpad) reads 15.8 um small; key on dfpad.sbump
-    # if the circle quirk is ever fixed upstream
     pad_extent = (
         L(LAYER.dfpaddrawing)
         | L(LAYER.dfpadsbump)
-        | grow(Passiv, BONDPAD_PASSIV_ENCLOSURE)
+        | (top_metal & grow(Passiv, BONDPAD_REACH))
     )
     return _extract(
         [
@@ -918,7 +929,7 @@ def bondpad_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
                 [par("diameter", pad_extent)],
             )
         ],
-        diameter=dx_max,
+        diameter=pad_diameter,
     )
 
 
