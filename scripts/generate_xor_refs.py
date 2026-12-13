@@ -1,6 +1,6 @@
 """Generate XOR reference layouts from the vendored upstream IHP PyCells.
 
-Runs every PyCell listed in ``tests/xor_sweeps.py:XOR_SWEEPS`` through the
+Runs every PyCell listed in ``tests/xor_sweeps.py:FLAVOUR_SWEEPS[flavour]`` through the
 repo's ``cni`` emulation and writes one OASIS per (device, sweep index) to
 ``tests/xor_ref/<flavour>/<device>_<i>.oas`` plus ``params.json`` with the
 exact upstream parameters used. ``tests/test_xor_pcells.py`` XORs the
@@ -15,6 +15,7 @@ the way KLayout resolves them (see :func:`preprocess_ifdefs`).
 Usage::
 
     python scripts/generate_xor_refs.py --flavour sg13g2
+    python scripts/generate_xor_refs.py --flavour sg13cmos5l
 """
 
 from __future__ import annotations
@@ -35,9 +36,11 @@ sys.path.insert(0, str(REPO))
 
 from cni.dlo import PCellWrapper, PyCellContext  # noqa: E402
 from cni.tech import Tech  # noqa: E402
-from tests.xor_sweeps import XOR_SWEEPS  # noqa: E402
+from tests.xor_sweeps import FLAVOUR_SWEEPS  # noqa: E402
 
-TECH_NAMES = {"sg13g2": "SG13_dev"}
+# Both vendored libraries register their Tech as "SG13_dev"; each run loads
+# one flavour, whose ``sg13_tech`` reads its own ``<flavour>_tech.json``.
+TECH_NAMES = {"sg13g2": "SG13_dev", "sg13cmos5l": "SG13_dev"}
 
 
 def preprocess_ifdefs(source: str, defines: set[str]) -> str:
@@ -138,7 +141,7 @@ def generate_reference(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--flavour", choices=sorted(TECH_NAMES), default="sg13g2")
-    parser.add_argument("sweeps", nargs="*", help="limit to these XOR_SWEEPS ids")
+    parser.add_argument("sweeps", nargs="*", help="limit to these sweep ids")
     args = parser.parse_args()
 
     out_dir = REPO / "tests" / "xor_ref" / args.flavour
@@ -148,7 +151,7 @@ def main() -> None:
 
     options = kdb.SaveLayoutOptions()
     options.format = "OASIS"
-    for name, sweep in XOR_SWEEPS.items():
+    for name, sweep in FLAVOUR_SWEEPS[args.flavour].items():
         if args.sweeps and name not in args.sweeps:
             continue
         for path in out_dir.glob(f"{name}_*.oas"):
