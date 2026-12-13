@@ -161,3 +161,37 @@ def test_driven_config_needs_frequencies() -> None:
             materials=ihp.sg13g2.MATERIAL_CARDS,
             terminals={"p": [("outer", "+X")]},
         )
+
+
+def face_areas(model) -> dict[str, float]:
+    return {
+        g.name: sum(gmsh.model.occ.getMass(2, tag) for tag in g.entities)
+        for g in model.groups
+        if g.dim == 2
+    }
+
+
+def test_add_entity_keeps_every_face_group() -> None:
+    """Fragmenting in faces one after the other splits the conductor faces but keeps their area, and no face
+    lands in two groups (gmsh's fragment map is wrong for faces: this used to drop half a conductor)."""
+    component = parallel_plate(20, 8)
+    model = build_model(
+        component,
+        "sg13g2",
+        nets=extract_nets(component, "sg13g2"),
+        conductor_volumes=False,
+        margin=2.0,
+    )
+    before = face_areas(model)
+    z0 = STACK["metal4"].zmin + STACK["metal4"].thickness
+    z1 = STACK["metal5"].zmin
+    for name, x in (("p1", 7.0), ("p2", 13.0)):
+        model = add_port_face(
+            model, name, [(x, 6, z0), (x, 14, z0), (x, 14, z1), (x, 6, z1)]
+        )
+    after = face_areas(model)
+    for name, area in before.items():
+        assert after[name] == pytest.approx(area, rel=1e-9), name
+    assert after["p1"] == pytest.approx(after["p2"]) == pytest.approx(8 * (z1 - z0))
+    tags = [t for g in model.groups if g.dim == 2 for t in g.entities]
+    assert len(tags) == len(set(tags))

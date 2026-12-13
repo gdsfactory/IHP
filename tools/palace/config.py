@@ -53,6 +53,42 @@ LINEAR = {
 PORT_RESISTANCE = 50.0  # Ω, every lumped port's reference
 
 
+ON_FACE_UM = (
+    1e-6  # a point this close to a face's surface and inside its outline lies on it
+)
+
+
+def interior_point(tag: int) -> list[float]:
+    """A point inside face *tag*: its centre of mass, else the first of a grid of parametric points inside it
+    (a ring's centre is in its hole)."""
+    centre = gmsh.model.occ.getCenterOfMass(2, tag)
+    if gmsh.model.isInside(2, tag, centre):
+        return list(centre)
+    low, high = gmsh.model.getParametrizationBounds(2, tag)
+    for a in (0.5, 0.25, 0.75, 0.1, 0.9, 0.01, 0.99):
+        for b in (0.5, 0.25, 0.75, 0.1, 0.9, 0.01, 0.99):
+            uv = [low[0] + a * (high[0] - low[0]), low[1] + b * (high[1] - low[1])]
+            point = list(gmsh.model.getValue(2, tag, uv))
+            if gmsh.model.isInside(2, tag, point):
+                return point
+    return list(centre)
+
+
+def within(tag: int, point: list[float], piece: int) -> bool:
+    """Face *piece* (its interior *point*) is part of face *tag*: inside its bounding box, *point* on its surface
+    and inside its outline."""
+    box = gmsh.model.getBoundingBox(2, tag)
+    inner = gmsh.model.getBoundingBox(2, piece)
+    if any(
+        inner[k] < box[k] - ON_FACE_UM or inner[k + 3] > box[k + 3] + ON_FACE_UM
+        for k in range(3)
+    ):
+        return False
+    closest = gmsh.model.getClosestPoint(2, tag, point)[0]
+    near = sum((c - p) ** 2 for c, p in zip(closest, point)) ** 0.5 < ON_FACE_UM
+    return near and bool(gmsh.model.isInside(2, tag, point))
+
+
 def add_entity(
     model: Model3D,
     entity: tuple[int, int],
@@ -62,7 +98,9 @@ def add_entity(
 ) -> Model3D:
     """*model* with the gmsh OCC *entity* ``(dim, tag)`` fragmented in as a group *name*.
 
-    Fragmenting renumbers the model, so every group is rebuilt (same names and tags) on the new entities. A face's
+    Fragmenting renumbers the model, so every group is rebuilt (same names and tags) on the new entities. Volumes
+    follow fragment's map; faces are found again by geometry: gmsh's map is wrong for faces that bound or sit in
+    the volumes fragmented with them (it dropped half a conductor's faces and gave one piece two groups). A face's
     pieces outside every volume (inside a conductor hole) are dropped.
 
     Raises:
@@ -73,16 +111,40 @@ def add_entity(
     objects = list(
         dict.fromkeys((g.dim, tag) for g in model.groups for tag in g.entities)
     )
+    faces = {g.name: [(2, t) for t in g.entities] for g in model.groups if g.dim == 2}
+    if entity[0] == 2:
+        faces[name] = [entity]
+    # untouched copies of every face group, to find each fragmented face's group by where it lies
+    copies = {owner: occ.copy(tags) for owner, tags in faces.items()}
     _, children = occ.fragment(objects, [entity])
     occ.synchronize()
     pieces = dict(zip([*objects, entity], children))
+    copy_tags = {t for tags in copies.values() for _, t in tags}
+    members: dict[str, list[int]] = {owner: [] for owner in faces}
+    for _, tag in gmsh.model.getEntities(2):
+        if tag in copy_tags:
+            continue
+        point = interior_point(tag)
+        owner = next(
+            (
+                o
+                for o, tags in copies.items()
+                if any(within(t, point, tag) for _, t in tags)
+            ),
+            None,
+        )
+        if owner is not None:
+            members[owner].append(tag)
+    occ.remove([t for tags in copies.values() for t in tags], recursive=True)
+    occ.synchronize()
+    new = members.pop(name) if entity[0] == 2 else [t for _, t in pieces[entity]]
     keep, loose = [], []
-    for dim, tag in pieces[
-        entity
-    ]:  # fragment embeds a face piece in the volume around it, or leaves it in a hole
-        centre = occ.getCenterOfMass(dim, tag)
-        inside = dim == 3 or any(
-            gmsh.model.isInside(3, v, centre) for _, v in gmsh.model.getEntities(3)
+    for tag in (
+        new
+    ):  # fragment embeds a face piece in the volume around it, or leaves it in a hole
+        point = interior_point(tag) if entity[0] == 2 else None
+        inside = entity[0] == 3 or any(
+            gmsh.model.isInside(3, v, point) for _, v in gmsh.model.getEntities(3)
         )
         (keep if inside else loose).append(tag)
     if loose:
@@ -93,7 +155,12 @@ def add_entity(
     gmsh.model.removePhysicalGroups()
     groups = []
     for g in model.groups:
-        tags = list(dict.fromkeys(t for e in g.entities for _, t in pieces[g.dim, e]))
+        if g.dim == 2:
+            tags = members[g.name]
+        else:
+            tags = list(
+                dict.fromkeys(t for e in g.entities for _, t in pieces[g.dim, e])
+            )
         gmsh.model.addPhysicalGroup(g.dim, tags, tag=g.tag, name=g.name)
         groups.append(replace(g, entities=tuple(tags)))
     tag = gmsh.model.addPhysicalGroup(entity[0], keep, name=name)
