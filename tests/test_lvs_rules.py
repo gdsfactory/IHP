@@ -534,24 +534,40 @@ def test_flattened_design_lvs_clean(flavour: str, tmp_path: Path) -> None:
         {"shape": "circle"},
         {"shape": "circle", "flip_chip": True},  # 10 um enclosure, no dfpad
         {"pad_type": "probepad", "pass_encl": 5.0},  # no dfpad
+        {
+            "shape": "octagon",
+            "hwquota": 2.0,
+        },  # 40 x 80: the lead runs along the short side
     ],
-    ids=["octagon", "square", "circle", "circle-flip-chip", "probepad-encl5"],
+    ids=[
+        "octagon",
+        "square",
+        "circle",
+        "circle-flip-chip",
+        "probepad-encl5",
+        "octagon-hwquota2",
+    ],
 )
 def test_bondpad_diameter_with_lead(
     flavour: str, kwargs: dict[str, Any], tmp_path: Path
 ) -> None:
-    """In a flat layout a lead on the pad metal does not widen the measured diameter, whatever the enclosure."""
+    """In a flat layout a lead on the pad metal does not widen the measured diameter (the pad's short side),
+    whatever the enclosure: a 9 um lead along x, inside the 10.5 um reach around the opening."""
     package, flavour_rules = activate(flavour)
     pad = package.cells.bondpad(**kwargs)
     top_metal = pad.ports["PAD"].layer_info.layer
     layout = gf.Component()
     layout.add_ref(pad)
-    layout.add_polygon([(39, -2), (44, -2), (44, 2), (39, 2)], layer=(top_metal, 0))
+    x0 = pad.xmax - 1
+    layout.add_polygon(
+        [(x0, -2), (x0 + 9, -2), (x0 + 9, 2), (x0, 2)], layer=(top_metal, 0)
+    )
+    short_side = min(pad.xsize, pad.ysize)
     layout.flatten()
     (device,) = extract_devices(layout, flavour_rules, tmp_path)
     assert device.class_name == "bondpad"
     assert {p.name: p.value for p in device.parameters}["diameter"] == pytest.approx(
-        80.0, rel=rules.PARAMETER_RELATIVE_TOLERANCE
+        short_side, rel=rules.PARAMETER_RELATIVE_TOLERANCE
     )
 
 

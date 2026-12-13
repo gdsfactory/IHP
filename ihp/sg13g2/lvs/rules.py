@@ -893,13 +893,24 @@ INDUCTOR_TEMPLATES = _extract(
 ]
 
 
-def pad_diameter(polys: list[Polygon]) -> float:
-    """The smaller side of the bbox of all *polys*: a pad's diameter, unchanged by a lead along one axis."""
-    # ponytail: leads on both axes within BONDPAD_REACH of the opening still widen it; measure the opening's
-    # largest inscribed square if such layouts show up
+def pad_diameter(
+    polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any] | None = None
+) -> float:
+    """A pad's diameter: the smaller bbox side of its dfpad / dfpad.sbump (from the cell's galvanic polygons,
+    those touching *polys*) where drawn, else of *polys*, the pad metal near the opening. The smaller side keeps a
+    lead along one axis from widening a dfpad-less pad."""
+    # ponytail: a dfpad-less pad (circle, probepad) still widens under a lead along its short side or leads on
+    # both axes within BONDPAD_REACH of the opening; measure the opening's inscribed box if such layouts show up
     if not polys:
         return float("nan")
-    (x0, y0), (x1, y1) = _bbox(polys)
+    region = shapely.union_all(polys)
+    markers = [
+        polygon
+        for layer in (_key(LAYER.dfpaddrawing), _key(LAYER.dfpadsbump))
+        for polygon in (geometry_by_layer or {}).get(layer, ())
+        if polygon.intersects(region)
+    ]
+    (x0, y0), (x1, y1) = _bbox(markers or polys)
     return float(min(x1 - x0, y1 - y0))
 
 
@@ -907,11 +918,10 @@ def bondpad_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
     """bondpad: PAD is *top_metal* under the passivation opening, which every shape draws (a circle pad
     draws no dfpad, as upstream).
 
-    Its diameter (:func:`pad_diameter`) is the smaller bbox side of the dfpad / dfpad.sbump where drawn united
-    with the pad metal within BONDPAD_REACH of the opening (circle and probe pads draw no dfpad; every enclosure,
-    2.1 um, 10 um flip chip or a probepad's ``pass_encl``, is inside the reach). Where drawn, the dfpad is the pad
-    metal's extent, so the union is the dfpad's. The smaller side keeps a lead along one axis, attached in a
-    flat layout, from widening it.
+    Its diameter (:func:`pad_diameter`) is the smaller bbox side of the dfpad / dfpad.sbump where drawn, else of
+    the pad metal within BONDPAD_REACH of the opening (circle and probe pads draw no dfpad; every enclosure, 2.1
+    um, 10 um flip chip or a probepad's ``pass_encl``, is inside the reach). The parameter region also reads the
+    dfpad layers so that they are among the galvanic polygons the extractor gets.
 
     It keys on *top_metal* & Passiv alone, so any other passivation opening over the top metal (a user's probe
     window) also extracts as a bondpad.
