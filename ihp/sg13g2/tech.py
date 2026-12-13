@@ -1164,10 +1164,6 @@ cross_sections = get_cross_sections(sys.modules[__name__])
 ############################
 
 route_bundle = partial(gf.routing.route_bundle, cross_section="strip")
-route_bundle_rib = partial(
-    route_bundle,
-    cross_section="rib",
-)
 route_bundle_metal = partial(
     route_bundle,
     straight="straight_metal",
@@ -1188,7 +1184,6 @@ route_bundle_metal_corner = partial(
 
 routing_strategies = dict(
     route_bundle=route_bundle,
-    route_bundle_rib=route_bundle_rib,
     route_bundle_metal=route_bundle_metal,
     route_bundle_metal_corner=route_bundle_metal_corner,
 )
