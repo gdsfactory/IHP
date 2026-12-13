@@ -145,3 +145,25 @@ def square_loop() -> gf.Component:
     c.add_port("P1", center=(-1, 2), width=4, orientation=0, layer=LAYER.TopMetal2pin)
     c.add_port("P2", center=(1, 2), width=4, orientation=180, layer=LAYER.TopMetal2pin)
     return c
+
+
+def dipole(
+    arm: float = 150.0, width: float = 10.0, gap: float = 10.0, pad: float = 60.0
+) -> gf.Component:
+    """A TopMetal2 dipole along x from IHP cells: two *arm* x *width* µm ``straight_metal`` arms across a *gap*
+    µm feed at the origin, a *pad* µm square ``bondpad`` (TopMetal2 only) at each outer end; port ``feed`` in the
+    gap, facing +x."""
+    cells = ihp.sg13g2.cells
+    c = gf.Component()
+    for sign in (-1, 1):
+        a = c << cells.straight_metal(length=arm, width=width)
+        if sign > 0:
+            a.dmove((gap / 2, 0))
+        else:
+            a.dmirror_x(0).dmove((-gap / 2, 0))
+        p = c << cells.bondpad(shape="square", diameter=pad, stack=False)
+        p.dmove((sign * (gap / 2 + arm + pad / 2), 0))
+    c.add_port(
+        "feed", center=(0, 0), width=width, orientation=0, layer=LAYER.TopMetal2pin
+    )
+    return c
