@@ -47,14 +47,26 @@ def add_box(c, layer, x1: float, y1: float, x2: float, y2: float) -> None:
     c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(x1, y1, x2, y2)), layer=layer)
 
 
-def add_metal1_port(c, name: str, x1: float, y1: float, x2: float, y2: float) -> None:
-    """Add electrical port ``name`` with its Metal1pin over the Metal1 box."""
+def add_metal1_port(
+    c,
+    name: str,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    layer_metal1_pin: LayerSpec = "Metal1pin",
+) -> None:
+    """Draw the Metal1pin shape over the Metal1 box and add electrical port ``name``.
+
+    Like upstream ``MkPin``, the pin shape is the whole Metal1 contact box.
+    """
+    add_box(c, layer_metal1_pin, x1, y1, x2, y2)
     c.add_port(
         name=name,
         center=((x1 + x2) / 2, y2),
         width=round((x2 - x1) / 2, 3) * 2,
         orientation=90,
-        layer="Metal1drawing",
+        layer=layer_metal1_pin,
         port_type="electrical",
     )
     add_electrical_pins(c, port_pin_mapping={name: [name]})

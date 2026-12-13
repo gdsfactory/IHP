@@ -5,7 +5,7 @@ ports:
     center:
     - 0.39
     - 0.64
-    layer: Metal1drawing
+    layer: Metal1pin
     name: '2'
     orientation: 90
     port_type: electrical

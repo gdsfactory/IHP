@@ -13,6 +13,7 @@ import klayout.db as kdb
 import pytest
 
 from ihp import PDK
+from ihp.cells import antennas as antennas_mod
 from ihp.cells import bjt_transistors as bjt_mod
 from ihp.cells import bondpads as bondpads_mod
 from ihp.cells import capacitors as capacitors_mod
@@ -59,6 +60,9 @@ CELLS_TO_TEST = [
     # BJT transistors
     ("npn13G2", bjt_mod.npn13G2, {}),
     ("pnpMPA", bjt_mod.pnpMPA, {}),
+    # Antennas
+    ("dantenna", antennas_mod.dantenna, {}),
+    ("dpantenna", antennas_mod.dpantenna, {}),
     # Bondpads
     ("bondpad", bondpads_mod.bondpad, {}),
     ("bondpad_array", bondpads_mod.bondpad_array, {}),
@@ -139,3 +143,14 @@ def test_port_pin_overlaps_drawing(name, factory, kwargs):
             f"{name}.ports['{port.name}'] at ({x}, {y}) on pin layer "
             f"({layer_num}, 2) does not overlap drawing geometry on ({layer_num}, 0)"
         )
+
+
+@pytest.mark.parametrize("factory", [antennas_mod.dantenna, antennas_mod.dpantenna])
+def test_antenna_pin_shape_drawn(factory):
+    """The antenna port sits on a drawn Metal1pin shape (datatype 2)."""
+    comp = factory(width=2.0, length=5.0)
+    layout = comp.kcl.layout
+    pins = kdb.Region(comp.kdb_cell.begin_shapes_rec(layout.layer(8, 2)))
+    (port,) = comp.ports
+    x, y = (round(v / layout.dbu) for v in port.center)
+    assert not (pins & kdb.Region(kdb.Box(x - 1, y - 1, x + 1, y + 1))).is_empty()

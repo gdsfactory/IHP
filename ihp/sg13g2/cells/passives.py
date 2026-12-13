@@ -1,6 +1,5 @@
 """Passive components (varicaps, ESD, taps, seal rings) for IHP PDK."""
 
-import builtins
 from typing import Literal
 
 import gdsfactory as gf
@@ -9,7 +8,7 @@ from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
-from numpy import floor, round
+from numpy import floor
 
 from ihp.sg13g2 import cells, tech
 from ihp.sg13g2.cells.antennas import DrawContArray, add_box
@@ -464,7 +463,7 @@ def tap_metal1(
     c.add_port(
         name="TAP",
         center=((x1 + x2) / 2, (y1 + y2) / 2),
-        width=builtins.round((x2 - x1) / 2, 3) * 2,
+        width=round((x2 - x1) / 2, 3) * 2,
         orientation=90,
         layer=layer_metal1_pin,
         port_type="electrical",
