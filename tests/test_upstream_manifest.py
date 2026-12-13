@@ -50,14 +50,16 @@ def top_cell_names(path: Path) -> set[str]:
     return {cell.name for cell in layout.top_cells()}
 
 
-def test_stdcell_top_cells() -> None:
-    names = top_cell_names(ROOT / "ihp" / "sg13g2" / "gds" / "sg13g2_stdcell.oas")
+@pytest.mark.parametrize("flavour", ["sg13g2", "sg13cmos5l"])
+def test_stdcell_top_cells(flavour: str) -> None:
+    names = top_cell_names(ROOT / "ihp" / flavour / "gds" / f"{flavour}_stdcell.oas")
     assert len(names) == 84
 
 
-def test_io_top_cells() -> None:
-    names = top_cell_names(ROOT / "ihp" / "sg13g2" / "gds" / "sg13g2_io.oas")
-    assert {"sg13g2_IOPadIn", "sg13g2_Corner"} <= names
+@pytest.mark.parametrize("flavour", ["sg13g2", "sg13cmos5l"])
+def test_io_top_cells(flavour: str) -> None:
+    names = top_cell_names(ROOT / "ihp" / flavour / "gds" / f"{flavour}_io.oas")
+    assert {f"{flavour}_IOPadIn", f"{flavour}_Corner"} <= names
 
 
 def test_sync_check_passes() -> None:

@@ -283,12 +283,13 @@ def build_files(rules: Iterable[Rule]) -> list[dict[str, str]]:
     trees: dict[tuple[str, str], dict[str, dict]] = {}
     wanted: dict[str, tuple[Rule, str]] = {}
     for rule in rules:
-        entries = trees.setdefault(
-            (rule.repo, rule.sha), list_tree(rule.repo, rule.sha)
-        )
-        wanted.update(
-            {dest: (rule, real) for dest, real in collect(rule, entries).items()}
-        )
+        key = (rule.repo, rule.sha)
+        if key not in trees:
+            trees[key] = list_tree(*key)
+        for dest, real in collect(rule, trees[key]).items():
+            if dest in wanted:
+                raise ValueError(f"duplicate destination {dest}")
+            wanted[dest] = (rule, real)
     with ThreadPoolExecutor(max_workers=16) as pool:
         blobs = list(
             pool.map(
