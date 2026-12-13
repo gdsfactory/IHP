@@ -12,6 +12,7 @@ from ihp.sg13g2.lvs.rules import (
     LAYER_CONNECTIVITY,
     PARAMETER_EXTRACTORS,
     build_lvs_config,
+    label_ports,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "LAYER_CONNECTIVITY",
     "PARAMETER_EXTRACTORS",
     "build_lvs_config",
+    "label_ports",
 ]

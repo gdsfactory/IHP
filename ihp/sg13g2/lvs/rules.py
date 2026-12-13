@@ -28,6 +28,7 @@ from collections.abc import Callable, Iterable, Iterator
 from itertools import pairwise
 from typing import Any, cast
 
+import gdstk
 import shapely
 from gflvs import (
     DEVICE_TEMPLATE_BLACKBOX_PROPERTY,
@@ -36,6 +37,7 @@ from gflvs import (
     LvsConfig,
     LvsRunMode,
     NetlistTracerConfig,
+    PinLayerDeclaration,
     passthrough_template_from_name,
 )
 from gfschema import (
@@ -64,12 +66,12 @@ ENABLE_RF_MOSFET_TEMPLATES = (
 )
 ENABLE_BJT_TEMPLATES = True  # False → drop npn13G2/L/V and pnpMPA
 ENABLE_RESISTOR_TEMPLATES = True  # False → drop rsil/rppd/rhigh
-ENABLE_CAPACITOR_TEMPLATES = True  # False → drop cmim/rfcmim
+ENABLE_CAPACITOR_TEMPLATES = True  # False → drop cmim/rfcmim/cmomi/cmomf
 ENABLE_VARACTOR_TEMPLATES = True  # False → drop svaricap
 ENABLE_ESD_TEMPLATES = True  # False → drop esd_nmos
 ENABLE_INDUCTOR_TEMPLATES = True  # False → drop inductor2/inductor3
 ENABLE_PAD_TEMPLATES = True  # False → drop bondpad
-ENABLE_DIODE_TEMPLATES = True  # False → drop dantenna/dpantenna
+ENABLE_DIODE_TEMPLATES = True  # False → drop dantenna/dpantenna/schottky_nbl1/isolbox
 ENABLE_PARAMETER_CHECK = True  # False → every template blackboxed (topology only)
 HIERARCHICAL_RUN = False  # True → LVS_RUN_MODE_HIERARCHICAL, else FLAT
 PARAMETER_RELATIVE_TOLERANCE = 1e-3  # relative tolerance for parameter comparison
@@ -269,6 +271,11 @@ MemCap, Varicap, PolyRes = (
     L(LAYER.PolyResdrawing),
 )
 Recogesd, Recogdiode = L(LAYER.Recogesd), L(LAYER.Recogdiode)
+Recogmom, Recogmomf, Passiv = (
+    L(LAYER.Recogmom),
+    L(LAYER.Recogmomf),
+    L(LAYER.Passivdrawing),
+)
 Activmask, Substrate = L(LAYER.Activmask), L(LAYER.Substratedrawing)
 
 # device marker / recognition / pin layers a terminal op may gate on
@@ -290,6 +297,7 @@ MARKER_LAYERS: frozenset[LayerKey] = frozenset(
             LAYER.INDdrawing,
             LAYER.INDpin,
             LAYER.dfpaddrawing,
+            LAYER.Passivdrawing,
             LAYER.EXTBlockdrawing,
             LAYER.Metal1pin,
         )
@@ -320,28 +328,95 @@ RES_REACH = 0.3  # Metal1 head pads to the PolyRes body (max 0.15: rhigh)
 CAP_PLATE_REACH = (
     0.6  # Metal5 bottom plate overhang beyond MIM, MINUS port inside it (0.6)
 )
-CAP_TIE_REACH = 6.0  # rfcmim TIE_LOW guard ring around the MIM
+CAP_TIE_REACH = 6.0  # rfcmim BN guard ring around the MIM
 VARICAP_REACH = 1.5  # svaricap Metal1 pads around the channel
+VARICAP_GATE_KEEPOUT = (
+    0.1  # the W pad's Metal1 is 0.24 um from the gate poly; the G1/G2 Metal1 lies on it
+)
 VARICAP_PGATE_REACH = (
     0.3  # pSD-covered gate ends of official svaricaps (0.25 deep), not pmos
 )
 ESD_REACH = 2.0  # esd_nmos Metal2 PAD strip from the gate (max 2.0)
 IND_TAP_REACH = 10.0  # inductor3 TopMetal2 centre tap near the TopMetal1 pins
+BONDPAD_REACH = (
+    10.5  # pad metal beyond the passivation opening (2.1 um, 10 um flip chip)
+)
+SCHOTTKY_REACH = (
+    1.0  # schottky_nbl1 Metal2 anode / Metal1 n-ring around the Schottky window
+)
+SCHOTTKY_TIE_REACH = (
+    2.5  # schottky_nbl1 TIE Metal1 strips on the p+ guard ring (2.35 um away)
+)
 
-# Tracer connectivity: the PDK's own `connectivity`, minus Activ.
+
+def pin_layers(layers: Iterable[LayerKey]) -> list[tuple[LayerKey, LayerKey, LayerKey]]:
+    """(drawing, pin, text) of every drawing layer in *layers* with a pin (datatype 2) and a text (datatype 25)
+    layer: Metal1..TopMetal2. GatPoly has no text layer, so a gate pin names no net."""
+    keys = set(layers)
+    found = []
+    for layer in cast(Iterable[Any], LAYER):
+        base = layer.name.removesuffix("drawing")
+        pin_layer = getattr(LAYER, f"{base}pin", None)
+        text_layer = getattr(LAYER, f"{base}text", None)
+        if (
+            layer.name.endswith("drawing")
+            and _key(layer) in keys
+            and pin_layer
+            and text_layer
+        ):
+            found.append((_key(layer), _key(pin_layer), _key(text_layer)))
+    return found
+
+
+def label_ports(library: gdstk.Library, component: Any) -> gdstk.Library:
+    """*library* with each port of *component* labelled on its pin layer's text layer in the top cell.
+
+    gflvs needs a label in every top-level pin polygon, and a PCell draws pin polygons but no labels: labelling
+    its ports makes a bare PCell (or a flattened one) LVS-able, with its nets named after the ports.
+    """
+    (top,) = [cell for cell in library.cells if cell.name == component.name]
+    text_by_pin = {
+        pin_layer: text_layer
+        for _, pin_layer, text_layer in pin_layers(
+            _key(layer) for layer in cast(Iterable[Any], LAYER)
+        )
+    }
+    for port in component.ports:
+        info = component.kcl.get_info(port.layer)
+        text_layer = text_by_pin.get((info.layer, info.datatype))
+        if text_layer:
+            top.add(
+                gdstk.Label(
+                    port.name, port.center, layer=text_layer[0], texttype=text_layer[1]
+                )
+            )
+    return library
+
+
+def tracer_connectivity(
+    chains: Iterable[Iterable[str]],
+) -> dict[LayerKey, list[LayerKey]]:
+    """Tracer connectivity of a PDK ``connectivity`` (layer-name chains): every 3-chain without Activ, plus each
+    traced layer's pin layer touching it (gflvs names a net only from a traced pin layer)."""
+    traced = [
+        tuple(_key(getattr(LAYER, name)) for name in chain)
+        for chain in map(tuple, chains)
+        # ponytail: 2-tuple (direct conductor-conductor) specs are skipped; ihp declares none
+        if len(chain) == 3 and "Activdrawing" not in chain
+    ]
+    drawn = {layer for chain in traced for layer in chain}
+    return connectivity(
+        [*traced, *((drawing, pin, drawing) for drawing, pin, _ in pin_layers(drawn))]
+    )
+
+
+# Tracer connectivity: the PDK's own `connectivity`, minus Activ, plus the metal pin layers.
 # Activ not traced: S/D would short through the channel (and C/E/B through bipolar diffusions).
 # GatPoly kept: MOS gates are GatPoly terminals (poly-resistor heads are Metal1 pads).
-# TODO(https://github.com/gdsfactory/IHP/issues/302): inductor spirals are one continuous metal path between their pins, so the tracer
-# shorts P1/P2 (inductor2) and P1/P2/P3 (inductor3).
-LAYER_CONNECTIVITY: dict[LayerKey, list[LayerKey]] = connectivity(
-    (
-        _key(getattr(LAYER, chain[0])),
-        _key(getattr(LAYER, chain[1])),
-        _key(getattr(LAYER, chain[2])),
-    )
-    # ponytail: 2-tuple (direct conductor-conductor) specs are skipped; ihp declares none
-    for chain in pdk_connectivity
-    if len(chain) == 3 and "Activdrawing" not in chain
+# An inductor spiral is one continuous metal path between its pins, so the tracer puts P1/P2 (inductor2) and
+# P1/P2/P3 (inductor3) on one net: it is a DC short, as in the deck, which reads the inductor as a device.
+LAYER_CONNECTIVITY: dict[LayerKey, list[LayerKey]] = tracer_connectivity(
+    pdk_connectivity
 )
 
 # ── Templates ───────────────────────────────────────────────────────
@@ -374,12 +449,11 @@ _MOS_EXCLUDE: tuple[LayerRef, ...] = (
     RES,
 )
 _MOS_EXCLUDE += (Activmask, Recogdiode, Recogesd, IND, INDpin, Substrate, nSDblock)
-# svaricap core (deck varicap_core): an n-gate inside NWell, gated by Varicap (our PCell) or nBuLay
-# (official layouts draw nBuLay, the deck's nwell_iso, and no Varicap); see VARACTOR_TEMPLATES
-_nwell_ngate = _minus(
+# svaricap core (deck varicap_core): an n-gate inside NWell over nBuLay (the deck's nwell_iso); see
+# VARACTOR_TEMPLATES. SG13CMOS5L, which has no nBuLay, keys it on ThickGateOx instead.
+nwell_ngate = _minus(
     Activ & GatPoly & NWell, pSD, nSDblock, PWellblock, Recogesd, Recogdiode, Substrate
 )
-_vchan = _nwell_ngate & (Varicap | nBuLay)
 
 
 # LV/HV MOS: the deck's gate = Activ & GatPoly minus `mos_exclude`, split by pSD and ThickGateOx.
@@ -398,7 +472,7 @@ def _mos(name: str, p: bool, hv: bool) -> DeviceTemplate:
     # official svaricaps put pSD over their gate ends: a p-gate touching a varicap core is not a pmos
     # (unclipped core: the official gate ends lie past nBuLay)
     chan = _implant(_minus(Activ & GatPoly, *_MOS_EXCLUDE), p, hv) - grow(
-        _nwell_ngate, VARICAP_PGATE_REACH
+        nwell_ngate, VARICAP_PGATE_REACH
     )
     # gates plus thin GatPoly strips just past each gate end, which show the W axis (rf PCells turn gates)
     probe = (GatPoly & grow(chan, 2 * MOS_ENDCAP_PROBE)) - grow(Activ, MOS_ENDCAP_PROBE)
@@ -544,26 +618,52 @@ def _npn(name: str, seed: ComputedLayer) -> DeviceTemplate:
     )
 
 
-# pnpMPA, keyed like the deck's pnp_mpa_e: p+ Activ in NWell & nBuLay, away from any gate and outside
-# the deck's `pnp_exclude` layers. Metal1pin gates the terminals (no other marker drawn).
-# CONFIDENCE: HIGH
-_emitter = _minus(
-    Activ & pSD & NWell & nBuLay,
-    *(
-        TRANS,
-        EmWind,
-        EmWiHV,
-        nSDblock,
-        PWellblock,
-        nSD,
-        SalBlock,
-        PolyRes,
-        EXTBlock,
-        RES,
-    ),
-    *(Recogdiode, Recogesd, IND, INDpin, Substrate),
-) - grow(GatPoly, PNP_POLY_KEEPOUT)
-BJT_TEMPLATES = _extract(
+def pnp_template(emitter: ComputedLayer, base: ComputedLayer) -> DeviceTemplate:
+    """pnpMPA on *emitter* (p+ Activ in the well) with its base on *base* (n+ Activ in the well): PLUS on the
+    emitter, MINUS on the base ring, TIE on the p+ collector ring outside the well."""
+    return tpl(
+        "pnpMPA",
+        [
+            pin("PLUS", Metal1 & Metal1pin & emitter),
+            pin(
+                "MINUS",
+                (Metal1 & Metal1pin & base & grow(emitter, PNP_BASE_REACH)) - pSD,
+            ),
+            pin(
+                "TIE",
+                (Metal1 & Metal1pin & Activ & pSD & grow(emitter, PNP_TIE_REACH))
+                - NWell,
+            ),
+        ],
+        [
+            par("width", emitter),
+            par("length", emitter),
+            par("glue", grow(emitter, PNP_TIE_REACH)),
+        ],
+    )
+
+
+def pnp_emitter(well: LayerRef | ComputedLayer) -> ComputedLayer:
+    """The deck's pnp_mpa_e: p+ Activ in *well*, away from any gate and outside `pnp_exclude`."""
+    return _minus(
+        Activ & pSD & well,
+        *(
+            TRANS,
+            EmWind,
+            EmWiHV,
+            nSDblock,
+            PWellblock,
+            nSD,
+            SalBlock,
+            PolyRes,
+            EXTBlock,
+            RES,
+        ),
+        *(Recogdiode, Recogesd, IND, INDpin, Substrate),
+    ) - grow(GatPoly, PNP_POLY_KEEPOUT)
+
+
+HBT_TEMPLATES = _extract(
     [
         _npn("npn13G2", EmWind & Activmask & nSDblock & TRANS),
         _npn("npn13G2L", (EmWind & Activ & TRANS) - Activmask - nSDblock),
@@ -572,39 +672,16 @@ BJT_TEMPLATES = _extract(
     emitter_width=dx_max,
     emitter_length=dy_max,
     Nx=n_columns,
-) + _extract(
-    [
-        tpl(
-            "pnpMPA",
-            [
-                pin("PLUS", Metal1 & Metal1pin & _emitter),
-                pin(
-                    "MINUS",
-                    (
-                        Metal1
-                        & Metal1pin
-                        & Activ
-                        & nBuLay
-                        & grow(_emitter, PNP_BASE_REACH)
-                    )
-                    - pSD,
-                ),
-                pin(
-                    "TIE",
-                    (Metal1 & Metal1pin & Activ & pSD & grow(_emitter, PNP_TIE_REACH))
-                    - NWell,
-                ),
-            ],
-            [
-                par("width", _emitter),
-                par("length", _emitter),
-                par("glue", grow(_emitter, PNP_TIE_REACH)),
-            ],
-        )
-    ],
+)
+# pnpMPA, keyed like the deck's pnp_mpa_e: p+ Activ in NWell & nBuLay, away from any gate and outside
+# the deck's `pnp_exclude` layers. Metal1pin gates the terminals (no other marker drawn).
+# CONFIDENCE: HIGH
+PNP_TEMPLATES = _extract(
+    [pnp_template(pnp_emitter(NWell & nBuLay), Activ & nBuLay)],
     width=dx_max,
     length=dy_max,
 )
+BJT_TEMPLATES = HBT_TEMPLATES + PNP_TEMPLATES
 
 
 # Poly resistors: P1/P2 are the Metal1 pads on the GatPoly heads (ports sit on Metal1pin);
@@ -649,7 +726,7 @@ def _mim(name: str, seed: ComputedLayer) -> DeviceTemplate:
         pin("MINUS", Metal5 & grow(seed, CAP_PLATE_REACH)),
     ]
     if name == "rfcmim":
-        terms.append(pin("TIE_LOW", Metal1 & Activ & pSD & grow(seed, CAP_TIE_REACH)))
+        terms.append(pin("BN", Metal1 & Activ & pSD & grow(seed, CAP_TIE_REACH)))
     return tpl(
         name,
         terms,
@@ -665,37 +742,60 @@ def _mim(name: str, seed: ComputedLayer) -> DeviceTemplate:
 
 
 _mim_seed = MIM - IND - INDpin
-CAPACITOR_TEMPLATES = _extract(
+MIM_TEMPLATES = _extract(
     [_mim("cmim", _mim_seed - PWellblock)], width=dx_max, length=dy_max
 ) + _extract([_mim("rfcmim", _mim_seed & PWellblock)], width=dy_max, length=dx_max)
 
 
-# MOM caps: the gdsfactory cmom (no upstream PyCell) is now a deprecated alias of cmomi.
-# TODO: templates for cmomi (Recog.mom 99/39) and cmomf (Recog.momf 99/40); their combs
-# are one net per row below the top metal, which the "PLUS/MINUS" piece cycling can't name.
+def mom_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
+    """cmomi (Recog.mom) and cmomf (Recog.momf): PLUS/MINUS are the two combs on *top_metal*, x-ordered
+    (PLUS on the left), where the PyCell puts its pins. Below the top metal each comb row is its own piece,
+    joined to the top comb by vias, so only the top metal names the terminals.
+
+    # ponytail: keyed on the PCell's default top metal; a cmomi/cmomf with a lower `topmetal` extracts
+    # without terminals. Key every metal (one template per top metal) if such caps show up.
+    """
+    return [
+        tpl(
+            name,
+            [pin("PLUS/MINUS", top_metal & marker)],
+            [par("glue", marker)],
+        )
+        for name, marker in (("cmomi", Recogmom), ("cmomf", Recogmomf))
+    ]
 
 
-# svaricap, keyed like the deck's varicap_core: an n-gate (Activ & GatPoly, no pSD) inside NWell.
-# Our PCell also draws Varicap; official layouts draw nBuLay instead. G = left pad, B = right pad (Metal1).
-# CONFIDENCE: LOW
-# TODO(https://github.com/gdsfactory/IHP/issues/302): pads don't touch the contacts, the gate has no contact, and ports (G, B)
-# don't match the SPICE pins (G1, W, G2, BN); no 63/0 "SVaricap" text, so the deck skips it (P3).
+# MOM caps, keyed like the deck's cap_cmomi/cap_cmomf markers (Recog.mom 99/39, Recog.momf 99/40).
+# CONFIDENCE: MEDIUM (top-metal combs only)
+MOM_TEMPLATES = mom_templates(Metal5)
+CAPACITOR_TEMPLATES = MIM_TEMPLATES + MOM_TEMPLATES
+
+
+def svaricap_template(channel: ComputedLayer) -> DeviceTemplate:
+    """svaricap on *channel*, the deck's varicap_core: G1/G2 are the Metal1 gate straps below/above the
+    channel (y-ordered), W the Metal1 well-contact pad beside it, as the PyCell's pins. The ``bn`` substrate pin
+    of ``sg13_hv_svaricap`` is not drawn (gflvs has no substrate net, R6)."""
+    pads = Metal1 & Metal1pin & grow(channel, VARICAP_REACH)
+    return tpl(
+        "svaricap",
+        [
+            pin("G1/G2", pads & GatPoly),
+            pin("W", pads - grow(GatPoly, VARICAP_GATE_KEEPOUT)),
+        ],
+        [
+            par("width", channel),
+            par("length", channel),
+            par("nf", channel),
+            par("glue", grow(channel, VARICAP_REACH)),
+        ],
+    )
+
+
+# svaricap, keyed like the deck's varicap_core: an n-gate (Activ & GatPoly, no pSD) inside NWell & nBuLay.
+# CONFIDENCE: MEDIUM
 # TODO(gflvs): the deck measures on the 63/0 "SVaricap" text region; gflvs can't key on text.
 VARACTOR_TEMPLATES = _extract(
-    [
-        tpl(
-            "svaricap",
-            [pin("G/B", Metal1 & grow(_vchan, VARICAP_REACH))],
-            [
-                par("width", _vchan),
-                par("length", _vchan),
-                par("nf", _vchan),
-                par("glue", grow(_vchan, VARICAP_REACH)),
-            ],
-        )
-    ],
-    width=dy_sum,
-    length=dx_max,
+    [svaricap_template(nwell_ngate & nBuLay)], width=dy_sum, length=dx_max
 )
 
 
@@ -725,13 +825,13 @@ ESD_TEMPLATES = _extract(
 )
 
 
-# Inductors: pins are TopMetal1/TopMetal2 & INDpin & IND.
+# Inductors: pins are TopMetal1/TopMetal2 & INDpin & IND. Both PCells are the upstream octagon spirals (XOR 0):
+# inductor2 puts P1/P2 on its TopMetal2 feeds, inductor3 P1/P2 on TopMetal1 feeds and its P3 centre tap on
+# TopMetal2; both draw the LA/LB(/LC) texts on IND.text (27/25).
 # inductor2 CONFIDENCE: LOW (turns=1 only); inductor3 CONFIDENCE: MEDIUM
 # TODO(https://github.com/gdsfactory/IHP/issues/302): inductor2(turns=2) draws the same three-port geometry as inductor3 and is classified as it.
-# TODO(https://github.com/gdsfactory/IHP/issues/302): our inductor2 puts its ports on TopMetal2; the deck's are on TopMetal1 (LA/LB), and
-# neither PCell draws the 27/25 LA/LB/LC port texts (P3).
-# TODO(gflvs): the deck tells inductor2 from inductor3 by those texts; gflvs can't key on text, so official
-# inductor3 layouts also match inductor2 (R3, not fixed).
+# TODO(gflvs): the deck tells inductor2 from inductor3 by the LA/LB/LC texts; gflvs can't key on text, so
+# inductor3 also matches inductor2 (an inductor2 part with NaN width/space, R3, not fixed).
 _tm1_pins = TopMetal1 & INDpin & IND
 _ind2_pins = (TopMetal2 & INDpin & IND) - grow(_tm1_pins, IND_TAP_REACH)
 # inductor2 (turns=1) parameters are measured on the PCell geometry: its P1/P2 pins are width x width squares
@@ -771,20 +871,32 @@ INDUCTOR_TEMPLATES = _extract(
     tpl(
         "inductor3",
         [
-            pin("P1", TopMetal2 & INDpin & IND & grow(_tm1_pins, IND_TAP_REACH)),
-            pin("P2/P3", _tm1_pins),
+            pin("P3", TopMetal2 & INDpin & IND & grow(_tm1_pins, IND_TAP_REACH)),
+            pin("P1/P2", _tm1_pins),
         ],
         [par("glue", grow(_tm1_pins, IND_TAP_REACH))],
     ),
 ]
 
 
+def bondpad_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
+    """bondpad: PAD is *top_metal* under the passivation opening, which every shape draws (a circle pad
+    draws no dfpad, as upstream); its diameter is the pad metal's x extent."""
+    return _extract(
+        [
+            tpl(
+                "bondpad",
+                [pin("PAD", top_metal & Passiv)],
+                [par("diameter", top_metal & grow(Passiv, BONDPAD_REACH))],
+            )
+        ],
+        diameter=dx_max,
+    )
+
+
 # Bondpad: pad on TopMetal2 (-> PAD).
 # CONFIDENCE: MEDIUM
-PAD_TEMPLATES = _extract(
-    [tpl("bondpad", [pin("pad", TopMetal2 & dfpad)], [par("diameter", dfpad)])],
-    diameter=dx_max,
-)
+PAD_TEMPLATES = bondpad_templates(TopMetal2)
 
 
 # Antenna diodes, keyed like the deck's antenna_d_mk: Recogdiode minus `antenna_d_exc` (schottky draws
@@ -798,7 +910,7 @@ _antenna = _minus(
 )
 _dn = _antenna - pSD - NWell
 _dp = _antenna & pSD & NWell
-DIODE_TEMPLATES = _extract(
+ANTENNA_TEMPLATES = _extract(
     [
         tpl(
             "dantenna",
@@ -814,6 +926,41 @@ DIODE_TEMPLATES = _extract(
     width=dx_max,
     length=dy_max,
 )
+
+# schottky_nbl1, keyed like the deck's schottky_mk: the Schottky window (Recogdiode & ThickGateOx & PWellblock &
+# nBuLay & SalBlock & nSDblock). PLUS = the Metal2 anode strap over it, MINUS = the Metal1 n+ ring in the
+# NWell around it, TIE = the Metal1 strips on the p+ guard ring outside the NWell (the PyCell's pins).
+# CONFIDENCE: MEDIUM
+_schottky = Recogdiode & ThickGateOx & PWellblock & nBuLay & SalBlock & nSDblock
+SCHOTTKY_TEMPLATES = [
+    tpl(
+        "schottky_nbl1",
+        [
+            pin("PLUS", Metal2 & grow(_schottky, SCHOTTKY_REACH)),
+            pin(
+                "MINUS",
+                (Metal1 & Activ & NWell & grow(_schottky, SCHOTTKY_REACH)) - nSDblock,
+            ),
+            pin(
+                "TIE",
+                (Metal1 & Activ & pSD & grow(_schottky, SCHOTTKY_TIE_REACH)) - NWell,
+            ),
+        ],
+        [par("glue", grow(_schottky, SCHOTTKY_TIE_REACH))],
+    )
+]
+
+# isolbox, keyed like the deck's isolbox_1: an n+ Activ ring in NWell over nBuLay inside Recogdiode, minus
+# the Schottky window. I is the ring (the PyCell's Activ pin; the deck's I = nBuLay). The deck's S (isolated
+# p-well) and BN (substrate) are not drawn as ports, so the template has only I; Activ is not traced, so I
+# lands on no net.
+# CONFIDENCE: LOW
+_isolbox = (
+    _minus(Activ & NWell & nBuLay & Recogdiode, pSD, ThickGateOx, SalBlock, nSDblock)
+    - PWellblock
+)
+ISOLBOX_TEMPLATES = [tpl("isolbox", [pin("I", _isolbox)], [par("glue", _isolbox)])]
+DIODE_TEMPLATES = ANTENNA_TEMPLATES + SCHOTTKY_TEMPLATES + ISOLBOX_TEMPLATES
 
 # Templates whose terminals cannot gate on a marker, with the reason.
 NO_MARKER_TEMPLATES: frozenset[str] = frozenset(
@@ -896,8 +1043,13 @@ def build_lvs_config(
         # TODO(gflvs): no substrate net (R6). The deck puts bulk/BN/TIE on one substrate net; here
         # `net_to_computed_layer_map` stays empty: only MOS have a bulk terminal (B), and only beside a drawn tap.
         # gflvs requires the same layer_connectivity on the tracer and the electrical policies
+        # pin (datatype 2) + text (datatype 25) layers name the nets, else gflvs numbers them
         netlist_tracer_config=NetlistTracerConfig(
-            layer_connectivity=layer_connectivity
+            layer_connectivity=layer_connectivity,
+            pin_layers=tuple(
+                PinLayerDeclaration(pin_layer, text_layer)
+                for _, pin_layer, text_layer in pin_layers(layer_connectivity)
+            ),
         ),
         electrical_connectivity_policies=ElectricalConnectivityPolicies(
             galvanic_layers=galvanic_layers, layer_connectivity=layer_connectivity

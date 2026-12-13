@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import importlib
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
+from types import ModuleType
 from typing import Any, cast
 
 import gdsfactory as gf
@@ -318,9 +320,11 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
     fet.dmove((-fet.ports["G"].dcenter[0], 0))
     tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
     # 1.78 um (x) by 0.78 um (y) tap centred on (0, tap_y); the tap's origin is its lower-left corner
-    layout.add_ref(getattr(cells, tap)(width=1.78, length=0.78)).dmove(
-        (-0.89, tap_y - 0.39)
-    )
+    tap_ref = layout.add_ref(getattr(cells, tap)(width=1.78, length=0.78))
+    tap_ref.dmove((-0.89, tap_y - 0.39))
+    # their ports name the flattened pin polygons (rules.label_ports)
+    layout.add_ports(fet.ports)
+    layout.add_ports(tap_ref.ports)
     if tap == "ntap1":  # the n-well holding the pmos and its tap
         layout.add_polygon(
             [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],
@@ -356,8 +360,9 @@ def test_single_fet_lvs_clean(
 ) -> None:
     """nmos/pmos with its ptap1/ntap1 is LVS clean against its one-device schematic, bulk B on the tap."""
     PDK.activate()
-    library = gflvs.layout_component_to_gdstk_library(
-        fet_with_tap(transistor, tap, width), tmp_path
+    layout = fet_with_tap(transistor, tap, width)
+    library = rules.label_ports(
+        gflvs.layout_component_to_gdstk_library(layout, tmp_path), layout
     )
     is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
         fet_schematic(transistor, width), library, rules.DEFAULT_LVS_CONFIG
@@ -376,3 +381,192 @@ def test_single_fet_lvs_clean(
         "G": "poly_con",
         "B": tap_diffusion,
     }
+
+
+# ── Both flavours ───────────────────────────────────────────────────
+FLAVOURS = ("sg13g2", "sg13cmos5l")
+
+
+def activate(flavour: str) -> tuple[ModuleType, ModuleType]:
+    """The flavour package, activated (it clears the gdsfactory cache on a switch), and its gflvs rules."""
+    package = importlib.import_module(f"ihp.{flavour}")
+    package.PDK.activate()
+    return package, importlib.import_module(f"ihp.{flavour}.lvs.rules")
+
+
+def extract_devices(
+    component: Any,
+    flavour_rules: ModuleType,
+    tmp_path: Path,
+    allowed_error: str | None = None,
+) -> list[Any]:
+    """The devices of *component*'s own polygons under *flavour_rules*; an extraction error fails the test
+    unless it contains *allowed_error*."""
+    gds = tmp_path / f"{component.name}.gds"
+    component.write_gds(gds)
+    (top,) = [c for c in gdstk.read_gds(str(gds)).cells if c.name == component.name]
+    library = gdstk.Library()
+    library.add(top)
+    devices, errors = trace_cell_electrical_devices(
+        geometry_build_cell_library_from_gdstk_library(library)[top.name],
+        flavour_rules.DEVICE_TEMPLATES,
+        flavour_rules.DEFAULT_LVS_CONFIG.electrical_device_extraction_config,
+    )
+    assert all(allowed_error and allowed_error in error for error in errors), errors
+    return devices
+
+
+def inverter_schematic(name: str) -> oxymorph.Circuit:
+    """The stdcell inverter: nmos Y/A/VSS/VSS (0.74/0.13) and pmos Y/A/VDD/VDD (1.12/0.13), as its CDL."""
+    module = oxymorph.module(name)
+    for instance, transistor, width in (("MN0", "nmos", 0.74), ("MP0", "pmos", 1.12)):
+        module.add(
+            oxymorph.module_reference(
+                instance,
+                transistor,
+                parameters=[("width", width), ("length", 0.13), ("nf", 1.0)],
+            )
+        )
+    nets = {
+        "A": [("MN0", "G"), ("MP0", "G")],
+        "Y": [("MN0", "D"), ("MP0", "D")],
+        "VSS": [("MN0", "S"), ("MN0", "B")],
+        "VDD": [("MP0", "S"), ("MP0", "B")],
+    }
+    for net, terminals in nets.items():
+        module.connect(net, *terminals, ("", net))
+    schematic = oxymorph.Circuit(name=name, top_module=name)
+    schematic.add(module)
+    return schematic
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_inverter_lvs_clean(flavour: str, tmp_path: Path) -> None:
+    """The stdcell inverter is LVS clean; the pin layers name its nets after the cell's pin labels."""
+    package, flavour_rules = activate(flavour)
+    component = getattr(package.cells, f"{flavour}_inv_1")()
+    library = gflvs.layout_component_to_gdstk_library(component, tmp_path)
+    is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
+        inverter_schematic(component.name),
+        library,
+        flavour_rules.DEFAULT_LVS_CONFIG,
+        topcell=component.name,
+    )
+    assert is_clean, [item.comment for item in report.items]
+    pins = {
+        t.name: t.parent_net.net_name for t in layout_to_netlist.devices[0].terminals
+    }
+    assert pins == {name: name for name in ("A", "Y", "VDD", "VSS")}
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_nmos_lvs_clean(flavour: str, tmp_path: Path) -> None:
+    """A lone nmos PCell is LVS clean against its one-device schematic (no tap, so no bulk terminal)."""
+    package, flavour_rules = activate(flavour)
+    component = package.cells.nmos()
+    module = oxymorph.module(component.name)
+    module.add(
+        oxymorph.module_reference(
+            "fet", "nmos", parameters=[("width", 0.15), ("length", 0.13), ("nf", 1.0)]
+        )
+    )
+    for terminal in ("D", "G", "S"):
+        module.connect(terminal, ("fet", terminal), ("", terminal))
+    schematic = oxymorph.Circuit(name=component.name, top_module=component.name)
+    schematic.add(module)
+    library = flavour_rules.label_ports(
+        gflvs.layout_component_to_gdstk_library(component, tmp_path), component
+    )
+    is_clean, _, _, report = gflvs.run_lvs(
+        schematic, library, flavour_rules.DEFAULT_LVS_CONFIG, topcell=component.name
+    )
+    assert is_clean, [item.comment for item in report.items]
+
+
+# inductor3 also matches the inductor2 template (no geometric key tells them apart; the deck reads the LA/LB/LC
+# texts), as an inductor2 part with NaN width/space: R3, a gflvs text-keying gap
+KNOWN_EXTRACTION_ERRORS = {"inductor3": "inductor2_0: parameter width=nan"}
+
+# terminals no PCell draws a port for: the MOS bulk lands on a ptap1/ntap1 beside the channel (IHP#302)
+PORTLESS_TERMINALS = {name: {"B"} for name in ("nmos", "pmos", "nmos_hv", "pmos_hv")}
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_template_pins_are_port_names(flavour: str, tmp_path: Path) -> None:
+    """Every enabled template extracts from its own default PCell, named by it, with its port names as pins."""
+    package, flavour_rules = activate(flavour)
+    for template in flavour_rules.DEVICE_TEMPLATES:
+        if template.properties.get("passthrough") == "true":
+            continue
+        pins = {
+            name
+            for term in template.device_terminal_template
+            for name in term.terminal_name.split("/")
+        }
+        component = package.PDK.cells[template.device_name]()
+        ports = {port.name for port in component.ports}
+        assert pins - PORTLESS_TERMINALS.get(template.device_name, set()) == ports, (
+            template.device_name
+        )
+        devices = extract_devices(
+            component,
+            flavour_rules,
+            tmp_path,
+            KNOWN_EXTRACTION_ERRORS.get(template.device_name),
+        )
+        assert [d.class_name for d in devices] == [template.device_name]
+        assert {t.name for t in devices[0].terminals} == ports, template.device_name
+        cycled = {
+            name
+            for term in template.device_terminal_template
+            if "/" in term.terminal_name
+            for name in term.terminal_name.split("/")
+        }
+        # a cycled ("a/b") name goes to the piece under the port of that name
+        for terminal in (t for t in devices[0].terminals if t.name in cycled):
+            port = component.ports[terminal.name]
+            x, y = (round(v / rules.DBU) for v in port.center)
+            # within half a port width: a marker may clip the piece (inductor2 pins end at IND)
+            d = round(port.width / 2 / rules.DBU)
+            boxes = [s.polygon.bounding_box for s in terminal.shapes]
+            assert any(
+                b.lower_left.x - d <= x <= b.upper_right.x + d
+                and b.lower_left.y - d <= y <= b.upper_right.y + d
+                for b in boxes
+            ), (template.device_name, terminal.name)
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+@pytest.mark.parametrize("shape", ["octagon", "square", "circle"])
+def test_bondpad_shapes_extract(flavour: str, shape: str, tmp_path: Path) -> None:
+    """Every bondpad shape extracts: the template keys on Passiv, which a circle pad draws without dfpad."""
+    package, flavour_rules = activate(flavour)
+    (device,) = extract_devices(
+        package.cells.bondpad(shape=shape), flavour_rules, tmp_path
+    )
+    assert device.class_name == "bondpad"
+    assert [t.name for t in device.terminals] == ["PAD"]
+    assert {p.name: p.value for p in device.parameters}["diameter"] == pytest.approx(
+        80.0
+    )
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+@pytest.mark.parametrize("pcell", ["moscap_n", "moscap_p"])
+@pytest.mark.xfail(
+    strict=True,
+    reason="moscap_n/p differ from nmos/pmos only by a 63/0 text (the deck's nmoscap_text); gflvs can't key on text",
+)
+def test_moscap_extracts(flavour: str, pcell: str, tmp_path: Path) -> None:
+    package, flavour_rules = activate(flavour)
+    devices = extract_devices(getattr(package.cells, pcell)(), flavour_rules, tmp_path)
+    assert [d.class_name for d in devices] == [pcell]
+
+
+def test_cmos5l_flags_off() -> None:
+    """SG13CMOS5L has no HBT, MIM, inductor or Schottky: their templates are off."""
+    _, flavour_rules = activate("sg13cmos5l")
+    names = {t.device_name for t in flavour_rules.DEVICE_TEMPLATES}
+    assert not names & {"npn13G2", "npn13G2L", "npn13G2V", "cmim", "rfcmim"}
+    assert not names & {"inductor2", "inductor3", "schottky_nbl1", "isolbox"}
+    assert {"pnpMPA", "svaricap", "cmomi", "cmomf"} <= names

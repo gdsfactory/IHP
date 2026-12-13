@@ -7,6 +7,12 @@ from ihp.sg13cmos5l.lvs.rules import (
     DEFAULT_LVS_CONFIG,
     DEVICE_TEMPLATES,
     LAYER_CONNECTIVITY,
+    label_ports,
 )
 
-__all__ = ["DEFAULT_LVS_CONFIG", "DEVICE_TEMPLATES", "LAYER_CONNECTIVITY"]
+__all__ = [
+    "DEFAULT_LVS_CONFIG",
+    "DEVICE_TEMPLATES",
+    "LAYER_CONNECTIVITY",
+    "label_ports",
+]
