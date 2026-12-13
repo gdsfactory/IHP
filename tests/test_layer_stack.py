@@ -318,7 +318,10 @@ def test_sg13cmos5l_has_no_absent_levels():
 
 
 def test_waveguide_geometry_from_z():
-    from ihp.sg13g2.cells.waveguides import _get_stack_geometry
+    from ihp.sg13g2.cells.waveguides import (
+        _calculate_width_from_Z0,
+        _get_stack_geometry,
+    )
 
     ihp.sg13g2.PDK.activate()
     # Metal1 top 1.46 to TopMetal2 bottom 11.23; the MIM is not counted.
@@ -326,3 +329,9 @@ def test_waveguide_geometry_from_z():
         pytest.approx(9.77),
         3.0,
     )
+    # The wilkinson 70.71 ohm arm is out of the closed form's range.
+    with pytest.warns(UserWarning, match=r"Z0=70.71 ohm.*'topmetal2_routing'"):
+        width = _calculate_width_from_Z0(
+            50 * 2**0.5, "topmetal2_routing", "topmetal1_routing"
+        )
+    assert width == pytest.approx(0.2)

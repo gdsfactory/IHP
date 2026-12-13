@@ -99,6 +99,9 @@ live_mode = true
 strict = true
 
 [tool.pytest.ini_options]
+# Expected: the default wilkinson/quarter-wave 70.71 ohm arm uses the 0.2 um
+# fallback width (asserted in tests/test_layer_stack.py).
+filterwarnings = ["ignore:Closed-form width:UserWarning"]
 # testpaths = ["IHP/samples", "tests"]
 # addopts = --tb=no
 # addopts = '--tb=short'

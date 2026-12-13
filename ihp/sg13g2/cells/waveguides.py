@@ -1,5 +1,6 @@
 """Primitives."""
 
+import warnings
 from math import exp, isfinite, log, sqrt
 
 import gdsfactory as gf
@@ -124,6 +125,13 @@ def _calculate_width_from_Z0(
     if (not isfinite(width)) or width <= 0:
         # Fallback to a conservative, manufacturable width when the closed-form
         # approximation is out of range for the selected stack and impedance.
+        warnings.warn(
+            f"Closed-form width {width:.4g} um for Z0={Z0:.4g} ohm (signal "
+            f"{signal_cross_section!r}, ground {ground_cross_section!r}) is out "
+            "of range; using 0.2 um.",
+            UserWarning,
+            stacklevel=2,
+        )
         width = 0.2
 
     width = width - width % (
