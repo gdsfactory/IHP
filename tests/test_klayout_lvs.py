@@ -3,11 +3,15 @@
 The deck is the DSL script ``run_lvs.py`` hands to ``klayout -b -r`` (its README); ``run_lvs.py`` itself reads
 the IHP-Open-PDK ``versions.txt``, which is not vendored, so the test runs the deck the same way directly. The
 stdcell library ships no CDL here, so the inverter's reference is its two transistors, hand-written.
+
+The klayout application is ``$KLAYOUT_BIN``, else ``klayout`` on PATH, else the macOS app bundle; without one
+(e.g. Linux CI without klayout on PATH) the tests skip.
 """
 
 from __future__ import annotations
 
 import importlib
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -15,13 +19,11 @@ from pathlib import Path
 import pytest
 
 # the pip klayout module is the Python API only: the deck's Ruby LVS DSL needs the klayout application
-KLAYOUT = shutil.which("klayout") or next(
-    (
-        path
-        for path in ("/Applications/KLayout/klayout.app/Contents/MacOS/klayout",)
-        if Path(path).exists()
-    ),
-    None,
+MACOS_KLAYOUT = Path("/Applications/KLayout/klayout.app/Contents/MacOS/klayout")
+KLAYOUT = (
+    os.environ.get("KLAYOUT_BIN")
+    or shutil.which("klayout")
+    or (str(MACOS_KLAYOUT) if MACOS_KLAYOUT.exists() else None)
 )
 pytestmark = pytest.mark.skipif(
     KLAYOUT is None,
