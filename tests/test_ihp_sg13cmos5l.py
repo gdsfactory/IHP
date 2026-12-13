@@ -99,9 +99,8 @@ def test_layer_stack_metals() -> None:
     ]
     assert (levels["topvia1"].zmin, levels["topvia1"].thickness) == (4.55, 0.85)
     assert (levels["topmetal1"].zmin, levels["topmetal1"].thickness) == (5.40, 2.0)
-    assert levels["passiv"].zmin == pytest.approx(7.40)
-    materials = {level.material for level in levels.values()}
-    assert {m for m in materials if "sg13g2" in m} <= PDK.material_cards.keys()
+    assert levels["passivation_oxide"].zmin == pytest.approx(7.40)
+    assert {level.material for level in levels.values()} <= PDK.material_cards.keys()
 
 
 def test_connectivity() -> None:
