@@ -27,7 +27,7 @@ Upstream pycells: 41 `*_code.py` files for sg13g2 (38 cells plus the bases `devi
 
 | Upstream pycell (sg13g2) | in cmos5l? | Local status | Action |
 |---|---|---|---|
-| nmos, pmos, nmosHV, pmosHV | yes | present (`nmos`, `pmos`, `nmos_hv`, `pmos_hv`); XOR test exists (`L:tests/test_xor_transistors.py`) | keep |
+| nmos, pmos, nmosHV, pmosHV | yes | present (`nmos`, `pmos`, `nmos_hv`, `pmos_hv`); XOR test exists (`L:tests/test_xor_pcells.py`) | keep |
 | rfnmos, rfpmos, rfnmosHV, rfpmosHV | yes | present | add XOR versus pycell |
 | npn13G2, npn13G2L, npn13G2V | no | present | add XOR |
 | pnpMPA | yes | present | add XOR |
