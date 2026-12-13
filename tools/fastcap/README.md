@@ -11,7 +11,7 @@ runs FasterCap (or FastCap2) and parses the Maxwell capacitance matrix (farads).
 
 - `C` entries: per net, the triangles of the PR-11 surface mesh, in the εr of the background level around them.
 - `D` entries: every horizontal εr change of the stack (bottom and top included, εr 1 beyond), a grid of quads
-  over the bounding box plus `margin`, minus the conductors crossing it. The sheets are open at the sides
+  over the bounding box plus `margin`, minus the conductors crossing or touching it. The sheets are open at the sides
   (ponytail: no lateral dielectric walls). FasterCap converges slowly on them (minutes for a 20 µm plate); pass
   `dielectric_interfaces=False` for a homogeneous run.
 - Coordinates are metres, so the matrix is in farads. Conductor names are the net names.

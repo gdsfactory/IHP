@@ -11,7 +11,11 @@ from em_helpers import GOLDEN, assert_golden  # noqa: E402
 
 import ihp.sg13g2  # noqa: E402
 from tools.common.geometry import reset  # noqa: E402
-from tools.fastcap.export import permittivity, write_lst  # noqa: E402
+from tools.fastcap.export import (  # noqa: E402
+    interface_panels,
+    permittivity,
+    write_lst,
+)
 from tools.fastcap.parse import parse_capacitance  # noqa: E402
 
 
@@ -43,6 +47,31 @@ def test_lst_golden_via_stack(tmp_path) -> None:
     assert sum(line.startswith("D ") for line in lst) >= 4
     for path in written:
         assert_golden(path, GOLDEN / "fastcap_via_stack" / path.name)
+
+
+def test_interfaces_leave_out_conductors_touching_them() -> None:
+    """Activ spans z 0.0–0.4, both εr interfaces: its faces lie on them, so no D panel may cover its footprint."""
+    import gdsfactory as gf
+    from shapely.geometry import Polygon, box
+
+    component = gf.Component()
+    component.add_polygon(
+        [(0, 0), (4, 0), (4, 4), (0, 4)], layer=ihp.sg13g2.LAYER.Activdrawing
+    )
+    footprint = box(0, 0, 4, 4)
+    planes = {
+        z: panels
+        for z, _, _, panels in interface_panels(
+            component, "sg13g2", margin=2.0, panel_size=1.0
+        )
+    }
+    assert {0.0, 0.4} <= set(planes)
+    for z in (0.0, 0.4):
+        covered = sum(Polygon(p[:, :2]).intersection(footprint).area for p in planes[z])
+        assert covered == pytest.approx(0.0, abs=1e-9), z
+        assert sum(Polygon(p[:, :2]).area for p in planes[z]) == pytest.approx(
+            8 * 8 - 16
+        )
 
 
 def test_parse_fastcap2_scaled_matrix() -> None:

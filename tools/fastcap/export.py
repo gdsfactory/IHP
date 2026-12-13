@@ -15,7 +15,7 @@ The list file (FastCap2 UG ``ug-listif.tex``) names one panel file per entry, wr
   merges a net's entries.
 - ``D <file> <outperm> <inperm> 0 0 0 <ref>``: each horizontal interface where the background εr changes (stack
   bottom and top included: εr 1 beyond), a grid of quads over the layout's bounding box plus *margin*, minus the
-  conductors crossing it; the reference point is on the ``outperm`` (upper) side.
+  conductors crossing or touching it; the reference point is on the ``outperm`` (upper) side.
 
 Coordinates are in metres, so the result is in farads.
 """
@@ -133,12 +133,13 @@ def interface_panels(
         above = permittivity(flavour, z + Z_TOLERANCE_UM)
         if below == above:
             continue
+        # conductors crossing or touching z: a sheet on a conductor face would double its panels
         crossing = [
             polygon
             for name, polygons in conductors.items()
-            if stack[name].zmin + Z_TOLERANCE_UM
-            < z
-            < stack[name].zmin + stack[name].thickness - Z_TOLERANCE_UM
+            if stack[name].zmin - Z_TOLERANCE_UM
+            <= z
+            <= stack[name].zmin + stack[name].thickness + Z_TOLERANCE_UM
             for polygon in polygons
         ]
         region = plane.difference(shapely.unary_union(crossing)) if crossing else plane
