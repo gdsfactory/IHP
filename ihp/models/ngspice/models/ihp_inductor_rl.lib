@@ -1,7 +1,7 @@
 * Series R-L model for the IHP SG13G2 spiral inductors (inductor2).
 *
 * Not part of the IHP PDK, which ships no compact inductor model. Written for
-* this package; it matches ihp.models.sax.inductors.inductor_with_loss:
+* this package; it matches ihp.sg13g2.models.sax.inductors.inductor_with_loss:
 * Z = resistance + j*omega*inductance. Set ``resistance`` to the series
 * resistance at the operating frequency (2*pi*f*L/Q) for RF work.
 
