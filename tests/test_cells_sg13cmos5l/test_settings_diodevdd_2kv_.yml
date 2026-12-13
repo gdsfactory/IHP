@@ -1,6 +1,6 @@
 info:
   model: diodevdd_2kv
-name: diodevdd_2kv_M1
+name: sg13cmos5l_diodevdd_2kv_M1
 ports:
   PAD:
     center:

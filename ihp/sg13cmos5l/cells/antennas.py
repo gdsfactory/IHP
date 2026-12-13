@@ -7,11 +7,13 @@ from typing import Literal
 import gdsfactory as gf
 from gdsfactory.component import Component
 
-from ihp.sg13cmos5l.derived import sg13cmos5l_schematic, without_layers
+from ihp.sg13cmos5l.derived import sg13cmos5l_cell, sg13cmos5l_schematic, without_layers
 from ihp.sg13g2.cells import antennas
-from ihp.sg13g2.cells.antennas import add_device_guard_ring, dantenna
+from ihp.sg13g2.cells.antennas import add_device_guard_ring
 
 __all__ = ["dantenna", "dpantenna"]
+
+dantenna = sg13cmos5l_cell(antennas.dantenna)
 
 
 @gf.cell(

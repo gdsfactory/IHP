@@ -6,20 +6,18 @@ draw them in SG13G2 are derived here (see :mod:`ihp.sg13cmos5l.derived`).
 
 from __future__ import annotations
 
-from functools import partial
 from typing import Literal
 
 import gdsfactory as gf
 from gdsfactory.component import Component
 
-from ihp.sg13cmos5l.derived import sg13cmos5l_schematic, without_layers
+from ihp.sg13cmos5l.derived import sg13cmos5l_cell, sg13cmos5l_schematic, without_layers
 from ihp.sg13g2.cells import passives
 from ihp.sg13g2.cells.antennas import (
     add_device_guard_ring,
     add_guard_ring,
     add_metal1_port,
 )
-from ihp.sg13g2.cells.passives import esd_nmos, ptap1
 
 __all__ = [
     "NoFillerStack",
@@ -31,8 +29,44 @@ __all__ = [
     "svaricap",
 ]
 
-# Upstream NoFillerStack without the noM5/noTM2 options.
-NoFillerStack = partial(passives.NoFillerStack, noM5=False, noTM2=False)
+esd_nmos = sg13cmos5l_cell(passives.esd_nmos)
+ptap1 = sg13cmos5l_cell(passives.ptap1)
+
+
+@gf.cell(basename="sg13cmos5l_NoFillerStack", tags=["IHP", "nofill"])
+def NoFillerStack(
+    width: float = 10.0,
+    length: float = 10.0,
+    noAct: bool = True,
+    noGP: bool = True,
+    noM1: bool = True,
+    noM2: bool = True,
+    noM3: bool = True,
+    noM4: bool = True,
+    noM5: bool = False,
+    noTM1: bool = True,
+    noTM2: bool = False,
+) -> Component:
+    """Upstream SG13CMOS5L ``NoFillerStack``: no Metal5/TopMetal2 options.
+
+    Args:
+        width: X size in um (upstream ``w``).
+        length: Y size in um (upstream ``l``).
+        noAct: block Activ fill.
+        noGP: block GatPoly fill.
+        noM1: block Metal1 fill.
+        noM2: block Metal2 fill.
+        noM3: block Metal3 fill.
+        noM4: block Metal4 fill.
+        noM5: must be False (SG13CMOS5L has no Metal5).
+        noTM1: block TopMetal1 fill.
+        noTM2: must be False (SG13CMOS5L has no TopMetal2).
+    """
+    if noM5 or noTM2:
+        raise ValueError("SG13CMOS5L has no Metal5/TopMetal2: noM5/noTM2 must be False")
+    return passives.NoFillerStack.__wrapped__(
+        width, length, noAct, noGP, noM1, noM2, noM3, noM4, False, noTM1, False
+    )
 
 
 @gf.cell(

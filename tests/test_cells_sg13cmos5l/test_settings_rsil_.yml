@@ -5,7 +5,7 @@ info:
   n_squares: 1
   resistance: 7
   sheet_resistance: 7
-name: rsil_D0p5_D0p5_RNone_Mrsil_LPPolyResdrawing_LHHeatResdr_0d134d2b
+name: sg13cmos5l_rsil_D0p5_D0p5_RNone_Mrsil_LPPolyResdrawing__aca6125c
 ports:
   P1:
     center:

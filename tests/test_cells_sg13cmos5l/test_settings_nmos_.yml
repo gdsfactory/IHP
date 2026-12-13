@@ -1,5 +1,5 @@
 info: {}
-name: nmos_W0p15_L0p13_N1_M1_Msg13_lv_nmos
+name: sg13cmos5l_nmos_W0p15_L0p13_N1_M1_Msg13_lv_nmos
 ports:
   D:
     center:

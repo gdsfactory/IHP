@@ -1,6 +1,6 @@
 info:
   model: cap_cmomf
-name: cmomf_W5_L5_M1_M4_SFalse
+name: sg13cmos5l_cmomf_W5_L5_M1_M4_SFalse
 ports:
   MINUS:
     center:

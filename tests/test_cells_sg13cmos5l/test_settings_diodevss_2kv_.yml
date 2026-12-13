@@ -1,6 +1,6 @@
 info:
   model: diodevss_2kv
-name: diodevss_2kv_M1
+name: sg13cmos5l_diodevss_2kv_M1
 ports:
   PAD:
     center:

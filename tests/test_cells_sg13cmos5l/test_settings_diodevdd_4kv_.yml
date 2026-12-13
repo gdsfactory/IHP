@@ -1,6 +1,6 @@
 info:
   model: diodevdd_4kv
-name: diodevdd_4kv_M1
+name: sg13cmos5l_diodevdd_4kv_M1
 ports:
   PAD:
     center:
