@@ -16,9 +16,9 @@ __all__ = ["find_binary", "require_binary"]
 
 
 def find_binary(env: str, *names: str) -> str | None:
-    """``$env`` when set, else the first of *names* found on ``PATH``; ``None`` when neither is there."""
+    """``$env`` when set (``None`` if it is no executable), else the first of *names* found on ``PATH``."""
     if path := os.environ.get(env):
-        return shutil.which(path) or path
+        return shutil.which(path)
     return next(filter(None, map(shutil.which, names)), None)
 
 
