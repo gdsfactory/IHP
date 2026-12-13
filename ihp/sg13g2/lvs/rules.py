@@ -750,11 +750,9 @@ MIM_TEMPLATES = _extract(
 def mom_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
     """cmomi (Recog.mom) and cmomf (Recog.momf): PLUS/MINUS are the two combs on *top_metal*, x-ordered
     (PLUS on the left), where the PyCell puts its pins. Below the top metal each comb row is its own piece,
-    joined to the top comb by vias, so only the top metal names the terminals.
-
+    joined to the top comb by vias, so only the top metal names the terminals."""
     # ponytail: keyed on the PCell's default top metal; a cmomi/cmomf with a lower `topmetal` extracts
     # without terminals. Key every metal (one template per top metal) if such caps show up.
-    """
     return [
         tpl(
             name,
@@ -931,22 +929,24 @@ ANTENNA_TEMPLATES = _extract(
 # nBuLay & SalBlock & nSDblock). PLUS = the Metal2 anode strap over it, MINUS = the Metal1 n+ ring in the
 # NWell around it, TIE = the Metal1 strips on the p+ guard ring outside the NWell (the PyCell's pins).
 # CONFIDENCE: MEDIUM
-_schottky = Recogdiode & ThickGateOx & PWellblock & nBuLay & SalBlock & nSDblock
+schottky_window = Recogdiode & ThickGateOx & PWellblock & nBuLay & SalBlock & nSDblock
 SCHOTTKY_TEMPLATES = [
     tpl(
         "schottky_nbl1",
         [
-            pin("PLUS", Metal2 & grow(_schottky, SCHOTTKY_REACH)),
+            pin("PLUS", Metal2 & grow(schottky_window, SCHOTTKY_REACH)),
             pin(
                 "MINUS",
-                (Metal1 & Activ & NWell & grow(_schottky, SCHOTTKY_REACH)) - nSDblock,
+                (Metal1 & Activ & NWell & grow(schottky_window, SCHOTTKY_REACH))
+                - nSDblock,
             ),
             pin(
                 "TIE",
-                (Metal1 & Activ & pSD & grow(_schottky, SCHOTTKY_TIE_REACH)) - NWell,
+                (Metal1 & Activ & pSD & grow(schottky_window, SCHOTTKY_TIE_REACH))
+                - NWell,
             ),
         ],
-        [par("glue", grow(_schottky, SCHOTTKY_TIE_REACH))],
+        [par("glue", grow(schottky_window, SCHOTTKY_TIE_REACH))],
     )
 ]
 
@@ -955,11 +955,13 @@ SCHOTTKY_TEMPLATES = [
 # p-well) and BN (substrate) are not drawn as ports, so the template has only I; Activ is not traced, so I
 # lands on no net.
 # CONFIDENCE: LOW
-_isolbox = (
+isolbox_ring = (
     _minus(Activ & NWell & nBuLay & Recogdiode, pSD, ThickGateOx, SalBlock, nSDblock)
     - PWellblock
 )
-ISOLBOX_TEMPLATES = [tpl("isolbox", [pin("I", _isolbox)], [par("glue", _isolbox)])]
+ISOLBOX_TEMPLATES = [
+    tpl("isolbox", [pin("I", isolbox_ring)], [par("glue", isolbox_ring)])
+]
 DIODE_TEMPLATES = ANTENNA_TEMPLATES + SCHOTTKY_TEMPLATES + ISOLBOX_TEMPLATES
 
 # Templates whose terminals cannot gate on a marker, with the reason.
