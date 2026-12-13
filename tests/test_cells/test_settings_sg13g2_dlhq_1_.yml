@@ -5,34 +5,34 @@ ports:
     center:
     - 0.55
     - 1.734
-    layer: Metal1drawing
+    layer: Metal1pin
     name: D
     orientation: 180
     port_type: electrical
-    width: 0.47
+    width: 0.67
   GATE:
     center:
     - 6.74
     - 1.784
-    layer: Metal1drawing
+    layer: Metal1pin
     name: GATE
     orientation: 0
     port_type: electrical
-    width: 0.33
+    width: 0.43
   Q:
     center:
     - 7.618
     - 2.616
-    layer: Metal1drawing
+    layer: Metal1pin
     name: Q
     orientation: 0
     port_type: electrical
-    width: 0.334
+    width: 1.08
   VDD:
     center:
     - 4.08
     - 3.78
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VDD
     orientation: 90
     port_type: electrical
@@ -41,7 +41,7 @@ ports:
     center:
     - 4.08
     - 0
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VSS
     orientation: 270
     port_type: electrical

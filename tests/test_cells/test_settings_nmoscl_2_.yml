@@ -1,11 +1,31 @@
-info:
-  vlsir:
-    model: nmoscl_2
-    port_map: {}
-    port_order:
-    - VDD
-    - VSS
-    spice_lib: sg13g2_moslv_mod.lib
-    spice_type: SUBCKT
+info: {}
 name: nmoscl_2
+ports:
+  VDD:
+    center:
+    - 16.296
+    - 18.424
+    layer: Metal3pin
+    name: VDD
+    orientation: 90
+    port_type: electrical
+    width: 33.81
+  VSS:
+    center:
+    - 16.284
+    - -1.57
+    layer: Metal3pin
+    name: VSS
+    orientation: 270
+    port_type: electrical
+    width: 32.99
+  sub!:
+    center:
+    - 16.296
+    - 18.424
+    layer: Metal3pin
+    name: sub!
+    orientation: 90
+    port_type: electrical
+    width: 33.81
 settings: {}
