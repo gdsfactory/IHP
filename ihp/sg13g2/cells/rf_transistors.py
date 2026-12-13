@@ -920,7 +920,7 @@ def rfnmos_schematic(
             "implementation": "NgSpice",
             "name": "sg13_lv_nmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerMOSlv.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -936,7 +936,7 @@ def rfnmos_schematic(
             "implementation": "VACASK",
             "name": "sg13_lv_nmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerMOSlv.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -1035,7 +1035,7 @@ def rfpmos_schematic(
             "implementation": "NgSpice",
             "name": "sg13_lv_pmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerMOSlv.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -1051,7 +1051,7 @@ def rfpmos_schematic(
             "implementation": "VACASK",
             "name": "sg13_lv_pmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerMOSlv.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -1150,7 +1150,7 @@ def rfnmos_hv_schematic(
             "implementation": "NgSpice",
             "name": "sg13_hv_nmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerMOShv.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -1166,7 +1166,7 @@ def rfnmos_hv_schematic(
             "implementation": "VACASK",
             "name": "sg13_hv_nmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerMOShv.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -1265,7 +1265,7 @@ def rfpmos_hv_schematic(
             "implementation": "NgSpice",
             "name": "sg13_hv_pmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerMOShv.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {
@@ -1281,7 +1281,7 @@ def rfpmos_hv_schematic(
             "implementation": "VACASK",
             "name": "sg13_hv_pmos",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerMOShv.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
             "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
             "port_order": ["D", "G", "S", "B"],
             "params": {

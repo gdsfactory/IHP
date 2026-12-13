@@ -1,0 +1,12 @@
+* ngspice init for the gdsfactory IHP PDK (replaces upstream's $PDK_ROOT-based .spiceinit).
+* Paths are relative to this directory: run ngspice from here (the OSDI files are
+* built by `make osdi` into ../../vacask/osdi).
+
+setcs sourcepath = ( $sourcepath . local )
+
+osdi ../../vacask/osdi/psp103.osdi
+osdi ../../vacask/osdi/psp103_nqs.osdi
+osdi ../../vacask/osdi/r3_cmc.osdi
+osdi ../../vacask/osdi/mosvar.osdi
+osdi ../../vacask/osdi/cap_cmomi.osdi
+osdi ../../vacask/osdi/cap_cmomf.osdi

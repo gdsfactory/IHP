@@ -16,7 +16,21 @@ tech:
 	python install_tech.py
 
 vacask-models:
-	python scripts/convert_vacask_models.py
+	python scripts/convert_vacask_models.py --flavour sg13g2
+	python scripts/convert_vacask_models.py --flavour sg13cmos5l
+
+# Compile the vendored Verilog-A sources to OSDI (ngspice and VACASK load them).
+OSDI_MODULES = psp103/psp103 psp103/psp103_nqs r3_cmc/r3_cmc mosvar/mosvar cap_cmomi/cap_cmomi cap_cmomf/cap_cmomf
+
+osdi:
+	@command -v openvaf-r >/dev/null || { echo "openvaf-r not found"; exit 1; }
+	@for fl in sg13g2 sg13cmos5l; do \
+		va=ihp/$$fl/models/vacask/va; out=ihp/$$fl/models/vacask/osdi; \
+		mkdir -p $$out; \
+		for m in $(OSDI_MODULES); do \
+			openvaf-r -D__NGSPICE__ -o $$out/$$(basename $$m).osdi $$va/$$m.va || exit 1; \
+		done; \
+	done
 
 test:
 	uv run pytest -s

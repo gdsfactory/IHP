@@ -58,7 +58,7 @@ gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfac
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"
-skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/models/ngspice/va/*,ihp/*/klayout/*,ihp/*/models/spice/*,ihp/*/models/vacask/*,ihp/*/lef/*,ihp/*/parasitics/*,ihp/*/em_stack/*,ihp/refs/*"
+skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/*/klayout/*,ihp/*/models/spice/*,ihp/*/models/vacask/*,ihp/*/lef/*,ihp/*/parasitics/*,ihp/*/em_stack/*,ihp/refs/*"
 
 [tool.gdsfactoryplus]
 ignore = ["refs/*.py"]
