@@ -9,8 +9,12 @@ Usage::
         netlist, lib, DEFAULT_LVS_CONFIG, topcell=component.name
     )
 
-The SG13G2 template builders on the SG13CMOS5L stack: connectivity Metal1..Metal4, TopVia1, TopMetal1, with
-their pin layers; the bondpad on TopMetal1; cmomi/cmomf combs on Metal4 (their default top metal). Without
+``DEFAULT_LVS_CONFIG`` numbers the nets; ``PIN_NAMED_LVS_CONFIG`` names them from the top cell's labelled metal
+pins, and then needs every top-level pin polygon labelled (``label_ports``); see :mod:`ihp.sg13g2.lvs.rules`
+for when to use which.
+
+The SG13G2 template builders on the SG13CMOS5L stack: connectivity Metal1..Metal4, TopVia1, TopMetal1; the
+bondpad on TopMetal1; cmomi/cmomf combs on Metal4 (their default top metal). Without
 nBuLay, the pnpMPA emitter and base are keyed on NWell alone and the svaricap channel on NWell & ThickGateOx, as
 in the vendored deck (``bjt_derivations.lvs``, ``cap_svaricap_cmos5l.lvs``).
 """
@@ -52,6 +56,7 @@ __all__ = [
     "DEVICE_TEMPLATES",
     "LAYER_CONNECTIVITY",
     "PAD_TEMPLATES",
+    "PIN_NAMED_LVS_CONFIG",
     "label_ports",
 ]
 
@@ -86,4 +91,9 @@ ENABLED_TEMPLATES: list[DeviceTemplate] = [
 DEVICE_TEMPLATES = ENABLED_TEMPLATES + PASSTHROUGH_TEMPLATES
 DEFAULT_LVS_CONFIG = build_lvs_config(
     templates=ENABLED_TEMPLATES, layer_connectivity=LAYER_CONNECTIVITY
+)
+PIN_NAMED_LVS_CONFIG = build_lvs_config(
+    templates=ENABLED_TEMPLATES,
+    layer_connectivity=LAYER_CONNECTIVITY,
+    name_nets_from_pins=True,
 )

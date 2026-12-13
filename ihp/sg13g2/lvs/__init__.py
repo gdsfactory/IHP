@@ -11,6 +11,7 @@ from ihp.sg13g2.lvs.rules import (
     DEVICE_TEMPLATES,
     LAYER_CONNECTIVITY,
     PARAMETER_EXTRACTORS,
+    PIN_NAMED_LVS_CONFIG,
     build_lvs_config,
     label_ports,
 )
@@ -19,6 +20,7 @@ __all__ = [
     "DEFAULT_LVS_CONFIG",
     "DEVICE_TEMPLATES",
     "LAYER_CONNECTIVITY",
+    "PIN_NAMED_LVS_CONFIG",
     "PARAMETER_EXTRACTORS",
     "build_lvs_config",
     "label_ports",

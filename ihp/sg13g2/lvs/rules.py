@@ -11,6 +11,16 @@ Usage::
 
 An empty topcell picks gdsfactory's ``$$$CONTEXT_INFO$$$`` cell (doplaydo/gflvs#137), so pass it.
 
+Which config:
+
+- ``DEFAULT_LVS_CONFIG``: nets are numbered (``electrical_Net$k``). Use it for LVS, also of flattened layouts
+  (the route to a MOS bulk on a tap, IHP#302): a flattened PCell's pin polygons are just geometry.
+- ``PIN_NAMED_LVS_CONFIG`` (``build_lvs_config(name_nets_from_pins=True)``): every metal pin polygon (datatype
+  2) of the top cell is a pin named by the text (datatype 25) inside it, and names its net. gflvs reports an
+  unlabelled top-level pin polygon as an error, which fails ``run_lvs``; PCells draw pin polygons without text,
+  so label the top cell's ports with :func:`label_ports` first, and don't flatten PCells into it. Use it when the
+  net names matter (EM net extraction, ``tools/common/nets.py``).
+
 Flip the flags below and call ``build_lvs_config()`` for a variant config.
 
 Targets gflvs 0.3 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
@@ -338,8 +348,8 @@ VARICAP_PGATE_REACH = (
 )
 ESD_REACH = 2.0  # esd_nmos Metal2 PAD strip from the gate (max 2.0)
 IND_TAP_REACH = 10.0  # inductor3 TopMetal2 centre tap near the TopMetal1 pins
-BONDPAD_REACH = (
-    10.5  # pad metal beyond the passivation opening (2.1 um, 10 um flip chip)
+BONDPAD_PASSIV_ENCLOSURE = (
+    2.1  # pad metal beyond the passivation opening (10 um on a flip-chip pad)
 )
 SCHOTTKY_REACH = (
     1.0  # schottky_nbl1 Metal2 anode / Metal1 n-ring around the Schottky window
@@ -371,8 +381,9 @@ def pin_layers(layers: Iterable[LayerKey]) -> list[tuple[LayerKey, LayerKey, Lay
 def label_ports(library: gdstk.Library, component: Any) -> gdstk.Library:
     """*library* with each port of *component* labelled on its pin layer's text layer in the top cell.
 
-    gflvs needs a label in every top-level pin polygon, and a PCell draws pin polygons but no labels: labelling
-    its ports makes a bare PCell (or a flattened one) LVS-able, with its nets named after the ports.
+    Under ``PIN_NAMED_LVS_CONFIG`` gflvs reports an unlabelled top-level pin polygon as an error, which fails
+    ``run_lvs``, and a PCell draws pin polygons but no labels: labelling its ports makes a bare PCell LVS-able
+    there, with its nets named after the ports.
     """
     (top,) = [cell for cell in library.cells if cell.name == component.name]
     text_by_pin = {
@@ -396,21 +407,28 @@ def label_ports(library: gdstk.Library, component: Any) -> gdstk.Library:
 def tracer_connectivity(
     chains: Iterable[Iterable[str]],
 ) -> dict[LayerKey, list[LayerKey]]:
-    """Tracer connectivity of a PDK ``connectivity`` (layer-name chains): every 3-chain without Activ, plus each
-    traced layer's pin layer touching it (gflvs names a net only from a traced pin layer)."""
-    traced = [
+    """Tracer connectivity of a PDK ``connectivity`` (layer-name chains): every 3-chain without Activ."""
+    return connectivity(
         tuple(_key(getattr(LAYER, name)) for name in chain)
         for chain in map(tuple, chains)
         # ponytail: 2-tuple (direct conductor-conductor) specs are skipped; ihp declares none
         if len(chain) == 3 and "Activdrawing" not in chain
-    ]
-    drawn = {layer for chain in traced for layer in chain}
-    return connectivity(
-        [*traced, *((drawing, pin, drawing) for drawing, pin, _ in pin_layers(drawn))]
     )
 
 
-# Tracer connectivity: the PDK's own `connectivity`, minus Activ, plus the metal pin layers.
+def with_pin_layers(
+    layer_connectivity: dict[LayerKey, list[LayerKey]],
+) -> dict[LayerKey, list[LayerKey]]:
+    """*layer_connectivity* plus each traced layer's pin layer touching it: gflvs names a net only from a traced
+    pin layer."""
+    traced = {layer: list(adjacent) for layer, adjacent in layer_connectivity.items()}
+    for drawing, pin_layer, _ in pin_layers(layer_connectivity):
+        traced[drawing].append(pin_layer)
+        traced[pin_layer] = [drawing]
+    return traced
+
+
+# Tracer connectivity: the PDK's own `connectivity`, minus Activ.
 # Activ not traced: S/D would short through the channel (and C/E/B through bipolar diffusions).
 # GatPoly kept: MOS gates are GatPoly terminals (poly-resistor heads are Metal1 pads).
 # An inductor spiral is one continuous metal path between its pins, so the tracer puts P1/P2 (inductor2) and
@@ -879,13 +897,25 @@ INDUCTOR_TEMPLATES = _extract(
 
 def bondpad_templates(top_metal: LayerRef) -> list[DeviceTemplate]:
     """bondpad: PAD is *top_metal* under the passivation opening, which every shape draws (a circle pad
-    draws no dfpad, as upstream); its diameter is the pad metal's x extent."""
+    draws no dfpad, as upstream). Its diameter is the dfpad (dfpad.sbump on a flip-chip pad) where drawn, else
+    the opening plus the 2.1 um metal enclosure: never the metal, which a lead attached in a flat layout widens.
+
+    It keys on *top_metal* & Passiv alone, so any other passivation opening over the top metal (a user's probe
+    window) also extracts as a bondpad.
+    """
+    # ponytail: a flip-chip circle pad (10 um enclosure, no dfpad) reads 15.8 um small; key on dfpad.sbump
+    # if the circle quirk is ever fixed upstream
+    pad_extent = (
+        L(LAYER.dfpaddrawing)
+        | L(LAYER.dfpadsbump)
+        | grow(Passiv, BONDPAD_PASSIV_ENCLOSURE)
+    )
     return _extract(
         [
             tpl(
                 "bondpad",
                 [pin("PAD", top_metal & Passiv)],
-                [par("diameter", top_metal & grow(Passiv, BONDPAD_REACH))],
+                [par("diameter", pad_extent)],
             )
         ],
         diameter=dx_max,
@@ -1013,6 +1043,7 @@ def template_layers(templates: Iterable[DeviceTemplate]) -> frozenset[LayerKey]:
 def build_lvs_config(
     templates: list[DeviceTemplate] | None = None,
     layer_connectivity: dict[LayerKey, list[LayerKey]] | None = None,
+    name_nets_from_pins: bool = False,
 ) -> LvsConfig:
     """Build an LvsConfig from the module flags, read at call time.
 
@@ -1020,11 +1051,20 @@ def build_lvs_config(
         templates: device templates (passthroughs excluded) instead of the
             flag-enabled groups; another flavour passes its own.
         layer_connectivity: tracer connectivity instead of ``LAYER_CONNECTIVITY``.
+        name_nets_from_pins: declare and trace the metal pin layers, so the top cell's labelled pins name
+            their nets; every top-level pin polygon then needs a label (:func:`label_ports`).
     """
     if templates is None:
         templates = [t for on, group in _groups() if on for t in group]
     if layer_connectivity is None:
         layer_connectivity = LAYER_CONNECTIVITY
+    declared_pins = ()
+    if name_nets_from_pins:
+        layer_connectivity = with_pin_layers(layer_connectivity)
+        declared_pins = tuple(
+            PinLayerDeclaration(pin_layer, text_layer)
+            for _, pin_layer, text_layer in pin_layers(layer_connectivity)
+        )
     templates = (
         list(templates) if ENABLE_DEVICE_EXTRACTION else []
     ) + PASSTHROUGH_TEMPLATES
@@ -1045,13 +1085,9 @@ def build_lvs_config(
         # TODO(gflvs): no substrate net (R6). The deck puts bulk/BN/TIE on one substrate net; here
         # `net_to_computed_layer_map` stays empty: only MOS have a bulk terminal (B), and only beside a drawn tap.
         # gflvs requires the same layer_connectivity on the tracer and the electrical policies
-        # pin (datatype 2) + text (datatype 25) layers name the nets, else gflvs numbers them
+        # declared pin (datatype 2) + text (datatype 25) layers name the nets, else gflvs numbers them
         netlist_tracer_config=NetlistTracerConfig(
-            layer_connectivity=layer_connectivity,
-            pin_layers=tuple(
-                PinLayerDeclaration(pin_layer, text_layer)
-                for _, pin_layer, text_layer in pin_layers(layer_connectivity)
-            ),
+            layer_connectivity=layer_connectivity, pin_layers=declared_pins
         ),
         electrical_connectivity_policies=ElectricalConnectivityPolicies(
             galvanic_layers=galvanic_layers, layer_connectivity=layer_connectivity
@@ -1070,3 +1106,4 @@ def build_lvs_config(
 
 
 DEFAULT_LVS_CONFIG = build_lvs_config()
+PIN_NAMED_LVS_CONFIG = build_lvs_config(name_nets_from_pins=True)

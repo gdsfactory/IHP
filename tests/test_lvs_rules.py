@@ -320,11 +320,9 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
     fet.dmove((-fet.ports["G"].dcenter[0], 0))
     tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
     # 1.78 um (x) by 0.78 um (y) tap centred on (0, tap_y); the tap's origin is its lower-left corner
-    tap_ref = layout.add_ref(getattr(cells, tap)(width=1.78, length=0.78))
-    tap_ref.dmove((-0.89, tap_y - 0.39))
-    # their ports name the flattened pin polygons (rules.label_ports)
-    layout.add_ports(fet.ports)
-    layout.add_ports(tap_ref.ports)
+    layout.add_ref(getattr(cells, tap)(width=1.78, length=0.78)).dmove(
+        (-0.89, tap_y - 0.39)
+    )
     if tap == "ntap1":  # the n-well holding the pmos and its tap
         layout.add_polygon(
             [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],
@@ -360,9 +358,8 @@ def test_single_fet_lvs_clean(
 ) -> None:
     """nmos/pmos with its ptap1/ntap1 is LVS clean against its one-device schematic, bulk B on the tap."""
     PDK.activate()
-    layout = fet_with_tap(transistor, tap, width)
-    library = rules.label_ports(
-        gflvs.layout_component_to_gdstk_library(layout, tmp_path), layout
+    library = gflvs.layout_component_to_gdstk_library(
+        fet_with_tap(transistor, tap, width), tmp_path
     )
     is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
         fet_schematic(transistor, width), library, rules.DEFAULT_LVS_CONFIG
@@ -442,17 +439,19 @@ def inverter_schematic(name: str) -> oxymorph.Circuit:
 
 @pytest.mark.parametrize("flavour", FLAVOURS)
 def test_inverter_lvs_clean(flavour: str, tmp_path: Path) -> None:
-    """The stdcell inverter is LVS clean; the pin layers name its nets after the cell's pin labels."""
+    """The stdcell inverter is LVS clean under both configs; the opt-in pin layers name its nets after the
+    cell's own pin labels."""
     package, flavour_rules = activate(flavour)
     component = getattr(package.cells, f"{flavour}_inv_1")()
     library = gflvs.layout_component_to_gdstk_library(component, tmp_path)
-    is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
-        inverter_schematic(component.name),
-        library,
+    for config in (
         flavour_rules.DEFAULT_LVS_CONFIG,
-        topcell=component.name,
-    )
-    assert is_clean, [item.comment for item in report.items]
+        flavour_rules.PIN_NAMED_LVS_CONFIG,
+    ):
+        is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
+            inverter_schematic(component.name), library, config, topcell=component.name
+        )
+        assert is_clean, [item.comment for item in report.items]
     pins = {
         t.name: t.parent_net.net_name for t in layout_to_netlist.devices[0].terminals
     }
@@ -474,13 +473,74 @@ def test_nmos_lvs_clean(flavour: str, tmp_path: Path) -> None:
         module.connect(terminal, ("fet", terminal), ("", terminal))
     schematic = oxymorph.Circuit(name=component.name, top_module=component.name)
     schematic.add(module)
-    library = flavour_rules.label_ports(
-        gflvs.layout_component_to_gdstk_library(component, tmp_path), component
-    )
+    library = gflvs.layout_component_to_gdstk_library(component, tmp_path)
     is_clean, _, _, report = gflvs.run_lvs(
         schematic, library, flavour_rules.DEFAULT_LVS_CONFIG, topcell=component.name
     )
     assert is_clean, [item.comment for item in report.items]
+    # opt-in: unlabelled PCell pins fail; label_ports names the Metal1 pin nets after the ports
+    config = flavour_rules.PIN_NAMED_LVS_CONFIG
+    is_clean, _, _, report = gflvs.run_lvs(
+        schematic, library, config, topcell=component.name
+    )
+    assert not is_clean
+    flavour_rules.label_ports(library, component)
+    is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
+        schematic, library, config, topcell=component.name
+    )
+    assert is_clean, [item.comment for item in report.items]
+    pins = {
+        t.name: t.parent_net.net_name for t in layout_to_netlist.devices[0].terminals
+    }
+    assert pins == {"S": "S", "D": "D"}  # G is on GatPoly.pin, which has no text layer
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_flattened_design_lvs_clean(flavour: str, tmp_path: Path) -> None:
+    """Two nmos PCells flattened into one cell (the route to a MOS bulk on a tap, IHP#302) are LVS clean under
+    DEFAULT_LVS_CONFIG: their unlabelled pin polygons are plain geometry there."""
+    package, flavour_rules = activate(flavour)
+    layout = gf.Component()
+    for x in (0.0, 5.0):
+        layout.add_ref(package.cells.nmos()).dmove((x, 0))
+    layout.flatten()
+    module = oxymorph.module(layout.name)
+    for fet in ("M0", "M1"):
+        module.add(
+            oxymorph.module_reference(
+                fet, "nmos", parameters=[("width", 0.15), ("length", 0.13), ("nf", 1.0)]
+            )
+        )
+        for terminal in ("D", "G", "S"):
+            module.connect(
+                f"{fet}_{terminal}", (fet, terminal), ("", f"{fet}_{terminal}")
+            )
+    schematic = oxymorph.Circuit(name=layout.name, top_module=layout.name)
+    schematic.add(module)
+    library = gflvs.layout_component_to_gdstk_library(layout, tmp_path)
+    is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
+        schematic, library, flavour_rules.DEFAULT_LVS_CONFIG, topcell=layout.name
+    )
+    assert is_clean, [item.comment for item in report.items]
+    assert [d.class_name for d in layout_to_netlist.devices[1:]] == ["nmos", "nmos"]
+
+
+@pytest.mark.parametrize("flavour", FLAVOURS)
+@pytest.mark.parametrize("shape", ["octagon", "circle"])
+def test_bondpad_diameter_with_lead(flavour: str, shape: str, tmp_path: Path) -> None:
+    """In a flat layout a lead on the pad metal does not widen the measured diameter."""
+    package, flavour_rules = activate(flavour)
+    pad = package.cells.bondpad(shape=shape)
+    top_metal = pad.ports["PAD"].layer_info.layer
+    layout = gf.Component()
+    layout.add_ref(pad)
+    layout.add_polygon([(39, -2), (44, -2), (44, 2), (39, 2)], layer=(top_metal, 0))
+    layout.flatten()
+    (device,) = extract_devices(layout, flavour_rules, tmp_path)
+    assert device.class_name == "bondpad"
+    assert {p.name: p.value for p in device.parameters}["diameter"] == pytest.approx(
+        80.0, rel=rules.PARAMETER_RELATIVE_TOLERANCE
+    )  # a circle opening grown by its enclosure: 80.005
 
 
 # inductor3 also matches the inductor2 template (no geometric key tells them apart; the deck reads the LA/LB/LC
@@ -547,7 +607,7 @@ def test_bondpad_shapes_extract(flavour: str, shape: str, tmp_path: Path) -> Non
     assert device.class_name == "bondpad"
     assert [t.name for t in device.terminals] == ["PAD"]
     assert {p.name: p.value for p in device.parameters}["diameter"] == pytest.approx(
-        80.0
+        80.0, rel=rules.PARAMETER_RELATIVE_TOLERANCE
     )
 
 
