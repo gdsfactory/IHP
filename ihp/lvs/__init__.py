@@ -3,7 +3,7 @@
 Usage: ``gflvs.run_lvs(netlist, lib, DEFAULT_LVS_CONFIG, topcell=component.name)``. An empty topcell
 picks gdsfactory's ``$$$CONTEXT_INFO$$$`` cell (doplaydo/gflvs#137), so pass it.
 
-Importing this package needs the ``gflvs`` library; importing ``ihp`` itself never does.
+``gflvs`` is a core dependency, but it is imported only here: importing ``ihp`` itself never imports it.
 """
 
 from ihp.lvs.rules import (

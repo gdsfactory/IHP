@@ -17,7 +17,7 @@ import pytest
 
 import ihp.cells
 
-# Pins of the editor's built-in symbols (gdsfactoryplus mosaic editor).
+# Pins of the editor's built-in symbols (schematic editor).
 BUILTIN_SYMBOL_PINS = {
     "resistor": {"P", "N"},
     "capacitor": {"P", "N"},

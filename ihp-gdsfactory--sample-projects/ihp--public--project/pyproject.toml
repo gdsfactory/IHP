@@ -12,7 +12,6 @@ classifiers = [
 ]
 dependencies = [
   "gdsfactory~=9.51.0",
-  "gdsfactoryplus",
   "gplugins[sax]~=2.1.0",
   "ihp-gdsfactory==2.0.1"
 ]
@@ -39,9 +38,6 @@ reportUnusedCallResult = false
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem"
-
-[tool.gdsfactoryplus]
-pdk.name = "ihp"
 
 [tool.mypy]
 python_version = "3.12"

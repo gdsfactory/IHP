@@ -1,28 +1,25 @@
-"""Smoke tests for the gflvs LVS rules (skipped when gflvs is not installed)."""
+"""Smoke tests for the gflvs LVS rules."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
+import gdsfactory as gf
+import gdstk
+import gflvs
+import oxymorph
 import pytest
+from gflvs import LvsRunMode
+from gflvs.device import trace_cell_electrical_devices
+from gflvs.geometry import geometry_build_cell_library_from_gdstk_library
+from gfschema import LayerBooleanOperation
 
-gflvs = pytest.importorskip("gflvs")
-
-from dataclasses import replace  # noqa: E402
-
-import gdsfactory as gf  # noqa: E402
-import gdstk  # noqa: E402
-import oxymorph  # noqa: E402
-from gflvs import LvsRunMode  # noqa: E402
-from gflvs.device import trace_cell_electrical_devices  # noqa: E402
-from gflvs.geometry import geometry_build_cell_library_from_gdstk_library  # noqa: E402
-from gfschema import LayerBooleanOperation  # noqa: E402
-
-from ihp import PDK, cells  # noqa: E402
-from ihp.lvs import rules  # noqa: E402
-from ihp.tech import LAYER  # noqa: E402
+from ihp import PDK, cells
+from ihp.lvs import rules
+from ihp.tech import LAYER
 
 GROUP_FLAGS = {
     "ENABLE_MOSFET_TEMPLATES": "MOSFET_TEMPLATES",

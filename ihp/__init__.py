@@ -60,8 +60,8 @@ __all__ = [
 #     the declaration keeps geometry on `Metal1res` (8,29) inside Metal1 that
 #     the deck cuts out of it — an over-approximation, and modelled as the deck
 #     reads it the fixture gives the same 2 nets as the declaration.
-# Consumers resolve these names into `kdb.LayerInfo` stacks (gdsfactoryplus
-# `check/lvs.py` -> kfnetlist `l2n_elec`, whose `connectivity` is typed
+# Consumers resolve these names into `kdb.LayerInfo` stacks (kfnetlist
+# `l2n_elec`, whose `connectivity` is typed
 # `Sequence[Sequence[kdb.LayerInfo]]`) or into a `.lyt` whose writer emits only
 # `name='L/D'` (`KLayoutTechnology._define_connections`). The deck's algebra
 # belongs to those, not to a layer map; `ihp/klayout/tech/sg13g2.lyt` already

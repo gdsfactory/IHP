@@ -124,6 +124,10 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
+### Core dependencies
+
+`gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS and parasitic extraction) are mandatory dependencies, installed with the package. Until they are published on public PyPI they resolve from the `gfp-private` index declared in `pyproject.toml`; this index is temporary.
+
 ### Installation for contributors
 
 ```bash
