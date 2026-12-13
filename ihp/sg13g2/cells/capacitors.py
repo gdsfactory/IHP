@@ -1,6 +1,8 @@
 """Capacitor components for IHP PDK."""
 
 import math
+import warnings
+from typing import Literal
 
 import gdsfactory as gf
 from gdsfactory import Component
@@ -9,8 +11,8 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2 import tech
+from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
 from ihp.sg13g2.cells.bjt_transistors import contactArray
-from ihp.sg13g2.cells.via_stacks import via_stack
 from ihp.sg13g2.tech import CbCapCalc
 
 _XS = "metal1_routing"
@@ -23,299 +25,481 @@ def snap_to_grid(p, grid: float = 0.005):
 # TODO: snap dims to grid
 
 
-def cmom_extractor(
-    nfingers: int = 1,
-    length: float = 2.0,
-    spacing: float = 0.26,
-    min_width: float = 0.2,
-    mom_metals: list[LayerSpec] | None = None,
-    **kwargs,
-) -> float:
-    if mom_metals is None:
-        mom_metals = []
-    layer_thickness = {
-        "Metal1": tech.LAYER_STACK["metal1"].thickness,
-        "Metal2": tech.LAYER_STACK["metal2"].thickness,
-        "Metal3": tech.LAYER_STACK["metal3"].thickness,
-        "Metal4": tech.LAYER_STACK["metal4"].thickness,
-        "Metal5": tech.LAYER_STACK["metal5"].thickness,
-    }
+MOM_METALS = {m: f"Metal{m}" for m in range(1, 6)}
+MOM_VIAS = {v: f"Via{v}" for v in range(1, 5)}
 
-    total_cap: float = 0.0
-    fringe_field_factor = kwargs.get("fringe_field_factor", 0.2)
-    permitivity = kwargs.get("interlayer_dielectric", 3.8)
-    eps0 = 8.8541878188e-3  #
 
-    for metal in mom_metals:
-        th = layer_thickness[metal]
-        min_finger_width = min_width
-        total_cap += (
-            permitivity
-            * eps0
-            * (th / spacing)
-            * (
-                (nfingers * 2) * (length + spacing)
-                + min_finger_width * (nfingers * 2 + 1)
+def mom_check_metals(name: str, mmin: int, mmax: int) -> int:
+    """Validate the metal range; like upstream, mmax < mmin becomes mmin."""
+    for label, m in (("mmin", mmin), ("mmax", mmax)):
+        if m not in MOM_METALS:
+            raise ValueError(f"{name} {label}={m} not in 1..5")
+    return max(mmin, mmax)
+
+
+def schematic_for_mom(model: str, params: dict[str, str]) -> DSchematic:
+    s = DSchematic()
+    s.info["ports"] = [
+        {"name": "PLUS", "side": "left", "type": "electric"},
+        {"name": "MINUS", "side": "right", "type": "electric"},
+    ]
+    s.info["models"] = [
+        {
+            "language": "spice",
+            "implementation": "NgSpice",
+            "name": model,
+            "spice_type": "SUBCKT",
+            "library": f"ihp/sg13g2/models/spice/ngspice/{model}.lib",
+            "sections": [],
+            "port_order": ["PLUS", "MINUS"],
+            "params": {
+                "w": "width * 1e-6",
+                "l": "length * 1e-6",
+                "mmin": "mmin",
+                "mmax": "mmax",
+                "subblock": "int(subblock)",
+            }
+            | params,
+        },
+    ]
+    s.create_port(name="PLUS", cross_section=_XS, x=-1, y=0, orientation=180)
+    s.create_port(name="MINUS", cross_section=_XS, x=1, y=0, orientation=0)
+    return s
+
+
+def cmomi_schematic(
+    width: float = 5.0,
+    length: float = 5.0,
+    mmin: int = 1,
+    mmax: int = 5,
+    feed: Literal["double", "same", "none"] = "double",
+    subblock: bool = False,
+) -> DSchematic:
+    return schematic_for_mom("cap_cmomi", {"feed": "feed"})
+
+
+# Upstream cmomi geometry (um)
+CMOMI_UC_X, CMOMI_UC_Y = 0.84, 0.89  # unit cell
+CMOMI_FINGER_W = CMOMI_T_BAR = 0.21  # finger and bar width
+CMOMI_VIA = 0.19  # V1_a
+CMOMI_TOOTH_VIA_OFF = CMOMI_VIA + 0.22  # V1_a + V1_b
+CMOMI_TOOTH_EXT = CMOMI_UC_Y - CMOMI_T_BAR / 2.0 - 0.21  # - Mn_b
+CMOMI_X_DOWN = 0.42
+CMOMI_BAR_OVERHANG = 0.05
+CMOMI_FEED_GAP, CMOMI_FEED_PAD_W = 0.30, 0.60
+CMOMI_FEED_EXT = CMOMI_FEED_GAP + CMOMI_FEED_PAD_W
+CMOMI_LANDING_PAD = 0.31
+CMOMI_SAME_PAD_GAP, CMOMI_SAME_PAD_W = 0.30, 0.90
+CMOMI_FEED_EXT_SAME = CMOMI_SAME_PAD_GAP + CMOMI_SAME_PAD_W
+MOM_PIN_W = 0.2  # Mn_a
+
+
+@gf.cell(schematic_function=cmomi_schematic, tags=["IHP", "capacitor", "mom"])
+def cmomi(
+    width: float = 5.0,
+    length: float = 5.0,
+    mmin: int = 1,
+    mmax: int = 5,
+    feed: Literal["double", "same", "none"] = "double",
+    subblock: bool = False,
+) -> Component:
+    """Upstream ``cmomi`` PCell: interdigitated MoM capacitor (``cap_cmomi``).
+
+    Brick-staggered teeth on a 0.84 x 0.89 um unit cell, drawn on every metal
+    ``mmin``..``mmax`` and via-stacked; the cell is centred on the origin.
+
+    Args:
+        width: requested Y extent in um; drawn as rows of 0.89 um.
+        length: requested X extent (finger length) in um; drawn in 0.84 um steps.
+        mmin: bottom metal, 1..5.
+        mmax: top metal, 1..5 (raised to ``mmin`` when lower).
+        feed: ``"double"`` (PLUS pad left, MINUS pad right), ``"same"``
+            (stacked left pads on ``mmax`` and the metal below; needs
+            ``mmax > mmin``) or ``"none"`` (bare array, not a 2-terminal
+            device).
+        subblock: add a PWell.block substrate isolation box.
+
+    Note:
+        Ports ``PLUS``/``MINUS`` sit on upstream's pin boxes on the top
+        metal (``same``: MINUS on the metal below it).
+    """
+    m_top = mom_check_metals("cmomi", mmin, mmax)
+    m_bot = mmin
+    if feed not in ("double", "same", "none"):
+        raise ValueError(f"cmomi feed={feed!r} not in double/same/none")
+    nx = max(1, int(length / CMOMI_UC_X + 1e-6))
+    ny = max(1, int(width / CMOMI_UC_Y + 1e-6) - 1) + 1
+    dev_w = GridFix(nx * CMOMI_UC_X)
+    dev_l = GridFix(ny * CMOMI_UC_Y)
+    oy = -(ny * CMOMI_UC_Y) / 2.0
+    if feed == "same":
+        ox = -((-CMOMI_FEED_EXT_SAME) + (dev_w + CMOMI_BAR_OVERHANG)) / 2.0
+    else:
+        ox = -dev_w / 2.0
+    sub = m_top - 1 if m_top > m_bot else m_top
+    c = Component()
+
+    def fixed(x0: float, y0: float, x1: float, y1: float):
+        return GridFix(x0 + ox), GridFix(y0 + oy), GridFix(x1 + ox), GridFix(y1 + oy)
+
+    def paint(layer: str, x0: float, y0: float, x1: float, y1: float) -> None:
+        add_box(c, f"{layer}drawing", *fixed(x0, y0, x1, y1))
+
+    def bar_x_range(m: int, j: int) -> tuple[float, float]:
+        if feed == "double":
+            if j % 2 == 0:
+                return -CMOMI_FEED_EXT, dev_w + CMOMI_BAR_OVERHANG
+            return -CMOMI_BAR_OVERHANG, dev_w + CMOMI_FEED_EXT
+        if feed == "same" and (
+            (j % 2 == 0 and m == m_top) or (j % 2 == 1 and m == sub)
+        ):
+            return -CMOMI_FEED_EXT_SAME, dev_w + CMOMI_BAR_OVERHANG
+        return -CMOMI_BAR_OVERHANG, dev_w + CMOMI_BAR_OVERHANG
+
+    half_bar = CMOMI_T_BAR / 2.0
+    for m in range(m_bot, m_top + 1):
+        metal = MOM_METALS[m]
+        for j in range(ny + 1):
+            yc = j * CMOMI_UC_Y
+            x_l, x_r = bar_x_range(m, j)
+            paint(metal, x_l, yc - half_bar, x_r, yc + half_bar)
+        for i in range(nx):
+            for j in range(ny):
+                x_l = i * CMOMI_UC_X
+                paint(
+                    metal,
+                    x_l,
+                    j * CMOMI_UC_Y,
+                    x_l + CMOMI_FINGER_W,
+                    j * CMOMI_UC_Y + CMOMI_TOOTH_EXT,
+                )
+                x_l = i * CMOMI_UC_X + CMOMI_X_DOWN
+                paint(
+                    metal,
+                    x_l,
+                    (j + 1) * CMOMI_UC_Y - CMOMI_TOOTH_EXT,
+                    x_l + CMOMI_FINGER_W,
+                    (j + 1) * CMOMI_UC_Y,
+                )
+
+    half_via = CMOMI_VIA / 2.0
+
+    def via(layer: str, xc: float, yc: float) -> None:
+        paint(layer, xc - half_via, yc - half_via, xc + half_via, yc + half_via)
+
+    half_fw = CMOMI_FINGER_W / 2.0
+    for v in range(m_bot, m_top):
+        for i in range(nx):
+            for j in range(ny):
+                xc = i * CMOMI_UC_X + half_fw
+                via(MOM_VIAS[v], xc, j * CMOMI_UC_Y)
+                via(MOM_VIAS[v], xc, j * CMOMI_UC_Y + CMOMI_TOOTH_VIA_OFF)
+                xc = i * CMOMI_UC_X + CMOMI_X_DOWN + half_fw
+                via(MOM_VIAS[v], xc, (j + 1) * CMOMI_UC_Y)
+                via(MOM_VIAS[v], xc, (j + 1) * CMOMI_UC_Y - CMOMI_TOOTH_VIA_OFF)
+
+    pad_y = None
+    plus_cx = (-CMOMI_FEED_EXT + -CMOMI_FEED_GAP) / 2.0
+    minus_cx = dev_w + (CMOMI_FEED_GAP + CMOMI_FEED_EXT) / 2.0
+    if feed == "double":
+        feed_width = ny * CMOMI_UC_Y + 0.64
+        mid = (ny * CMOMI_UC_Y) / 2.0
+        pad_y = (mid - feed_width / 2.0, mid + feed_width / 2.0)
+        top = MOM_METALS[m_top]
+        paint(top, -CMOMI_FEED_EXT, pad_y[0], -CMOMI_FEED_GAP, pad_y[1])
+        paint(top, dev_w + CMOMI_FEED_GAP, pad_y[0], dev_w + CMOMI_FEED_EXT, pad_y[1])
+        half_lp = CMOMI_LANDING_PAD / 2.0
+        for j in range(ny + 1):
+            xc = plus_cx if j % 2 == 0 else minus_cx
+            yc = j * CMOMI_UC_Y
+            for v in range(m_bot, m_top):
+                via(MOM_VIAS[v], xc, yc)
+            for m in range(m_bot, m_top):
+                paint(
+                    MOM_METALS[m],
+                    xc - half_lp,
+                    yc - half_lp,
+                    xc + half_lp,
+                    yc + half_lp,
+                )
+    elif feed == "same":
+        pad_y = (-CMOMI_T_BAR, ny * CMOMI_UC_Y + CMOMI_T_BAR)
+        for m in (m_top, sub):
+            paint(
+                MOM_METALS[m],
+                -CMOMI_FEED_EXT_SAME,
+                pad_y[0],
+                -CMOMI_SAME_PAD_GAP,
+                pad_y[1],
             )
+
+    y_lo, y_hi = 0.0, dev_l
+    if feed == "double":
+        x_lo, x_hi = -CMOMI_FEED_EXT, dev_w + CMOMI_FEED_EXT
+    elif feed == "same":
+        x_lo, x_hi = -CMOMI_FEED_EXT_SAME, dev_w + CMOMI_BAR_OVERHANG
+    else:
+        x_lo, x_hi = -CMOMI_BAR_OVERHANG, dev_w + CMOMI_BAR_OVERHANG
+    if pad_y is not None:
+        y_lo, y_hi = min(y_lo, pad_y[0]), max(y_hi, pad_y[1])
+    for layer in ("Recogmom", "NoMetFillerdrawing") + (
+        ("PWellblock",) if subblock else ()
+    ):
+        add_box(c, layer, *fixed(x_lo, y_lo, x_hi, y_hi))
+
+    top_pin = f"{MOM_METALS[m_top]}pin"
+    h = CMOMI_T_BAR / 2.0
+    p = MOM_PIN_W / 2.0
+    if feed == "double":
+        cy = (pad_y[0] + pad_y[1]) / 2.0
+        add_metal1_port(
+            c, "PLUS", *fixed(plus_cx - p, cy - h, plus_cx + p, cy + h), top_pin
         )
-    return total_cap * (1 + fringe_field_factor)
+        add_metal1_port(
+            c, "MINUS", *fixed(minus_cx - p, cy - h, minus_cx + p, cy + h), top_pin
+        )
+    elif feed == "same":
+        cx = (-CMOMI_FEED_EXT_SAME + -CMOMI_SAME_PAD_GAP) / 2.0
+        cy = (ny * CMOMI_UC_Y) / 2.0
+        box = fixed(cx - p, cy - h, cx + p, cy + h)
+        add_metal1_port(c, "PLUS", *box, top_pin)
+        add_metal1_port(c, "MINUS", *box, f"{MOM_METALS[sub]}pin")
+    else:
+        add_metal1_port(c, "PLUS", *fixed(0.0, -h, MOM_PIN_W, h), top_pin)
+        add_metal1_port(
+            c,
+            "MINUS",
+            *fixed(dev_w - MOM_PIN_W, ny * CMOMI_UC_Y - h, dev_w, ny * CMOMI_UC_Y + h),
+            top_pin,
+        )
+    c.add_label(
+        "cap_cmomi",
+        position=(GridFix(dev_w / 2.0 + ox), GridFix(ny * CMOMI_UC_Y / 2.0 + oy)),
+        layer="TEXTdrawing",
+    )
+    c.info["model"] = "cap_cmomi"
+    c.flatten()  # gflvs extracts devices from the cell's own polygons only
+    return c
+
+
+def cmomf_schematic(
+    width: float = 5.0,
+    length: float = 5.0,
+    mmin: int = 1,
+    mmax: int = 5,
+    subblock: bool = False,
+) -> DSchematic:
+    return schematic_for_mom("cap_cmomf", {})
+
+
+# Upstream cmomf per-metal rules: min width, min space, wide-metal threshold,
+# extra space for wide metal.
+CMOMF_RULES = {
+    1: (0.16, 0.18, 0.30, 0.04),
+    2: (0.20, 0.21, 0.39, 0.03),
+    3: (0.20, 0.21, 0.39, 0.03),
+    4: (0.20, 0.21, 0.39, 0.03),
+    5: (0.20, 0.21, 0.39, 0.03),
+}
+CMOMF_VIA, CMOMF_VIA_SPACE = 0.19, 0.22  # V1_a, V1_b
+CMOMF_VIA_WIDTH = 0.20  # via cut + 2 * Mn_c
+CMOMF_VIA1_BOT_ENC = 0.005  # V1_c - Mn_c
+
+
+def cmomf_via_array(
+    c: Component, layer: str, llx: float, lly: float, urx: float, ury: float
+) -> None:
+    """Upstream ``cmomf._paint_via_array``: centred via array in the box."""
+    pitch = CMOMF_VIA + CMOMF_VIA_SPACE
+    w, h = urx - llx, ury - lly
+    if w < CMOMF_VIA or h < CMOMF_VIA:
+        return
+    nx = max(1, int((w - CMOMF_VIA) / pitch) + 1)
+    ny = max(1, int((h - CMOMF_VIA) / pitch) + 1)
+    x0 = llx + (w - ((nx - 1) * pitch + CMOMF_VIA)) / 2.0
+    y0 = lly + (h - ((ny - 1) * pitch + CMOMF_VIA)) / 2.0
+    for i in range(nx):
+        for j in range(ny):
+            vx = GridFix(x0 + i * pitch)
+            vy = GridFix(y0 + j * pitch)
+            add_box(c, layer, vx, vy, GridFix(vx + CMOMF_VIA), GridFix(vy + CMOMF_VIA))
+
+
+def cmomf_pin_box(
+    rect: tuple[float, float, float, float], side: str
+) -> tuple[float, float, float, float]:
+    """Upstream ``cmomf._pin_box``: a pin box inside ``rect`` on ``side``."""
+    llx, lly, urx, ury = rect
+    w = min(MOM_PIN_W, urx - llx)
+    h = min(MOM_PIN_W, ury - lly)
+    if side == "left":
+        x0, y0 = llx, (lly + ury) / 2.0 - h / 2.0
+    else:
+        x0, y0 = (llx + urx) / 2.0 - w / 2.0, ury - h
+    x0 = max(llx, GridFix(x0))
+    y0 = max(lly, GridFix(y0))
+    return x0, y0, min(urx, GridFix(x0 + w)), min(ury, GridFix(y0 + h))
+
+
+@gf.cell(schematic_function=cmomf_schematic, tags=["IHP", "capacitor", "mom"])
+def cmomf(
+    width: float = 5.0,
+    length: float = 5.0,
+    mmin: int = 1,
+    mmax: int = 5,
+    subblock: bool = False,
+) -> Component:
+    """Upstream ``cmomf`` PCell: fringe (finger) MoM capacitor (``cap_cmomf``).
+
+    Every metal ``mmin``..``mmax`` carries a finger comb pair; the finger
+    direction alternates per layer. Origin is the lower-left corner.
+
+    Args:
+        width: Y extent in um (snapped to the 5 nm grid).
+        length: X extent in um (snapped to the 5 nm grid).
+        mmin: bottom metal, 1..5.
+        mmax: top metal, 1..5 (raised to ``mmin`` when lower).
+        subblock: add a PWell.block substrate isolation box.
+
+    Note:
+        Ports on the top metal: ``PLUS`` on the left bar, ``MINUS`` on the top
+        bar, as upstream's pins.
+    """
+    mmax = mom_check_metals("cmomf", mmin, mmax)
+    dx, dy = GridFix(length), GridFix(width)
+    c = Component()
+    last = {"l": 0.0, "r": 0.0, "t": 0.0, "b": 0.0}
+    orient = 0  # 0: fingers along Y, 1: fingers along X
+    for m in range(mmin, mmax + 1):
+        mw, ms, widem, extras = CMOMF_RULES[m]
+        msxl = msxr = msxt = msxb = 0.0
+        viaw1 = CMOMF_VIA_WIDTH
+        viabe1 = CMOMF_VIA1_BOT_ENC if m == 2 else 0.0
+        pitch = mw + ms
+        if m == 1:
+            edge = CMOMF_VIA_WIDTH + 2 * CMOMF_VIA1_BOT_ENC if mmax >= 2 else mw
+        elif m == 2:
+            edge = mw + viabe1 if mmin == 1 else CMOMF_VIA_WIDTH
+        else:
+            edge = CMOMF_VIA_WIDTH
+        edgel = edger = edget = edgeb = edge
+
+        if orient == 0:
+            nf = max(0, int((dx - (edgel + edger + ms)) / pitch))
+            delta = (dx - (nf * pitch + ms + edgel + edger)) / 2.0
+            edgel += delta
+            edger += delta
+            if edgel > widem:
+                msxl = extras
+                edgel -= msxl
+            if edger > widem:
+                msxr = extras
+                edger -= msxr
+        else:
+            nf = max(0, int((dy - (edget + edgeb + ms)) / pitch))
+            delta = (dy - (nf * pitch + ms + edget + edgeb)) / 2.0
+            edget += delta
+            edgeb += delta
+            if edget > widem:
+                msxt = extras
+                edget -= msxt
+            if edgeb > widem:
+                msxb = extras
+                edgeb -= msxb
+
+        if m > mmin:
+            maxel, maxer = max(edgel, last["l"]), max(edger, last["r"])
+            maxeb, maxet = max(edgeb, last["b"]), max(edget, last["t"])
+            via = f"{MOM_VIAS[m - 1]}drawing"
+            llx, urx = GridFix(maxel + pitch), GridFix(dx - (maxer + pitch))
+            lly = GridFix(viabe1)
+            if urx > llx:
+                cmomf_via_array(c, via, llx, lly, urx, GridFix(lly + viaw1))
+            lly, ury = GridFix(maxeb + ms), GridFix(dy - (maxet + pitch))
+            llx = GridFix(viabe1)
+            if ury - lly < viaw1:
+                ury = GridFix(lly + viaw1)
+            if ury > lly:
+                cmomf_via_array(c, via, llx, lly, GridFix(llx + viaw1), ury)
+            lly, ury = GridFix(maxeb + pitch), GridFix(dy - (maxet + ms))
+            urx = GridFix(dx - viabe1)
+            if ury > lly:
+                cmomf_via_array(c, via, GridFix(urx - viaw1), lly, urx, ury)
+            ury = GridFix(dy - viabe1)
+            llx, urx = GridFix(maxel + pitch), GridFix(dx - (maxer + ms))
+            if urx - llx < viaw1:
+                urx = GridFix(llx + viaw1)
+            if urx > llx:
+                cmomf_via_array(c, via, llx, GridFix(ury - viaw1), urx, ury)
+
+        met = f"{MOM_METALS[m]}drawing"
+        if orient == 0:
+            add_box(c, met, 0, 0, GridFix(edgel), dy)
+            for x in range(nf):
+                f_llx = GridFix(x * pitch + edgel + msxl + ms)
+                f_lly, f_ury = 0.0, dy
+                if x % 2 == 0:
+                    f_ury = GridFix(dy - (edget + ms + msxt + viabe1))
+                else:
+                    f_lly = GridFix(edgeb + ms + msxb + viabe1)
+                add_box(c, met, f_llx, f_lly, GridFix(f_llx + mw), f_ury)
+            add_box(
+                c,
+                met,
+                GridFix(nf * pitch + edgel + msxl + msxr + ms),
+                0,
+                GridFix(dx),
+                dy,
+            )
+            add_box(c, met, 0, 0, GridFix(dx - (edger + ms + msxr)), GridFix(edgeb))
+            tb_llx = GridFix(edgel + ms + msxl)
+            add_box(c, met, tb_llx, GridFix(dy - edget), GridFix(dx), dy)
+            plus_rect = (0.0, 0.0, GridFix(edgel), dy)
+            minus_rect = (tb_llx, GridFix(dy - edget), GridFix(dx), dy)
+        else:
+            add_box(c, met, 0, 0, dx, GridFix(edgeb))
+            for y in range(nf):
+                f_llx, f_urx = 0.0, dx
+                f_lly = GridFix(y * pitch + edgeb + ms + msxb)
+                if y % 2 == 0:
+                    f_llx = GridFix(edgel + ms + msxl + viabe1)
+                else:
+                    f_urx = GridFix(dx - (edger + ms + msxr + viabe1))
+                add_box(c, met, f_llx, f_lly, f_urx, GridFix(f_lly + mw))
+            te_lly = GridFix(nf * pitch + edgeb + ms + msxb + msxt)
+            add_box(c, met, 0, te_lly, dx, dy)
+            lb_ury = GridFix(dy - (edget + ms + msxt))
+            add_box(c, met, 0, 0, GridFix(edgel), lb_ury)
+            add_box(c, met, GridFix(dx - edger), GridFix(edgeb + ms + msxb), dx, dy)
+            plus_rect = (0.0, 0.0, GridFix(edgel), lb_ury)
+            minus_rect = (0.0, te_lly, GridFix(dx), dy)
+        last = {"l": edgel, "r": edger, "t": edget, "b": edgeb}
+        orient = 1 - orient
+
+    for layer in ("Recogmomf", "NoMetFillerdrawing") + (
+        ("PWellblock",) if subblock else ()
+    ):
+        add_box(c, layer, 0, 0, GridFix(dx), GridFix(dy))
+    top_pin = f"{MOM_METALS[mmax]}pin"
+    add_metal1_port(c, "PLUS", *cmomf_pin_box(plus_rect, "left"), top_pin)
+    add_metal1_port(c, "MINUS", *cmomf_pin_box(minus_rect, "top"), top_pin)
+    c.add_label("cap_cmomf", position=(0, GridFix(-0.5)), layer="TEXTdrawing")
+    c.info["model"] = "cap_cmomf"
+    c.flatten()  # gflvs extracts devices from the cell's own polygons only
+    return c
 
 
 @gf.cell(tags=["IHP", "capacitor", "mom"])
-def cmom(
-    nfingers: int = 1,
-    length: float = 4.0,
-    spacing: float = 0.26,
-    botmetal: LayerSpec = "Metal1",
-    topmetal: LayerSpec = "Metal3",
-    layer_metal1: LayerSpec = "Metal1drawing",
-    layer_metal2: LayerSpec = "Metal2drawing",
-    layer_metal3: LayerSpec = "Metal3drawing",
-    layer_metal4: LayerSpec = "Metal4drawing",
-    layer_metal5: LayerSpec = "Metal5drawing",
-    layer_metal1pin: LayerSpec = "Metal1pin",
-    layer_metal2pin: LayerSpec = "Metal2pin",
-    layer_metal3pin: LayerSpec = "Metal3pin",
-    layer_metal4pin: LayerSpec = "Metal4pin",
-    layer_metal5pin: LayerSpec = "Metal5pin",
-    layer_metal1label: LayerSpec = "Metal1label",
-    layer_metal2label: LayerSpec = "Metal2label",
-    layer_metal3label: LayerSpec = "Metal3label",
-    layer_metal4label: LayerSpec = "Metal4label",
-    layer_metal5label: LayerSpec = "Metal5label",
-    layer_metal1nofill: LayerSpec = "Metal1nofill",
-    layer_metal2nofill: LayerSpec = "Metal2nofill",
-    layer_metal3nofill: LayerSpec = "Metal3nofill",
-    layer_metal4nofill: LayerSpec = "Metal4nofill",
-    layer_metal5nofill: LayerSpec = "Metal5nofill",
-    layer_cap_mark: LayerSpec = "MemCapdrawing",
-    layer_text: LayerSpec = "TEXTdrawing",
-    model: str = "cmom",
-    **kwargs,
-) -> Component:
-    """Create a MOM (Metal-Over-Metal) interdigitated capacitor.
+def cmom(**kwargs) -> Component:
+    """Deprecated alias of :func:`cmomi` (takes ``cmomi`` arguments).
 
-    Args:
-        nfingers: Number of inside fingers.
-        length: Length of the capacitor in micrometers.
-        spacing: Spacing between top and bottom electrodes.
-            Higher spacing, lower capacitance.
-        botmetal: Bottom Metal layer for the capacitor stack.
-        topmetal: Top Metal layer for the capacitor stack.
-        --- Layers
-        layer_metal1: Metal1 drawing layer.
-        layer_metal2: Metal2 drawing layer.
-        layer_metal3: Metal3 drawing layer.
-        layer_metal4: Metal4 drawing layer.
-        layer_metal5: Metal5 drawing layer.
-        layer_metal1pin: Metal1 pin logic layer.
-        layer_metal2pin: Metal2 pin logic layer.
-        layer_metal3pin: Metal3 pin logic layer.
-        layer_metal4pin: Metal4 pin logic layer.
-        layer_metal5pin: Metal5 pin logic layer.
-        layer_metal1label: Metal1 label logic layer.
-        layer_metal2label: Metal2 label logic layer.
-        layer_metal3label: Metal3 label logic layer.
-        layer_metal4label: Metal4 label logic layer.
-        layer_metal5label: Metal5 label logic layer.
-        layer_metal1nofill: Metal1 nofill logic layer.
-        layer_metal2nofill: Metal2 nofill logic layer.
-        layer_metal3nofill: Metal3 nofill logic layer.
-        layer_metal4nofill: Metal4 nofill logic layer.
-        layer_metal5nofill: Metal5 nofill logic layer.
-        layer_cap_mark: MemCapdrawing logic layer.
-        layer_text: TEXT drawing layer
-        model: Device model name.
-
-    Returns:
-        Component with MOM capacitor layout.
-    Raises:
+    The old gdsfactory-only ``cmom`` had no upstream PyCell; use ``cmomi``
+    (interdigitated) or ``cmomf`` (fringe) instead.
     """
-
-    metals = {
-        "Metal1": layer_metal1,
-        "Metal2": layer_metal2,
-        "Metal3": layer_metal3,
-        "Metal4": layer_metal4,
-        "Metal5": layer_metal5,
-    }
-
-    labels = {
-        "Metal1": layer_metal1label,
-        "Metal2": layer_metal2label,
-        "Metal3": layer_metal3label,
-        "Metal4": layer_metal4label,
-        "Metal5": layer_metal5label,
-    }
-
-    pins = {
-        "Metal1": layer_metal1pin,
-        "Metal2": layer_metal2pin,
-        "Metal3": layer_metal3pin,
-        "Metal4": layer_metal4pin,
-        "Metal5": layer_metal5pin,
-    }
-
-    nofills = {
-        "Metal1": layer_metal1nofill,
-        "Metal2": layer_metal2nofill,
-        "Metal3": layer_metal3nofill,
-        "Metal4": layer_metal4nofill,
-        "Metal5": layer_metal5nofill,
-    }
-
-    pdk_design_rules = {
-        "Metal1": {
-            "min_width": tech.TECH.metal1_width,
-            "min_spacing": tech.TECH.metal1_spacing,
-        },
-        "Metal2": {
-            "min_width": tech.TECH.metal2_width,
-            "min_spacing": tech.TECH.metal2_spacing,
-        },
-        "Metal3": {
-            "min_width": tech.TECH.metal3_width,
-            "min_spacing": tech.TECH.metal3_spacing,
-        },
-        "Metal4": {
-            "min_width": tech.TECH.metal4_width,
-            "min_spacing": tech.TECH.metal4_spacing,
-        },
-        "Metal5": {
-            "min_width": tech.TECH.metal5_width,
-            "min_spacing": tech.TECH.metal5_spacing,
-        },
-    }
-
-    min_width_global = min([v["min_width"] for v in pdk_design_rules.values()])
-    min_spacing_global = min([v["min_spacing"] for v in pdk_design_rules.values()])
-    min_length = 3 * min_width_global  # to comply with minimum metal area DRC
-
-    assert length > min_length, (
-        f"Minimum Area for all metals > {min_length * min_width_global}"
+    warnings.warn(
+        "cmom is deprecated, use cmomi (or cmomf)", DeprecationWarning, stacklevel=2
     )
-    assert spacing > min_spacing_global, (
-        f"Minimum metal spacing for all metals > {min_spacing_global}"
-    )
-
-    ordered_metals = list(metals.keys())
-    # ordered_vias = [lay for lay in ordered_layers if "via" in lay]
-    assert botmetal in ordered_metals, (
-        "{botmetal} not it available layers: {_ordered_metals}"
-    )
-    assert topmetal in ordered_metals, (
-        "{topmetal} not it available layers: {_ordered_metals}"
-    )
-    mom_metals = ordered_metals[
-        ordered_metals.index(botmetal) : ordered_metals.index(topmetal) + 1
-    ]
-    c = gf.Component()
-    total_length = 0.0
-    top_pad_ref = None
-    bot_pad_ref = None
-    for metal_layer in mom_metals:
-        min_width = min_width_global
-        layer = metals[metal_layer]
-        top_finger = gf.components.rectangle(size=(min_width, length), layer=layer)
-        top_finger_array = c.add_ref(
-            top_finger,
-            columns=nfingers + 1,
-            rows=1,
-            column_pitch=2 * (spacing + min_width),
-        )
-        top_finger_array.ymin += spacing
-        bot_finger = gf.components.rectangle(size=(min_width, length), layer=layer)
-        bot_finger_array = c.add_ref(
-            bot_finger, columns=nfingers, rows=1, column_pitch=2 * (spacing + min_width)
-        )
-        bot_finger_array.xmin += min_width + spacing
-        total_length = (min_width + spacing) * (2 * nfingers + 1) - spacing
-        top_pad = gf.components.rectangle(
-            size=(total_length, 3 * min_width), layer=layer
-        )
-        top_pad_ref = c.add_ref(top_pad)
-        top_pad_ref.ymin += length + spacing
-        bot_pad_ref = c.add_ref(top_pad)
-        bot_pad_ref.ymax = 0
-
-        #   add no fill and no QRC layers to the mom device region
-        # nofill_layer = metal_layer.capitalize()+'nofill'
-        nofill_layer = nofills[metal_layer.capitalize()]
-        c.add_ref(gf.components.bbox(c, layer=nofill_layer))
-
-    # add capacitor region marker
-    c.add_ref(gf.components.bbox(c, layer=layer_cap_mark))
-
-    # add ports
-    # pin_layer: LayerSpec = metal_layer.capitalize()+'pin'
-    # label_layer: LayerSpec = metal_layer.capitalize()+'label'
-    pin_layer = pins[metal_layer.capitalize()]
-    label_layer = labels[metal_layer.capitalize()]
-    c.add_port(
-        "PLUS",
-        center=(top_pad_ref.x, top_pad_ref.y),
-        width=min_width,
-        layer=pin_layer,
-        port_type="electrical",
-    )
-    c.add_port(
-        "MINUS",
-        center=(bot_pad_ref.x, bot_pad_ref.y),
-        width=min_width,
-        layer=pin_layer,
-        port_type="electrical",
-    )
-
-    c.add_label(text="PLUS", position=(top_pad_ref.x, top_pad_ref.y), layer=label_layer)
-    c.add_label(
-        text="MINUS", position=(bot_pad_ref.x, bot_pad_ref.y), layer=label_layer
-    )
-    c.add_label(text="PLUS", position=(top_pad_ref.x, top_pad_ref.y), layer=layer_text)
-    c.add_label(text="MINUS", position=(bot_pad_ref.x, bot_pad_ref.y), layer=layer_text)
-
-    c.add_label(text=model, position=(c.x, c.y + min_width), layer=layer_text)
-
-    #   add a via array stack to the top and bottom pads
-    mom_via_stack = via_stack(
-        bottom_layer=botmetal.capitalize(),
-        top_layer=topmetal.capitalize(),
-        size=(total_length, 3 * min_width),
-        vn_columns=nfingers * 4,
-        vn_rows=1,
-    )
-
-    via_stack_bot = c.add_ref(mom_via_stack)
-    via_stack_bot.xmin = bot_pad_ref.xmin
-    via_stack_bot.ymax = bot_pad_ref.ymax
-    via_stack_top = c.add_ref(mom_via_stack)
-    via_stack_top.xmin = top_pad_ref.xmin
-    via_stack_top.ymin = top_pad_ref.ymin
-
-    #   add place and route layers to define the device's bounding box
-    prboundary_layer = "prBoundarydrawing"
-    c.add_ref(gf.components.bbox(c, layer=prboundary_layer))
-    c.info["capacitance"] = cmom_extractor(
-        nfingers,
-        length,
-        spacing,
-        min_width=min_width_global,
-        mom_metals=mom_metals,
-        **kwargs,
-    )
-    c.add_label(
-        text=f"C = {c.info['capacitance']} fF",
-        position=(c.x, c.y - min_width),
-        layer=layer_text,
-    )
-    c.info["model"] = model
-    c.info["nfingers"] = nfingers
-    c.info["length"] = length
-    c.info["spacing"] = spacing
-
-    #   return the component
-    add_electrical_pins(c, port_pin_mapping={"PLUS": ["PLUS"], "MINUS": ["MINUS"]})
-    c.flatten()  # gflvs extracts devices from the cell's own polygons only
-    return c
+    return cmomi(**kwargs)
 
 
 # Upstream sg13g2_tech.json design rules used by the MIM PyCells.

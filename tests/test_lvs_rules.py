@@ -218,34 +218,6 @@ EXTRACT_CASES: list[Any] = [
     # draws the MIM as (0, 0)-(width, length), like the upstream PyCell
     ("cmim", {}, "cmim", 2, {"width": 6.0, "length": 6.0}),
     ("cmim", {"width": 8.0, "length": 5.0}, "cmim", 2, {"width": 8.0, "length": 5.0}),
-    # cmom parameters are the PCell arguments, metals numbered 1-5
-    (
-        "cmom",
-        {},
-        "cmom",
-        2,
-        {"nfingers": 1, "length": 4.0, "spacing": 0.26, "botmetal": 1, "topmetal": 3},
-    ),
-    (
-        "cmom",
-        {"nfingers": 4, "length": 39.0, "botmetal": "Metal1", "topmetal": "Metal5"},
-        "cmom",
-        2,
-        {"nfingers": 4, "length": 39.0, "spacing": 0.26, "botmetal": 1, "topmetal": 5},
-    ),
-    (
-        "cmom",
-        {
-            "nfingers": 7,
-            "length": 12.5,
-            "spacing": 0.3,
-            "botmetal": "Metal2",
-            "topmetal": "Metal4",
-        },
-        "cmom",
-        2,
-        {"nfingers": 7, "length": 12.5, "spacing": 0.3, "botmetal": 2, "topmetal": 4},
-    ),
 ]
 
 

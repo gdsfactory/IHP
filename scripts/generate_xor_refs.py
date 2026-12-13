@@ -83,13 +83,18 @@ def load_pycell_library(flavour: str) -> str:
     return package
 
 
-def load_pycell(flavour: str, device: str) -> type:
-    """Return the upstream PyCell class ``device`` (e.g. ``nmos``)."""
+def load_pycell(flavour: str, device: str, module: str | None = None) -> type:
+    """Return the upstream PyCell class ``device`` (e.g. ``nmos``).
+
+    ``module`` is the ``<module>_code.py`` defining it, when that is not
+    ``device`` (``schottky_nbl1`` lives in ``schottky_code.py``).
+    """
     package = load_pycell_library(flavour)
-    name = f"{package}.ihp.{device}_code"
+    module = module or device
+    name = f"{package}.ihp.{module}_code"
     if name not in sys.modules:
         importlib.import_module(f"{package}.ihp")
-        path = REPO / "ihp" / "refs" / package / "ihp" / f"{device}_code.py"
+        path = REPO / "ihp" / "refs" / package / "ihp" / f"{module}_code.py"
         module = types.ModuleType(name)
         module.__file__ = str(path)
         module.__package__ = f"{package}.ihp"
@@ -100,7 +105,7 @@ def load_pycell(flavour: str, device: str) -> type:
 
 
 def generate_reference(
-    flavour: str, device: str, params: dict
+    flavour: str, device: str, params: dict, module: str | None = None
 ) -> tuple[kdb.Layout, dict]:
     """Run PyCell ``device`` with ``params`` (upstream naming) into a new layout.
 
@@ -108,7 +113,9 @@ def generate_reference(
     layout and the full parameter set used. Unlike ``PCellWrapper.produce``
     this lets PyCell exceptions propagate.
     """
-    impl = load_pycell(flavour, device)()  # first, so the vendored Tech is registered
+    impl = load_pycell(
+        flavour, device, module
+    )()  # first, so the vendored Tech is registered
     tech = Tech.get(TECH_NAMES[flavour])
     wrapper = PCellWrapper(impl, tech)
     unknown = set(params) - {d.name for d in wrapper.param_decls}
@@ -152,7 +159,9 @@ def main() -> None:
         record[name] = []
         for i, params in enumerate(sweep["params"]):
             pycell = sweep.get("pycell", name)
-            layout, values = generate_reference(args.flavour, pycell, params)
+            layout, values = generate_reference(
+                args.flavour, pycell, params, sweep.get("module")
+            )
             path = out_dir / f"{name}_{i}.oas"
             layout.write(str(path), options)
             record[name].append(values)

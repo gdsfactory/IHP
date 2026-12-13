@@ -58,7 +58,7 @@ def xor_areas(ref: kdb.Cell, new: kdb.Cell) -> dict[tuple[int, int], float]:
 def gf_kwargs(name: str, upstream: dict) -> dict:
     """Translate the recorded upstream params to gdsfactory kwargs."""
     translate = XOR_SWEEPS[name]["translate"]
-    return {
+    return XOR_SWEEPS[name].get("kwargs", {}) | {
         gf_name: convert(upstream[up_name])
         for up_name, (gf_name, convert) in translate.items()
         if up_name in upstream

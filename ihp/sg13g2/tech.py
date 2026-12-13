@@ -309,6 +309,7 @@ class LayerMapIHP(LayerMap):
     Recogesd: Layer = (99, 30)
     Recogiprobe: Layer = (99, 33)
     Recogmom: Layer = (99, 39)
+    Recogmomf: Layer = (99, 40)
     Recogotp: Layer = (99, 37)
     Recogpcm: Layer = (99, 100)
     Recogpdiode: Layer = (99, 38)
@@ -865,6 +866,7 @@ class TechIHP(BaseModel):
     nw_activ_over_lv: float = 0.31  # NW_c
     nw_activ_over_hv: float = 0.62  # NW_c1
     nw_tie_over: float = 0.24  # NW_e (NWell tie)
+    nbulay_min_width: float = 1.0  # NBL_a
     tgo_activ: float = 0.27  # TGO_a
     tgo_gatpoly: float = 0.34  # TGO_c
     m1_over: float = 0.0  # M1_c
@@ -1035,9 +1037,9 @@ class TechIHP(BaseModel):
 
     # Sealring
     sealring_min_width: float = 150.0
-    sealring_max_width: float = 32000.0
+    sealring_max_width: float = 25000.0
     sealring_min_height: float = 150.0
-    sealring_max_height: float = 25000.0
+    sealring_max_height: float = 32000.0
 
 
 TECH = TechIHP()

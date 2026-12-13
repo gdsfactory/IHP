@@ -1,4 +1,48 @@
 {
+  "NoFillerStack": [
+    {
+      "l": "10u",
+      "minLW": "10n",
+      "noAct": "Yes",
+      "noGP": "Yes",
+      "noM1": "Yes",
+      "noM2": "Yes",
+      "noM3": "Yes",
+      "noM4": "Yes",
+      "noM5": "Yes",
+      "noTM1": "Yes",
+      "noTM2": "Yes",
+      "w": "10u"
+    },
+    {
+      "l": "20u",
+      "minLW": "10n",
+      "noAct": "Yes",
+      "noGP": "No",
+      "noM1": "Yes",
+      "noM2": "Yes",
+      "noM3": "No",
+      "noM4": "Yes",
+      "noM5": "Yes",
+      "noTM1": "Yes",
+      "noTM2": "Yes",
+      "w": "5u"
+    },
+    {
+      "l": "1u",
+      "minLW": "10n",
+      "noAct": "No",
+      "noGP": "Yes",
+      "noM1": "Yes",
+      "noM2": "Yes",
+      "noM3": "Yes",
+      "noM4": "Yes",
+      "noM5": "Yes",
+      "noTM1": "Yes",
+      "noTM2": "No",
+      "w": "0.5u"
+    }
+  ],
   "SVaricap": [
     {
       "Nx": 1,
@@ -26,6 +70,15 @@
       "l": "0.3u",
       "model": "sg13_hv_svaricap",
       "w": "5u"
+    },
+    {
+      "Nx": 3,
+      "bn": "sub!",
+      "guardRingDistance": "0.6u",
+      "guardRingType": "nwell",
+      "l": "0.3u",
+      "model": "sg13_hv_svaricap",
+      "w": "3.74u"
     }
   ],
   "bondpad": [
@@ -73,6 +126,86 @@
       "shape": "circle",
       "stack": "t",
       "topMetal": "TM2"
+    },
+    {
+      "FlipChip": "yes",
+      "addFillerEx": "nil",
+      "bottomMetal": "1",
+      "diameter": "80.00u",
+      "fill": "nil",
+      "hwquota": "1",
+      "model": "bondpad",
+      "padPin": "PAD",
+      "padType": "bondpad",
+      "passEncl": "2.1u",
+      "shape": "octagon",
+      "stack": "t",
+      "topMetal": "TM1"
+    },
+    {
+      "FlipChip": "no",
+      "addFillerEx": "t",
+      "bottomMetal": "3",
+      "diameter": "50u",
+      "fill": "nil",
+      "hwquota": "1",
+      "model": "bondpad",
+      "padPin": "PAD",
+      "padType": "bondpad",
+      "passEncl": "2.1u",
+      "shape": "circle",
+      "stack": "t",
+      "topMetal": "TM2"
+    },
+    {
+      "FlipChip": "no",
+      "addFillerEx": "nil",
+      "bottomMetal": "3",
+      "diameter": "80.00u",
+      "fill": "nil",
+      "hwquota": "1",
+      "model": "bondpad",
+      "padPin": "PAD",
+      "padType": "probepad",
+      "passEncl": "5u",
+      "shape": "square",
+      "stack": "nil",
+      "topMetal": "TM2"
+    },
+    {
+      "FlipChip": "no",
+      "addFillerEx": "t",
+      "bottomMetal": "TM1",
+      "diameter": "80.00u",
+      "fill": "nil",
+      "hwquota": "0.8",
+      "model": "bondpad",
+      "padPin": "PAD",
+      "padType": "bondpad",
+      "passEncl": "2.1u",
+      "shape": "octagon",
+      "stack": "t",
+      "topMetal": "TM2"
+    }
+  ],
+  "chipText": [
+    {
+      "Height": "50",
+      "Layers": "TopMetal1",
+      "Text": "Text",
+      "letSpc": "2"
+    },
+    {
+      "Height": "20",
+      "Layers": "Metal1 Metal2",
+      "Text": "IHP sg13g2 0123456789",
+      "letSpc": "2"
+    },
+    {
+      "Height": "50",
+      "Layers": "TopMetal1",
+      "Text": "ABCDEFGHIJKLMNOPQRSTUVWXYZ_-?",
+      "letSpc": "5"
     }
   ],
   "cmim": [
@@ -129,6 +262,98 @@
       "model": "cap_cmim",
       "trise": "",
       "w": "20u"
+    }
+  ],
+  "cmomf": [
+    {
+      "l": "5.0u",
+      "mmax": 5,
+      "mmin": 1,
+      "model": "cap_cmomf",
+      "subblock": 0,
+      "w": "5.0u"
+    },
+    {
+      "l": "7.3u",
+      "mmax": 4,
+      "mmin": 2,
+      "model": "cap_cmomf",
+      "subblock": 0,
+      "w": "10u"
+    },
+    {
+      "l": "5.0u",
+      "mmax": 3,
+      "mmin": 3,
+      "model": "cap_cmomf",
+      "subblock": 1,
+      "w": "5.0u"
+    },
+    {
+      "l": "12.01u",
+      "mmax": 2,
+      "mmin": 1,
+      "model": "cap_cmomf",
+      "subblock": 0,
+      "w": "3.33u"
+    }
+  ],
+  "cmomi": [
+    {
+      "C": "26.2f",
+      "Calculate": "C",
+      "Fx": "6u",
+      "Fy": "5.09u",
+      "feed": "double",
+      "l": "5.0u",
+      "mmax": 5,
+      "mmin": 1,
+      "model": "cap_cmomi",
+      "sep": "",
+      "subblock": false,
+      "w": "5.0u"
+    },
+    {
+      "C": "26.2f",
+      "Calculate": "C",
+      "Fx": "6u",
+      "Fy": "5.09u",
+      "feed": "same",
+      "l": "8.4u",
+      "mmax": 4,
+      "mmin": 2,
+      "model": "cap_cmomi",
+      "sep": "",
+      "subblock": false,
+      "w": "10u"
+    },
+    {
+      "C": "26.2f",
+      "Calculate": "C",
+      "Fx": "6u",
+      "Fy": "5.09u",
+      "feed": "none",
+      "l": "20u",
+      "mmax": 5,
+      "mmin": 1,
+      "model": "cap_cmomi",
+      "sep": "",
+      "subblock": true,
+      "w": "3u"
+    },
+    {
+      "C": "26.2f",
+      "Calculate": "C",
+      "Fx": "6u",
+      "Fy": "5.09u",
+      "feed": "double",
+      "l": "5.0u",
+      "mmax": 3,
+      "mmin": 3,
+      "model": "cap_cmomi",
+      "sep": "",
+      "subblock": true,
+      "w": "5.0u"
     }
   ],
   "dantenna": [
@@ -331,6 +556,28 @@
       "model": "diodevss_4kv"
     }
   ],
+  "guard_ring": [
+    {
+      "h": "3.05u",
+      "type": "nwell",
+      "w": "3.05u"
+    },
+    {
+      "h": "3.05u",
+      "type": "psub",
+      "w": "3.05u"
+    },
+    {
+      "h": "5u",
+      "type": "nwell",
+      "w": "10u"
+    },
+    {
+      "h": "20u",
+      "type": "psub",
+      "w": "7.3u"
+    }
+  ],
   "inductor2": [
     {
       "Display": "Selected",
@@ -392,6 +639,28 @@
       "minNr_t": 1,
       "model": "inductor2",
       "nr_r": 3,
+      "r": "1m",
+      "rEstim": "577.7m",
+      "s": "2.1u",
+      "subE": false,
+      "w": "2u"
+    },
+    {
+      "Display": "Selected",
+      "Dmin": "15.48u",
+      "Smin": "2.1u",
+      "Wmin": "2u",
+      "blockqrc": true,
+      "cdf_version": "8",
+      "d": "15.48u",
+      "guardRingDistance": "2u",
+      "guardRingType": "psub",
+      "l": "1p",
+      "lEstim": "33.303pH",
+      "mergeStat": 16,
+      "minNr_t": 1,
+      "model": "inductor2",
+      "nr_r": 2,
       "r": "1m",
       "rEstim": "577.7m",
       "s": "2.1u",
@@ -465,6 +734,142 @@
       "s": "2.1u",
       "subE": false,
       "w": "2u"
+    },
+    {
+      "Display": "Selected",
+      "Dmin": "25.84u",
+      "Smin": "2.1u",
+      "Wmin": "2u",
+      "blockqrc": false,
+      "cdf_version": "8",
+      "d": "25.84u",
+      "guardRingDistance": "1u",
+      "guardRingType": "nwell",
+      "l": "1p",
+      "lEstim": "221.5pH",
+      "mergeStat": 16,
+      "minNr_t": 2,
+      "model": "inductor3",
+      "nr_r": 3,
+      "r": "1m",
+      "rEstim": "1.386",
+      "s": "2.1u",
+      "subE": true,
+      "w": "2u"
+    }
+  ],
+  "isolbox": [
+    {
+      "Bv": "10.8",
+      "Display": "Selected",
+      "Lmin": "3u",
+      "Wmin": "3u",
+      "a": "12.96p",
+      "aw": "12.96p",
+      "bn": "[@sub:%:sub!]",
+      "calculate": "Bv",
+      "cdf_version": "8",
+      "cont_ring": "nil",
+      "diode_layer": "t",
+      "l": "3u",
+      "model": "isolbox",
+      "p": "14.4u",
+      "pw": "14.4u",
+      "pwell_w": "0",
+      "w": "3u",
+      "wellwidth": "1.05u"
+    },
+    {
+      "Bv": "10.8",
+      "Display": "Selected",
+      "Lmin": "3u",
+      "Wmin": "3u",
+      "a": "12.96p",
+      "aw": "12.96p",
+      "bn": "[@sub:%:sub!]",
+      "calculate": "Bv",
+      "cdf_version": "8",
+      "cont_ring": "O",
+      "diode_layer": "t",
+      "l": "10u",
+      "model": "isolbox",
+      "p": "14.4u",
+      "pw": "14.4u",
+      "pwell_w": "0.5u",
+      "w": "6u",
+      "wellwidth": "1.5u"
+    },
+    {
+      "Bv": "10.8",
+      "Display": "Selected",
+      "Lmin": "3u",
+      "Wmin": "3u",
+      "a": "12.96p",
+      "aw": "12.96p",
+      "bn": "[@sub:%:sub!]",
+      "calculate": "Bv",
+      "cdf_version": "8",
+      "cont_ring": "U",
+      "diode_layer": "nil",
+      "l": "5u",
+      "model": "isolbox",
+      "p": "14.4u",
+      "pw": "14.4u",
+      "pwell_w": "0",
+      "w": "8u",
+      "wellwidth": "1.05u"
+    }
+  ],
+  "moscap_n": [
+    {
+      "Lmin": "1u",
+      "Wmin": "1u",
+      "l": "1u",
+      "m": "1",
+      "model": "sg13_moscap_n",
+      "w": "1u"
+    },
+    {
+      "Lmin": "1u",
+      "Wmin": "1u",
+      "l": "2u",
+      "m": "1",
+      "model": "sg13_moscap_n",
+      "w": "5u"
+    },
+    {
+      "Lmin": "1u",
+      "Wmin": "1u",
+      "l": "30u",
+      "m": "1",
+      "model": "sg13_moscap_n",
+      "w": "12u"
+    }
+  ],
+  "moscap_p": [
+    {
+      "Lmin": "1u",
+      "Wmin": "1u",
+      "l": "1u",
+      "m": "1",
+      "model": "sg13_moscap_p",
+      "w": "1u"
+    },
+    {
+      "Lmin": "1u",
+      "Wmin": "1u",
+      "l": "2u",
+      "m": "1",
+      "model": "sg13_moscap_p",
+      "w": "5u"
+    },
+    {
+      "Lmin": "1u",
+      "Wmin": "1u",
+      "l": "30u",
+      "m": "1",
+      "model": "sg13_moscap_p",
+      "w": "12u"
     }
   ],
   "nmos": [
@@ -7149,6 +7554,73 @@
       "tc2": "0.30e-6",
       "trise": "0.0",
       "w": "0.5u"
+    }
+  ],
+  "schottky_nbl1": [
+    {
+      "Display": "Selected",
+      "Nx": 1,
+      "Ny": 1,
+      "cdf_version": "8",
+      "l": "0.3u",
+      "m": "1",
+      "model": "schottky",
+      "w": "1.0u"
+    },
+    {
+      "Display": "Selected",
+      "Nx": 3,
+      "Ny": 2,
+      "cdf_version": "8",
+      "l": "0.3u",
+      "m": "1",
+      "model": "schottky",
+      "w": "1.0u"
+    },
+    {
+      "Display": "Selected",
+      "Nx": 2,
+      "Ny": 1,
+      "cdf_version": "8",
+      "l": "0.5u",
+      "m": "1",
+      "model": "schottky",
+      "w": "2u"
+    }
+  ],
+  "sealring": [
+    {
+      "Display": "Selected",
+      "Lmin": "150u",
+      "Wmin": "150u",
+      "addLabel": "nil",
+      "addSlit": "nil",
+      "cdf_version": "8",
+      "edgeBox": "25u",
+      "l": "400u",
+      "w": "400u"
+    },
+    {
+      "Display": "Selected",
+      "Lmin": "150u",
+      "Wmin": "150u",
+      "addLabel": "nil",
+      "addSlit": "nil",
+      "cdf_version": "8",
+      "edgeBox": "25u",
+      "l": "150u",
+      "w": "200u"
+    },
+    {
+      "Display": "Selected",
+      "Lmin": "150u",
+      "Wmin": "150u",
+      "addLabel": "nil",
+      "addSlit": "nil",
+      "cdf_version": "8",
+      "edgeBox": "10u",
+      "l": "500u",
+      "w": "300u"
     }
   ],
   "via_stack": [

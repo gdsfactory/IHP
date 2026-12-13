@@ -1,8 +1,8 @@
 info:
   diameter: 80
   shape: octagon
-  top_metal: TopMetal2drawing
-name: bondpad_Soctagon_D80_LTMTopMetal2drawing_LTMPTopMetal2p_e907fbed
+  top_metal: TM2
+name: bondpad_Soctagon_D80_STrue_FCFalse_H1_TMTM2_BM3_AFEFals_6f3da63a
 ports:
   pad:
     center:
@@ -14,13 +14,13 @@ ports:
     port_type: electrical
     width: 80
 settings:
-  bbox_offsets:
-  - -2.1
-  - 0
+  add_filler_ex: false
+  bottom_metal: '3'
   diameter: 80
   flip_chip: false
-  layer_dfpad: dfpaddrawing
-  layer_passiv: Passivpillar
-  layer_top_metal: TopMetal2drawing
-  layer_top_metal_pin: TopMetal2pin
+  hwquota: 1
+  pad_type: bondpad
+  pass_encl: 2.1
   shape: octagon
+  stack: true
+  top_metal: TM2

@@ -1,4 +1,4 @@
-"""Äntenna components for IHP PDK."""
+"""Antenna components for IHP PDK."""
 
 import math
 from typing import Literal
@@ -11,6 +11,7 @@ from kfactory.schematic import DSchematic
 from ihp.sg13g2.tech import TECH as _TECH
 
 _XS = "metal1_routing"
+MIN_GUARD_RING_DISTANCE = 0.6  # upstream MIN_GUARD_RING_DISTANCE_UM
 
 
 def fix(value: float) -> int:
@@ -70,6 +71,122 @@ def add_metal1_port(
         port_type="electrical",
     )
     add_electrical_pins(c, port_pin_mapping={name: [name]})
+
+
+def min_guard_ring_span() -> float:
+    """Smallest guard-ring width/height that keeps a contact on every side."""
+    t = _TECH
+    activ = t.cont_size + 2 * t.cont_enc_active
+    return GridFix(2 * (activ - t.cont_enc_active + t.cont_spacing) + t.cont_size)
+
+
+def add_guard_ring(
+    c: gf.Component,
+    guard_ring_type: Literal["nwell", "psub"],
+    width: float,
+    height: float,
+    x_center: float = 0.0,
+    y_center: float = 0.0,
+) -> tuple[float, float, float, float]:
+    """Draw the upstream ``generate_guard_ring`` into ``c``.
+
+    The contacted Activ/Metal1 ring has outer size ``width`` x ``height``
+    around the centre. ``nwell`` adds an NWell box and an nBuLay ring,
+    ``psub`` the pSD and Substrate rings. Returns the bottom Metal1 bar box.
+    """
+    t = _TECH
+    min_span = min_guard_ring_span()
+    if width < min_span or height < min_span:
+        raise ValueError(
+            f"guard ring width/height must be >= {min_span}um "
+            f"(got width={width}um, height={height}um)"
+        )
+    cont, space, encl = t.cont_size, t.cont_spacing, t.cont_enc_active
+    wring = cont + 2 * encl
+    nbulay_over = (t.nbulay_min_width - wring) / 2.0
+    xl, yb = x_center - width / 2.0, y_center - height / 2.0
+    xr, yt = x_center + width / 2.0, y_center + height / 2.0
+
+    def ring(layer: LayerSpec, over: float) -> None:
+        outer = gf.kdb.DBox(xl - over, yb - over, xr + over, yt + over)
+        inner = gf.kdb.DBox(
+            xl + wring + over, yb + wring + over, xr - wring - over, yt - wring - over
+        )
+        region = gf.kdb.Region(outer.to_itype(c.kcl.dbu)) - gf.kdb.Region(
+            inner.to_itype(c.kcl.dbu)
+        )
+        c.add_polygon(region, layer=layer)
+
+    def count(span: float) -> tuple[int, float]:
+        """Upstream contact count along a side and the gap left in the middle."""
+        n = math.floor(span / (cont + space) + t.epsilon)
+        min_len = n * cont + (n - 2) * space
+        if span - (min_len + cont + space) >= space - t.epsilon:
+            return n + 1, span - (min_len + cont + space)
+        return n, span - min_len
+
+    ring("Metal1drawing", 0.0)
+    nh, h_rest = count(xr - xl - 2 * encl)
+    nv, v_rest = count((yt - wring) - (yb + wring) + 2 * encl - 2 * space)
+    for y in (yb + encl, yt - wring + encl):
+        x = xl + encl
+        for i in range(nh):
+            add_box(c, "Contdrawing", x, y, x + cont, y + cont)
+            x += cont + (h_rest if i + 1 == nh // 2 else space)
+    for x in (xl + encl, xr - wring + encl):
+        y = yb + wring - encl + space
+        for i in range(nv):
+            add_box(c, "Contdrawing", x, y, x + cont, y + cont)
+            y += cont + (v_rest if i + 1 == nv // 2 else space)
+
+    label = ((xl + xr) / 2, yb + wring / 2)
+    if guard_ring_type == "nwell":
+        o = max(nbulay_over, t.nw_tie_over)
+        add_box(c, "NWelldrawing", xl - o, yb - o, xr + o, yt + o)
+        c.add_label("well", position=(x_center, y_center), layer="NWelldrawing")
+        ring("Activdrawing", 0.0)
+        c.add_label("well", position=label, layer="TEXTdrawing")
+        ring("nBuLaydrawing", nbulay_over)
+    elif guard_ring_type == "psub":
+        o = t.psd_activ_over_pwell
+        ring("Substratedrawing", o)
+        c.add_label("sub!", position=label, layer="Substratedrawing")
+        ring("pSDdrawing", o)
+        ring("Activdrawing", 0.0)
+        c.add_label("sub!", position=label, layer="TEXTdrawing")
+    else:
+        raise ValueError(f"unknown guard ring type {guard_ring_type!r}")
+    return xl, yb, xr, yb + wring
+
+
+def add_device_guard_ring(
+    c,
+    guard_ring_type: str,
+    distance: float,
+    port: str,
+) -> None:
+    """Upstream ``DeviceBase`` guard ring: ``distance`` around the drawn shapes.
+
+    Adds port ``port`` (the ring's tie) on the bottom Metal1 bar. Does nothing
+    for ``guard_ring_type == "none"``.
+    """
+    if guard_ring_type == "none":
+        return
+    if distance < MIN_GUARD_RING_DISTANCE:
+        raise ValueError(
+            f"guardRingDistance must be >= {MIN_GUARD_RING_DISTANCE}um "
+            f"(got {distance}um)"
+        )
+    box = c.dbbox()
+    x1, y1, x2, y2 = add_guard_ring(
+        c,
+        guard_ring_type,
+        box.width() + 2 * distance,
+        box.height() + 2 * distance,
+        box.center().x,
+        box.center().y,
+    )
+    add_metal1_port(c, port, x1, y1, x2, y2)
 
 
 def DrawContArray(
@@ -217,7 +334,9 @@ def dantenna(
 
     Note:
         ``2`` (cathode, nSD) on the Metal1 contact. The anode ``1`` is the
-        p-substrate, which this cell does not tie, so it has no port.
+        p-substrate: with ``guardRingType="psub"`` it is the port on the
+        guard ring's bottom Metal1 bar, otherwise it is not tied and has no
+        port.
 
     Raises:
         ValueError: If width or length is outside allowed range.
@@ -285,6 +404,7 @@ def dantenna(
         o = diods_over
         add_box(c, diods_layer, -o, -o, width + o, length + o)
 
+    add_device_guard_ring(c, guardRingType, guardRingDistance, "1")
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c
 
@@ -360,7 +480,8 @@ def dpantenna(
 
     Note:
         ``1`` (anode, pSD) on the Metal1 contact. The cathode ``2`` is the
-        NWell, which this cell does not tap, so it has no port.
+        NWell: with ``guardRingType="nwell"`` it is the port on the guard
+        ring's bottom Metal1 bar, otherwise it is not tapped and has no port.
 
     Raises:
         ValueError: If width or length is outside allowed range.
@@ -426,5 +547,6 @@ def dpantenna(
 
     add_box(c, layer_nwell, -NW_c, -NW_c, width + NW_c, length + NW_c)
 
+    add_device_guard_ring(c, guardRingType, guardRingDistance, "2")
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c

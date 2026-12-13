@@ -1,0 +1,17 @@
+info:
+  type: nwell-guard-ring
+name: guard_ring_W3p05_H3p05_Gnwell
+ports:
+  B:
+    center:
+    - 0
+    - -1.225
+    layer: Metal1pin
+    name: B
+    orientation: 90
+    port_type: electrical
+    width: 3.05
+settings:
+  guardRingType: nwell
+  height: 3.05
+  width: 3.05

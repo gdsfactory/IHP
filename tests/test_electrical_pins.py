@@ -28,6 +28,10 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     "rfpmos_hv": {"S", "D", "G", "B"},
     # Capacitors
     "cmom": {"PLUS", "MINUS"},
+    "cmomi": {"PLUS", "MINUS"},
+    "cmomf": {"PLUS", "MINUS"},
+    "moscap_n": {"G", "SUB"},
+    "moscap_p": {"G", "NW"},
     "cmim": {"PLUS", "MINUS"},
     "rfcmim": {"PLUS", "MINUS", "TIE_LOW"},
     # Resistors
@@ -39,7 +43,13 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     # Via stacks
     "via_stack_with_pads": {"pad1", "pad2"},
     # Passives
-    "svaricap": {"G", "B"},
+    "svaricap": {"G1", "G2", "W"},
+    "guard_ring": {"B"},
+    "isolbox": {"I"},
+    "schottky_nbl1": {"PLUS", "MINUS", "TIE"},
+    # Inductors: P1/P2 = upstream LA/LB feeds, P3 = inductor3 centre tap LC
+    "inductor2": {"P1", "P2"},
+    "inductor3": {"P1", "P2", "P3"},
     "esd_nmos": {"PAD", "GND"},
     "ptap1": {"TAP"},
     "ntap1": {"TAP"},
@@ -64,7 +74,6 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
 DYNAMIC_CELL_NAMES = [
     "bondpad_array",
     "via_stack",
-    "inductor2",
     # stdcells omitted (slow GDS import); tested separately if needed
 ]
 

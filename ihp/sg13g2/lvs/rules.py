@@ -64,7 +64,7 @@ ENABLE_RF_MOSFET_TEMPLATES = (
 )
 ENABLE_BJT_TEMPLATES = True  # False → drop npn13G2/L/V and pnpMPA
 ENABLE_RESISTOR_TEMPLATES = True  # False → drop rsil/rppd/rhigh
-ENABLE_CAPACITOR_TEMPLATES = True  # False → drop cmim/rfcmim/cmom
+ENABLE_CAPACITOR_TEMPLATES = True  # False → drop cmim/rfcmim
 ENABLE_VARACTOR_TEMPLATES = True  # False → drop svaricap
 ENABLE_ESD_TEMPLATES = True  # False → drop esd_nmos
 ENABLE_INDUCTOR_TEMPLATES = True  # False → drop inductor2/inductor3
@@ -670,90 +670,9 @@ CAPACITOR_TEMPLATES = _extract(
 ) + _extract([_mim("rfcmim", _mim_seed & PWellblock)], width=dy_max, length=dx_max)
 
 
-# MOM caps: two interdigitated combs under MemCap, drawn on every metal from botmetal to topmetal and
-# unioned here into one comb pair. In the PCell frame the 2 * nfingers + 1 fingers run along y, each comb
-# a finger set plus its pad bar; PLUS is the top comb, MINUS the bottom one. Parameters are the PCell's
-# arguments, metals numbered 1-5 (Metal1-Metal5). MIM caps draw MemCap too: their plates and tie rings
-# (within CAP_TIE_REACH of the MIM) are cut out.
-# CONFIDENCE: MEDIUM (measured on the PCell; official layouts untested)
-MOM_METAL_NUMBERS: dict[LayerKey, int] = {
-    _key(getattr(LAYER, f"Metal{number}drawing")): number for number in range(1, 6)
-}
-MOM_FINGER_PROBE = 0.001  # height of the strip cut across the fingers at mid-length
-_MOM_METALS = (Metal1, Metal2, Metal3, Metal4, Metal5)
-_mom_marker = MemCap - grow(MIM, CAP_TIE_REACH)
-_mom = (Metal1 | Metal2 | Metal3 | Metal4 | Metal5) & _mom_marker
-
-
-def _mom_finger_cuts(polys: list[Polygon]) -> list[Polygon]:
-    """Finger cross-sections at the combs' mid-height (dbu)."""
-    x_min, y_min, x_max, y_max = shapely.total_bounds(polys)
-    y_mid, probe = (y_min + y_max) / 2, MOM_FINGER_PROBE / DBU
-    cuts = shapely.union_all(polys) & shapely.box(
-        x_min, y_mid - probe, x_max, y_mid + probe
-    )
-    return list(shapely.get_parts(cuts))
-
-
-def mom_nfingers(polys: list[Polygon]) -> float:
-    """PCell nfingers: the combs draw 2 * nfingers + 1 fingers."""
-    return (len(_mom_finger_cuts(polys)) - 1) / 2
-
-
-def mom_spacing(polys: list[Polygon]) -> float:
-    """Gap between neighbouring fingers; NaN (a bound error in gflvs) without two fingers."""
-    return x_gap(_mom_finger_cuts(polys))
-
-
-def mom_length(polys: list[Polygon]) -> float:
-    """Finger length: each comb is length + bar tall, the pair length + spacing + 2 bars."""
-    (_, y_min), (_, y_max) = _bbox(polys)
-    return 2 * dy_max(polys) - (y_max - y_min) + mom_spacing(polys)
-
-
-def _mom_metals(
-    polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any]
-) -> list[int]:
-    x_min, y_min, x_max, y_max = shapely.total_bounds(polys)
-    return sorted(
-        number
-        for layer, number in MOM_METAL_NUMBERS.items()
-        if any(
-            x0 < x_max and x1 > x_min and y0 < y_max and y1 > y_min
-            for x0, y0, x1, y1 in shapely.bounds(geometry_by_layer.get(layer, []))
-        )
-    )
-
-
-def mom_botmetal(polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any]) -> float:
-    """Lowest metal (1-5) drawn inside the combs."""
-    return float(_mom_metals(polys, geometry_by_layer)[0])
-
-
-def mom_topmetal(polys: list[Polygon], geometry_by_layer: dict[LayerKey, Any]) -> float:
-    """Highest metal (1-5) drawn inside the combs."""
-    return float(_mom_metals(polys, geometry_by_layer)[-1])
-
-
-CAPACITOR_TEMPLATES += _extract(
-    [
-        tpl(
-            "cmom",
-            # one op per metal: an OR of metals would put every comb on Metal1, which routing may not touch;
-            # same-named pieces merge, so PLUS / MINUS hold the comb on every metal
-            [pin("MINUS/PLUS", metal & _mom_marker) for metal in _MOM_METALS],
-            [
-                par(name, _mom)
-                for name in ("nfingers", "length", "spacing", "botmetal", "topmetal")
-            ],
-        )
-    ],
-    nfingers=mom_nfingers,
-    length=mom_length,
-    spacing=mom_spacing,
-    botmetal=mom_botmetal,
-    topmetal=mom_topmetal,
-)
+# MOM caps: the gdsfactory cmom (no upstream PyCell) is now a deprecated alias of cmomi.
+# TODO: templates for cmomi (Recog.mom 99/39) and cmomf (Recog.momf 99/40); their combs
+# are one net per row below the top metal, which the "PLUS/MINUS" piece cycling can't name.
 
 
 # svaricap, keyed like the deck's varicap_core: an n-gate (Activ & GatPoly, no pSD) inside NWell.

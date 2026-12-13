@@ -19,9 +19,11 @@ from ihp.cells import bondpads as bondpads_mod
 from ihp.cells import capacitors as capacitors_mod
 from ihp.cells import fet_transistors as fet_mod
 from ihp.cells import inductors as inductors_mod
+from ihp.cells import moscaps as moscaps_mod
 from ihp.cells import passives as passives_mod
 from ihp.cells import resistors as resistors_mod
 from ihp.cells import rf_transistors as rf_mod
+from ihp.cells import schottky as schottky_mod
 from ihp.cells import via_stacks as via_mod
 
 
@@ -53,8 +55,17 @@ CELLS_TO_TEST = [
     ("esd_nmos", passives_mod.esd_nmos, {}),
     ("ptap1", passives_mod.ptap1, {}),
     ("ntap1", passives_mod.ntap1, {}),
+    ("guard_ring", passives_mod.guard_ring, {}),
+    ("isolbox", passives_mod.isolbox, {}),
+    ("schottky_nbl1", schottky_mod.schottky_nbl1, {"Nx": 2}),
+    ("dantenna_guard_ring", antennas_mod.dantenna, {"guardRingType": "psub"}),
+    ("dpantenna_guard_ring", antennas_mod.dpantenna, {"guardRingType": "nwell"}),
     # Capacitors
-    ("cmom", capacitors_mod.cmom, {}),
+    ("cmomi", capacitors_mod.cmomi, {}),
+    ("cmomi_same", capacitors_mod.cmomi, {"feed": "same", "mmin": 2, "mmax": 4}),
+    ("cmomf", capacitors_mod.cmomf, {}),
+    ("moscap_n", moscaps_mod.moscap_n, {}),
+    ("moscap_p", moscaps_mod.moscap_p, {}),
     ("cmim", capacitors_mod.cmim, {}),
     ("rfcmim", capacitors_mod.rfcmim, {}),
     # BJT transistors
@@ -145,12 +156,40 @@ def test_port_pin_overlaps_drawing(name, factory, kwargs):
         )
 
 
-@pytest.mark.parametrize("factory", [antennas_mod.dantenna, antennas_mod.dpantenna])
-def test_antenna_pin_shape_drawn(factory):
-    """The antenna port sits on a drawn Metal1pin shape (datatype 2)."""
-    comp = factory(width=2.0, length=5.0)
+@pytest.mark.parametrize(
+    "name,factory,kwargs",
+    [
+        ("dantenna", antennas_mod.dantenna, {"width": 2.0, "length": 5.0}),
+        ("dpantenna", antennas_mod.dpantenna, {"width": 2.0, "length": 5.0}),
+        *(
+            case
+            for case in CELLS_TO_TEST
+            if case[0]
+            in {
+                "ptap1",
+                "ntap1",
+                "guard_ring",
+                "isolbox",
+                "schottky_nbl1",
+                "dantenna_guard_ring",
+                "dpantenna_guard_ring",
+                "cmomi",
+                "cmomi_same",
+                "cmomf",
+                "moscap_n",
+                "moscap_p",
+            }
+        ),
+    ],
+)
+def test_pin_shape_drawn(name, factory, kwargs):
+    """Every port sits on a drawn shape of its pin layer (datatype 2)."""
+    comp = factory(**kwargs)
     layout = comp.kcl.layout
-    pins = kdb.Region(comp.kdb_cell.begin_shapes_rec(layout.layer(8, 2)))
-    (port,) = comp.ports
-    x, y = (round(v / layout.dbu) for v in port.center)
-    assert not (pins & kdb.Region(kdb.Box(x - 1, y - 1, x + 1, y + 1))).is_empty()
+    for port in comp.ports:
+        layer = layout.get_info(port.layer)
+        pins = kdb.Region(comp.kdb_cell.begin_shapes_rec(layout.layer(layer.layer, 2)))
+        x, y = (round(v / layout.dbu) for v in port.center)
+        assert not (
+            pins & kdb.Region(kdb.Box(x - 1, y - 1, x + 1, y + 1))
+        ).is_empty(), f"{name}.{port.name}"

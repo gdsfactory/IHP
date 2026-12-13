@@ -1,0 +1,26 @@
+info:
+  length: 1
+  width: 1
+name: moscap_n_W1_L1
+ports:
+  G:
+    center:
+    - 0.5
+    - 1.35
+    layer: Metal1pin
+    name: G
+    orientation: 90
+    port_type: electrical
+    width: 0.96
+  SUB:
+    center:
+    - 0.5
+    - -0.72
+    layer: Metal1pin
+    name: SUB
+    orientation: 90
+    port_type: electrical
+    width: 2.66
+settings:
+  length: 1
+  width: 1
