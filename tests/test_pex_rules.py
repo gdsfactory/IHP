@@ -122,7 +122,7 @@ def test_names_resolve(flavour: str) -> None:
 
 @pytest.mark.parametrize("flavour", FLAVOURS)
 def test_pex_runs_on_inverter(flavour: str, tmp_path: Path) -> None:
-    """gfpex extracts the LVS-clean stdcell inverter.
+    """gfpex extracts the LVS-clean stdcell inverter, its nets named by its pin labels (PIN_NAMED_LVS_CONFIG).
 
     gfpex has no delay against a pre-layout reference (that needs a simulator), so this checks the extracted
     capacitance instead: every net's total is finite, positive and below 1 pF (a stdcell net is a few fF).
@@ -135,7 +135,7 @@ def test_pex_runs_on_inverter(flavour: str, tmp_path: Path) -> None:
     _, extracted, layout_to_netlist, _ = gflvs.run_lvs(
         extracted_reference(library, lvs, component.name),
         library,
-        lvs.DEFAULT_LVS_CONFIG,
+        lvs.PIN_NAMED_LVS_CONFIG,
         topcell=component.name,
     )
     _, report = gfpex.ParasiticExtractor().extract(
@@ -160,6 +160,6 @@ def test_pex_runs_on_inverter(flavour: str, tmp_path: Path) -> None:
 def extracted_reference(library, lvs: ModuleType, topcell: str):
     """The layout's own extracted circuit, as a reference in the layout's names."""
     circuit, _, _ = gflvs.layout_to_netlist(
-        library, replace(lvs.DEFAULT_LVS_CONFIG, topcell=topcell)
+        library, replace(lvs.PIN_NAMED_LVS_CONFIG, topcell=topcell)
     )
     return circuit
