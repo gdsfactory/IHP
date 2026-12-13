@@ -5,29 +5,18 @@ import sys
 import tomllib
 from pathlib import Path
 
+from packaging.requirements import Requirement
+
 ROOT = Path(__file__).parent.parent
 PROPRIETARY = ("gdsfactoryplus", "gsim")
 CORE = ("gflvs", "gfschema", "oxymorph", "gfpex")
 
 
-def _name(req: str) -> str:
-    return (
-        req.split(";")[0]
-        .replace("[", " ")
-        .replace(">", " ")
-        .replace("=", " ")
-        .replace("~", " ")
-        .replace("<", " ")
-        .split()[0]
-        .lower()
-    )
-
-
 def test_pyproject_deps() -> None:
     data = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    core = {_name(r) for r in data["project"]["dependencies"]}
+    core = {Requirement(r).name.lower() for r in data["project"]["dependencies"]}
     extras = {
-        _name(r)
+        Requirement(r).name.lower()
         for reqs in data["project"].get("optional-dependencies", {}).values()
         for r in reqs
     }

@@ -61,8 +61,8 @@ __all__ = [
 #     the deck cuts out of it — an over-approximation, and modelled as the deck
 #     reads it the fixture gives the same 2 nets as the declaration.
 # Consumers resolve these names into `kdb.LayerInfo` stacks (kfnetlist
-# `l2n_elec`, whose `connectivity` is typed
-# `Sequence[Sequence[kdb.LayerInfo]]`) or into a `.lyt` whose writer emits only
+# `l2n_elec`, whose `connectivity` is typed `Sequence[Sequence[kdb.LayerInfo]]`)
+# or into a `.lyt` whose writer emits only
 # `name='L/D'` (`KLayoutTechnology._define_connections`). The deck's algebra
 # belongs to those, not to a layer map; `ihp/klayout/tech/sg13g2.lyt` already
 # carries it for the consumer that reads it.
