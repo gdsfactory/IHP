@@ -5,11 +5,22 @@ from __future__ import annotations
 import gdsfactory as gf
 from gdsfactory.component import Component
 
-from ihp.sg13g2.cells.via_stacks import add_via_stack, via_array
+from ihp.sg13g2.cells.via_stacks import UPSTREAM_VIAS, add_via_stack, via_array
 
 __all__ = ["via_array", "via_stack"]
 
 BEOL_ORDER = ("Metal1", "Metal2", "Metal3", "Metal4", "TopMetal1")
+# SG13G2's upstream via table for the SG13CMOS5L metals; TopVia1 sits on Metal4
+# with the rules it has on Metal5 (sg13_tech_info SG13G2_VIA_M4_TM1).
+UPSTREAM_VIAS_SG13CMOS5L = {
+    (bottom, cut, top): rules
+    for (bottom, cut, top), rules in UPSTREAM_VIAS.items()
+    if {bottom, top} <= {"Activ", "GatPoly", *BEOL_ORDER}
+} | {
+    ("Metal4", "TopVia1", "TopMetal1"): UPSTREAM_VIAS[
+        ("Metal5", "TopVia1", "TopMetal1")
+    ]
+}
 
 
 @gf.cell(basename="sg13cmos5l_via_stack", tags=["IHP", "via", "stack"])
@@ -53,5 +64,6 @@ def via_stack(
             for name in ("Activ", "GatPoly", *BEOL_ORDER)
         },
         {cut: f"{cut}drawing" for cut in ("Cont", "Via1", "Via2", "Via3", "TopVia1")},
+        UPSTREAM_VIAS_SG13CMOS5L,
     )
     return c

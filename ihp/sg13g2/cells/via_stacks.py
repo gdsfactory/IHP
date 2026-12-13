@@ -134,17 +134,6 @@ UPSTREAM_VIAS = {
         0.19,
         upstream_spacing(0.22, 0.29, 3),
     ),
-    # SG13CMOS5L: TopVia1 sits on Metal4 (same rules as on Metal5).
-    ("Metal4", "TopVia1", "TopMetal1"): (
-        0.2,
-        1.64,
-        0.1,
-        0.1,
-        0.42,
-        0.42,
-        0.42,
-        upstream_spacing(0.42, 0.42, 0),
-    ),
     ("Metal5", "TopVia1", "TopMetal1"): (
         0.2,
         1.64,
@@ -174,12 +163,14 @@ def upstream_via_stack(
     counts: dict[str, tuple[int, int]],
     layer_map: dict[str, LayerSpec],
     cut_map: dict[str, LayerSpec],
+    vias: dict[tuple[str, str, str], tuple] | None = None,
 ) -> dict[str, gf.kdb.DBox]:
     """Draw the upstream ``via_stack`` PyCell, centred on the origin.
 
     Each metal is sized from its via arrays plus enclosures (endcap on the
     short side), grown to cover the via array below and to the minimum width.
     Returns the metal box per layer name.
+    ``vias`` is the process via table (default ``UPSTREAM_VIAS``).
     """
 
     def min_size(box: gf.kdb.DBox, w_min: float, h_min: float) -> gf.kdb.DBox:
@@ -195,10 +186,9 @@ def upstream_via_stack(
     boxes: dict[str, gf.kdb.DBox] = {}
     previous_top = None
     for bottom, top in zip(layer_order, layer_order[1:]):
-        (cut,) = [k[1] for k in UPSTREAM_VIAS if k[0] == bottom and k[2] == top]
-        bmin, tmin, enc_b, cap_b, enc_t, cap_t, size, spacing = UPSTREAM_VIAS[
-            (bottom, cut, top)
-        ]
+        vias = UPSTREAM_VIAS if vias is None else vias
+        (cut,) = [k[1] for k in vias if k[0] == bottom and k[2] == top]
+        bmin, tmin, enc_b, cap_b, enc_t, cap_t, size, spacing = vias[(bottom, cut, top)]
         nx, ny = counts[cut]
         space_x, space_y = spacing(nx, ny)
         array_w = nx * size + (nx - 1) * space_x
@@ -255,7 +245,6 @@ def get_via_name(bottom_metal: str, top_metal: str) -> str | None:
         ("Metal2", "Metal3"): "Via2",
         ("Metal3", "Metal4"): "Via3",
         ("Metal4", "Metal5"): "Via4",
-        ("Metal4", "TopMetal1"): "TopVia1",  # SG13CMOS5L
         ("MIM", "TopMetal1"): "Vmim",
         ("Metal5", "TopMetal1"): "TopVia1",
         ("TopMetal1", "TopMetal2"): "TopVia2",
@@ -464,6 +453,7 @@ def add_via_stack(
     counts: dict[str, tuple[int, int]],
     layers: dict[str, tuple[LayerSpec, LayerSpec]],
     cuts: dict[str, LayerSpec],
+    vias: dict[tuple[str, str, str], tuple] | None = None,
 ) -> None:
     """Draw a via stack into ``c`` (see :func:`via_stack`).
 
@@ -476,7 +466,10 @@ def add_via_stack(
         counts: (columns, rows) per cut name.
         layers: (drawing, pin) layer per conductor name.
         cuts: layer per cut name.
+        vias: the process via table, (bottom, cut, top) -> upstream rules
+            (default ``UPSTREAM_VIAS``); it also names the cut between two metals.
     """
+    vias = UPSTREAM_VIAS if vias is None else vias
     layer_map = {name: drawing for name, (drawing, _) in layers.items()}
     pin_layer_map = {name: pin for name, (_, pin) in layers.items()}
     beol = list(beol_order)
@@ -517,7 +510,7 @@ def add_via_stack(
         layer_order = beol[bottom_idx : top_idx + 1]
 
     if size is None:
-        boxes = upstream_via_stack(c, layer_order, counts, layer_map, cuts)
+        boxes = upstream_via_stack(c, layer_order, counts, layer_map, cuts, vias)
         width, height = boxes[layer_order[-1]].width(), boxes[layer_order[-1]].height()
     else:
         boxes = {}
@@ -536,10 +529,10 @@ def add_via_stack(
         for i in range(len(layer_order) - 1):
             bot = layer_order[i]
             top = layer_order[i + 1]
-            via_name = get_via_name(bot, top)
-
-            if via_name is None:
+            names = [k[1] for k in vias if k[0] == bot and k[2] == top]
+            if not names:
                 continue
+            via_name = names[0]
 
             rules = VIA_RULES[via_name]
             via_size = rules["size"]
