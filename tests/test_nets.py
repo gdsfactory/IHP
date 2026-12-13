@@ -47,3 +47,11 @@ def test_inverter_nets_cmos5l() -> None:
     assert {name: t.net for name, t in nets.terminals.items()} == {
         name: name for name in ("A", "Y", "VDD", "VSS")
     }
+
+
+def test_wrong_flavour_raises() -> None:
+    """The component's flavour must be the active PDK: extract_nets never switches it."""
+    ihp.sg13g2.PDK.activate()
+    component = ihp.sg13g2.cells.via_stack()
+    with pytest.raises(ValueError, match="IHP_SG13CMOS5L"):
+        extract_nets(component, "sg13cmos5l")

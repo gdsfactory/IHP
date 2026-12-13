@@ -55,11 +55,23 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
     The component is flattened (gflvs then traces every polygon, also those of device and via cells) and each port
     on a pin layer gets a small pin box and a label there, so the nets the ports reach carry their names (other
     nets keep gflvs' numbering); a net that reaches no port and no device is not extracted.
-    The layers are the traced drawing layers of ``ihp.<flavour>.lvs.LAYER_CONNECTIVITY`` (metals, vias, Cont,
-    GatPoly): Activ is not traced, so a port on it (isolbox) lands on no net and has no terminal.
+    It runs ``ihp.<flavour>.lvs.PIN_NAMED_LVS_CONFIG`` (the opt-in pin-named nets, hence the labels). The layers
+    are the traced drawing layers of ``ihp.<flavour>.lvs.LAYER_CONNECTIVITY`` (metals, vias, Cont, GatPoly): Activ
+    is not traced, so a port on it (isolbox) lands on no net and has no terminal.
+
+    *flavour*'s PDK must be the active one, the one *component* was built under: activating the other flavour
+    clears gdsfactory's cell cache, so this never switches it.
+
+    Raises:
+        ValueError: *flavour*'s PDK is not the active PDK.
     """
     package = importlib.import_module(f"ihp.{flavour}")
-    package.PDK.activate()
+    active = gf.get_active_pdk().name
+    if active != package.PDK.name:
+        raise ValueError(
+            f"extract_nets({flavour!r}) needs {package.PDK.name} active, not {active}: "
+            f"call ihp.{flavour}.PDK.activate() before building the component"
+        )
     lvs = importlib.import_module(f"ihp.{flavour}.lvs")
     name_by_key = {
         (int(layer.layer), int(layer.datatype)): layer.name for layer in package.LAYER
@@ -84,7 +96,7 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
             gflvs.layout_component_to_gdstk_library(flat, Path(directory)), flat
         )
         _, layout_to_netlist, _ = gflvs.layout_to_netlist(
-            library, replace(lvs.DEFAULT_LVS_CONFIG, topcell=flat.name)
+            library, replace(lvs.PIN_NAMED_LVS_CONFIG, topcell=flat.name)
         )
 
     prefix = f"{flat.name}/"
