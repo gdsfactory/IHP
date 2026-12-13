@@ -304,8 +304,14 @@ def build_layer_stack(
     Drawn levels extrude their mask layer. Dielectric levels are
     ``background`` levels on ``layer_map.WAFER``: gdsfactory extrudes them
     across the component bounding box, gplugins' meshwell over the padded
-    ``WAFER`` layer. Key order: dielectrics up to the top metal, the drawn
-    levels bottom to top, the passivation last.
+    ``WAFER`` layer. So ``Component.to_3d()`` shows the dielectric block
+    unless layer ``WAFER`` (999/0) is excluded. The passivation levels set
+    ``background_exclude_layers`` to the pad openings (``Passiv``); gplugins'
+    meshwell ignores that field, so its meshes fill the openings.
+
+    Key order: dielectrics bottom to top, then the drawn levels bottom to
+    top. ``mesh_order`` (lower wins where levels overlap): drawn devices and
+    interconnect first, then wells and implants, then the dielectrics.
 
     Args:
         layer_map: the flavour's LayerMap (``<Name>drawing`` layers and WAFER).
@@ -315,7 +321,6 @@ def build_layer_stack(
         em: the gds2palace EM stack.
     """
     z = itf.z()
-    order = iter(range(1, 1000))
 
     def level(layer: Any, zmin: float, zmax: float, source: str, kind: str, **kw):
         return LayerLevel(
@@ -323,7 +328,6 @@ def build_layer_stack(
             zmin=round(zmin, 6),
             thickness=round(zmax - zmin, 6),
             material=material_key(process, source),
-            mesh_order=next(order),
             info={"layer_type": kind},
             **kw,
         )
@@ -429,4 +433,14 @@ def build_layer_stack(
         else:
             dielectrics[name.lower()] = background(zmin, zmax, name)
 
-    return LayerStack(layers=dielectrics | feol | beol | passivation)
+    dielectrics |= passivation
+    implants = ("nwell", "pwell", "nsd", "psd")
+    devices = [n for n in feol | beol if n not in implants]
+    ranked = [*devices, *implants, *dielectrics]
+    levels = {**dielectrics, **feol, **beol}
+    return LayerStack(
+        layers={
+            name: level.model_copy(update={"mesh_order": ranked.index(name) + 1})
+            for name, level in levels.items()
+        }
+    )

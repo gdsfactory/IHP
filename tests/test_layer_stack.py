@@ -286,6 +286,23 @@ def test_resistor_sheet_resistance(flavour, name, ohm_sq):
     assert (sheet.value, sheet.unit) == (ohm_sq, "ohm/sq")
 
 
+def test_mesh_order(flavour):
+    """Lower mesh_order wins: devices over implants over dielectrics."""
+    pdk, *_ = flavour
+    levels = pdk.layer_stack.layers
+    assert levels["active"].mesh_order < levels["pwell"].mesh_order
+    assert levels["active"].mesh_order < levels["nwell"].mesh_order
+    interconnect = [
+        level.mesh_order
+        for name, level in levels.items()
+        if name.startswith(("metal", "via", "topmetal", "topvia", "cont"))
+    ]
+    background = [level.mesh_order for level in levels.values() if level.background]
+    implants = [levels[n].mesh_order for n in ("nwell", "pwell", "nsd", "psd")]
+    assert max(interconnect) < min(implants) <= max(implants) < min(background)
+    assert len({level.mesh_order for level in levels.values()}) == len(levels)
+
+
 def test_sg13g2_mim():
     levels = ihp.sg13g2.PDK.layer_stack.layers
     assert level_z(levels["mim_diel"]) == pytest.approx((5.58, 5.604))
