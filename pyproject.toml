@@ -148,6 +148,8 @@ select = [
 "ihp/sg13g2/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 "ihp/sg13g2/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 
+# The build backend is hatchling (above); these [tool.setuptools*] tables are not used by the build.
+# They stay because the pdk-ci-workflow pre-commit hooks read them (package discovery, package-data).
 [tool.setuptools]
 include-package-data = true
 
