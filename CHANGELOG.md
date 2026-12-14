@@ -26,9 +26,12 @@ APIs (listed under *Changed*), and a second flavour joins SG13G2.
 
 ### Changed
 
-- **Moved import paths** (the old paths still resolve through the `ihp` shim): `ihp.lvs` → `ihp.sg13g2.lvs`,
-  `ihp.samples` → `ihp.sg13g2.samples`, `ihp.import_pdk` → `ihp.sg13g2.import_pdk`, `ihp.models.sax` →
-  `ihp.sg13g2.models.sax`; the layer map now lives in `ihp.sg13g2.layers` (re-exported by `ihp.sg13g2.tech`).
+- **Moved import paths** (the old paths still import and return the same module objects): `ihp.lvs` →
+  `ihp.sg13g2.lvs`, `ihp.pex` → `ihp.sg13g2.pex`, `ihp.samples` → `ihp.sg13g2.samples`, `ihp.import_pdk` →
+  `ihp.sg13g2.import_pdk`, `ihp.models.sax` → `ihp.sg13g2.models.sax`; the layer map now lives in
+  `ihp.sg13g2.layers` (re-exported by `ihp.sg13g2.tech`).
+- **Moved files on disk**: package data now lives under `ihp/sg13g2/` (e.g. `ihp/models/ngspice/...` →
+  `ihp/sg13g2/models/spice/ngspice/...`), and `PATH.module` is `ihp/sg13g2`.
 - **Models**: ngspice/Xyce libs and Verilog-A follow upstream `e73adb40`: PSP103 103.6 → 103.8.2, r3_cmc, mosvar
   and juncap updated. Simulation results shift slightly.
 - **ptap1 / ntap1**: `rows`/`cols` removed; the origin is the Activ lower-left corner; the port is `TIE` with a
