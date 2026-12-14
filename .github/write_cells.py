@@ -6,16 +6,13 @@ import kwasm.embed
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
-from ihp import PDK
+import ihp.sg13cmos5l
+import ihp.sg13g2
 from ihp.sg13g2.config import PATH
-from ihp.tech import LAYER_STACK, LAYER_VIEWS
 
 mpl.use("Agg")
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
-PDK.activate()
-
-filepath_cells = PATH.repo / "docs" / "cells.md"
 filepath_3d = PATH.repo / "docs" / "_static" / "3d"
 filepath_3d.mkdir(parents=True, exist_ok=True)
 
@@ -41,8 +38,6 @@ skip = {
 skip_plot: tuple[str, ...] = ("",)
 skip_settings: tuple[str, ...] = ("flatten", "safe_cell_names")
 
-cells = PDK.cells
-
 
 def _setup_kwasm_viewer() -> None:
     gds_dir.mkdir(parents=True, exist_ok=True)
@@ -62,7 +57,7 @@ def _setup_kwasm_viewer() -> None:
     viewer_path.write_text(template)
 
 
-def make_3d_glb(name, cell_dict):
+def make_3d_glb(name, cell_dict, package, prefix=""):
     """Export a cell's 3D scene as a binary GLB file.
 
     Returns the filename relative to _static/3d/, or None on failure.
@@ -79,8 +74,10 @@ def make_3d_glb(name, cell_dict):
             ):
                 params[p] = default
         c = cell_fn(**params)
-        scene = c.to_3d(layer_views=LAYER_VIEWS, layer_stack=LAYER_STACK)
-        filename = f"{name}.glb"
+        scene = c.to_3d(
+            layer_views=package.LAYER_VIEWS, layer_stack=package.LAYER_STACK
+        )
+        filename = f"{prefix}{name}.glb"
         scene.export(str(filepath_3d / filename))
         return filename
     except Exception as e:
@@ -88,8 +85,8 @@ def make_3d_glb(name, cell_dict):
         return None
 
 
-def write_cell_entry(f, name, cell_dict, module_path="ihp.cells", import_alias="cells"):
-    """Write a single cell's RST entry (autofunction + plot + 3D viewer)."""
+def write_cell_entry(f, name, cell_dict, package, module_path, prefix=""):
+    """Write a single cell's entry (autofunction + plot + 3D viewer); output files are named ``<prefix><name>``."""
     sig = inspect.signature(cell_dict[name])
     kwargs = ", ".join(
         [
@@ -123,21 +120,21 @@ def write_cell_entry(f, name, cell_dict, module_path="ihp.cells", import_alias="
         )
 
         # Generate 3D GLB before writing tabs
-        glb_file = make_3d_glb(name, cell_dict)
+        glb_file = make_3d_glb(name, cell_dict, package, prefix)
 
         # Write GDS and save PNG for Static/Dynamic/3D tabs
         try:
             c = cell_dict[name]()
-            c.write_gds(gds_dir / f"{name}.gds")
+            c.write_gds(gds_dir / f"{prefix}{name}.gds")
             c.plot()
-            plt.savefig(gds_dir / f"{name}.png")
+            plt.savefig(gds_dir / f"{prefix}{name}.png")
             plt.close()
 
             f.write('=== "Static"\n\n')
-            f.write(f"    ![{name}](kwasm/gds/{name}.png)\n\n")
+            f.write(f"    ![{name}](kwasm/gds/{prefix}{name}.png)\n\n")
             f.write('=== "Dynamic"\n\n')
             f.write(
-                f'    <iframe src="kwasm/viewer.html?url=gds/{name}.gds"'
+                f'    <iframe src="kwasm/viewer.html?url=gds/{prefix}{name}.gds"'
                 f' loading="lazy" width="100%" height="400"'
                 f' style="border:none"></iframe>\n\n'
             )
@@ -157,12 +154,11 @@ def write_cell_entry(f, name, cell_dict, module_path="ihp.cells", import_alias="
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
-from ihp import PDK
-from ihp import {import_alias}
+import {package.__name__} as pdk
 
-PDK.activate()
+pdk.PDK.activate()
 
-c = {import_alias}.{name}({kwargs}).copy()
+c = pdk.cells.{name}({kwargs}).copy()
 c.draw_ports()
 c.plot()
 ```
@@ -173,20 +169,28 @@ c.plot()
 _setup_kwasm_viewer()
 
 
-# Write parametric cells page
-with open(filepath_cells, "w+") as f:
-    f.write(
-        """
+# One parametric cells page per flavour.
+PAGES = [
+    (ihp.sg13g2, "cells.md", "SG13G2", ""),
+    (ihp.sg13cmos5l, "cells_sg13cmos5l.md", "SG13CMOS5L", "sg13cmos5l_"),
+]
+for package, page, title, prefix in PAGES:
+    package.PDK.activate()
+    cells = package.PDK.cells
+    with open(PATH.repo / "docs" / page, "w+") as f:
+        f.write(
+            f"""
 
-Parametric Cells
+{title} Parametric Cells
 =============================
 
-Here are the parametric components available in the PDK.
+Here are the parametric components available in the `{package.__name__}` PDK.
 """
-    )
-
-    for name in sorted(cells.keys()):
-        if name in skip or name.startswith("_"):
-            continue
-        print(name)
-        write_cell_entry(f, name, cells, "ihp.cells", "cells")
+        )
+        for name in sorted(cells.keys()):
+            if name in skip or name.startswith("_"):
+                continue
+            print(title, name)
+            write_cell_entry(
+                f, name, cells, package, f"{package.__name__}.cells", prefix
+            )
