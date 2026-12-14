@@ -21,14 +21,13 @@ What the model contains: interconnect only. The metals, vias, TopMetals, MIM and
 which ends on Activ; Activ and GatPoly are present as drawn (as plain conductors, grouped by level when gflvs does
 not trace them). What it omits: wells, implants and junctions (semiconductor levels), so there are no device
 terminals: a transistor or diode is just the shapes of its layers, not a port. Use the layout's ports
-(``tools.common.nets.nets_for_ports``) for terminals.
+(``tools.common.nets.extract_nets(...).terminals``) for terminals.
 
 gmsh is one global session: each :func:`build_model` adds a uniquely named model to it; :func:`reset` clears it.
 """
 
 from __future__ import annotations
 
-import importlib
 import itertools
 import tempfile
 from collections import defaultdict
@@ -43,7 +42,7 @@ from gdsfactory.technology import LayerStack, LogicalLayer
 from shapely import unary_union
 from shapely.geometry import Polygon, box
 
-from tools.common.nets import Nets
+from tools.common.nets import Nets, flavour_package
 
 __all__ = [
     "Model3D",
@@ -97,7 +96,7 @@ def reset() -> None:
 
 
 def layer_stack(flavour: str) -> LayerStack:
-    return importlib.import_module(f"ihp.{flavour}").LAYER_STACK
+    return flavour_package(flavour).LAYER_STACK
 
 
 def layer_polygons(component: gf.Component, layer: LogicalLayer) -> list[Polygon]:

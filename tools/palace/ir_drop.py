@@ -24,7 +24,6 @@ A contact is the whole side face of the conductor where the port sits (the port'
 
 from __future__ import annotations
 
-import importlib
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -37,8 +36,8 @@ import pyvista as pv
 from scipy.spatial import cKDTree
 
 from tools.common.geometry import Model3D, PhysicalGroup, build_model
-from tools.common.nets import PORT_TOLERANCE_UM, Nets, extract_nets
-from tools.palace.config import LINEAR
+from tools.common.nets import PORT_TOLERANCE_UM, Nets, extract_nets, flavour_package
+from tools.palace.config import LINEAR, on_face
 from tools.palace.parse import read_terminal_matrix
 from tools.palace.run import solve
 
@@ -64,18 +63,7 @@ class IRDrop:
 
 def contact_faces(faces: Sequence[int], point: tuple[float, float, float]) -> list[int]:
     """The faces among *faces* that *point* (µm) lies on: inside their bounding box and on their surface."""
-    found = []
-    for face in faces:
-        x0, y0, z0, x1, y1, z1 = gmsh.model.getBoundingBox(2, face)
-        lo, hi = np.array([x0, y0, z0]), np.array([x1, y1, z1])
-        if np.any(point < lo - PORT_TOLERANCE_UM) or np.any(
-            point > hi + PORT_TOLERANCE_UM
-        ):
-            continue
-        closest = gmsh.model.getClosestPoint(2, face, point)[0]
-        if np.linalg.norm(np.asarray(closest) - point) < PORT_TOLERANCE_UM:
-            found.append(face)
-    return found
+    return [face for face in faces if on_face(face, point, PORT_TOLERANCE_UM)]
 
 
 def conduction_model(
@@ -193,7 +181,7 @@ def ir_drop(
     Mesh, config and Palace output go to *directory*; sizes are µm. Metal not connected to the contacts floats
     (it is meshed and solved too).
     """
-    package = importlib.import_module(f"ihp.{flavour}")
+    package = flavour_package(flavour)
     model = conduction_model(
         component,
         flavour,

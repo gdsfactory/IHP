@@ -153,7 +153,16 @@ def expand(entries: dict[str, dict], repo: str, sha: str, path: str) -> dict[str
 
 
 def select(rule: Rule, entries: dict[str, dict]) -> dict[str, str]:
-    """Return {dest path: real upstream path} for the files a rule selects."""
+    """Return {dest path: real upstream path} for the files a rule selects.
+
+    A missing source directory selects nothing (and warns).
+    """
+    if not any(path.startswith(rule.src + "/") for path in entries):
+        print(
+            f"MISSING upstream path: {rule.repo}@{rule.sha[:8]}:{rule.src}",
+            file=sys.stderr,
+        )
+        return {}
     selected = {}
     for path, entry in entries.items():
         if entry["type"] == "tree" or not path.startswith(rule.src + "/"):
@@ -173,17 +182,6 @@ def select(rule: Rule, entries: dict[str, dict]) -> dict[str, str]:
                 real
             )
     return selected
-
-
-def collect(rule: Rule, entries: dict[str, dict]) -> dict[str, str]:
-    """Like `select`, but a missing source directory yields nothing (and a warning)."""
-    if not any(path.startswith(rule.src + "/") for path in entries):
-        print(
-            f"MISSING upstream path: {rule.repo}@{rule.sha[:8]}:{rule.src}",
-            file=sys.stderr,
-        )
-        return {}
-    return select(rule, entries)
 
 
 def layer_regions(
@@ -273,11 +271,6 @@ def gds_to_oasis(data: bytes) -> bytes:
         return oas.read_bytes()
 
 
-def sha256(data: bytes) -> str:
-    """Hex SHA-256 of `data`."""
-    return hashlib.sha256(data).hexdigest()
-
-
 def build_files(rules: Iterable[Rule]) -> list[dict[str, str]]:
     """Download everything the rules select and return manifest entries with `data`."""
     trees: dict[tuple[str, str], dict[str, dict]] = {}
@@ -286,7 +279,7 @@ def build_files(rules: Iterable[Rule]) -> list[dict[str, str]]:
         key = (rule.repo, rule.sha)
         if key not in trees:
             trees[key] = list_tree(*key)
-        for dest, real in collect(rule, trees[key]).items():
+        for dest, real in select(rule, trees[key]).items():
             if dest in wanted:
                 raise ValueError(f"duplicate destination {dest}")
             wanted[dest] = (rule, real)
@@ -314,8 +307,8 @@ def build_entry(dest: str, rule: Rule, real: str, blob: bytes) -> dict:
     return {
         "dest": dest,
         "source": f"{rule.repo}@{rule.sha}:{real}",
-        "source_sha256": sha256(blob),
-        "sha256": sha256(data),
+        "source_sha256": hashlib.sha256(blob).hexdigest(),
+        "sha256": hashlib.sha256(data).hexdigest(),
         "data": data,
     }
 
@@ -337,7 +330,10 @@ def check() -> int:
     bad = []
     for entry in json.loads(MANIFEST.read_text()):
         path = ROOT / entry["dest"]
-        if not path.is_file() or sha256(path.read_bytes()) != entry["sha256"]:
+        if (
+            not path.is_file()
+            or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]
+        ):
             bad.append(entry["dest"])
     for dest in bad:
         print(f"MISMATCH {dest}", file=sys.stderr)

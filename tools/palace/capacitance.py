@@ -14,14 +14,13 @@ over the layout's bounding box plus *margin*, with *air* µm of air on top; the 
 
 from __future__ import annotations
 
-import importlib
 from pathlib import Path
 
 import gdsfactory as gf
 import numpy as np
 
 from tools.common.geometry import build_model
-from tools.common.nets import Nets, extract_nets
+from tools.common.nets import Nets, extract_nets, flavour_package
 from tools.palace.config import add_air, add_outer_boundary, palace_config
 from tools.palace.parse import read_terminal_matrix
 from tools.palace.run import solve
@@ -55,7 +54,7 @@ def capacitance(
     config = palace_config(
         model,
         "Electrostatic",
-        materials=importlib.import_module(f"ihp.{flavour}").MATERIAL_CARDS,
+        materials=flavour_package(flavour).MATERIAL_CARDS,
         terminals=names,
         mesh="model.msh",
         order=order,

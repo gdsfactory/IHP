@@ -26,6 +26,8 @@ import gdsfactory as gf
 import jax.numpy as jnp
 import numpy as np
 from jaxfmm import flex
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from tools.common.nets import Nets
 from tools.fasthenry.export import Network, network
@@ -50,16 +52,11 @@ def box_mean_inverse_distance(a: float, b: float, c: float, order: int = 48) -> 
 def dc_currents(net: Network) -> np.ndarray:
     """Segment currents (A, from node a to b), one row per port, for 1 A into each port pair."""
     index = {name: k for k, name in enumerate(net.nodes)}
-    parent = list(range(len(index)))
-
-    def root(k: int) -> int:
-        while parent[k] != k:
-            k = parent[k]
-        return k
-
-    for a, b in net.equivs:
-        parent[root(index[a])] = root(index[b])
-    node = np.array([root(index[name]) for name in net.nodes])
+    pairs = np.array([[index[a], index[b]] for a, b in net.equivs], int).reshape(-1, 2)
+    equiv = coo_matrix(
+        (np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(index),) * 2
+    )
+    node = connected_components(equiv, directed=False)[1]  # merged node per node
     ends = np.array([[node[index[s.a]], node[index[s.b]]] for s in net.segments])
     length = np.array(
         [
@@ -98,11 +95,8 @@ def inductance(
     """
     net = network(component, flavour, nets=nets, ports=ports, grid=grid)
     currents = dc_currents(net)
-    positions, moments, self_terms = (
-        [],
-        [],
-        [],
-    )  # per element; moments per port: I dl (A µm)
+    # per element; moments per port: I dl (A µm)
+    positions, moments, self_terms = [], [], []
     for k, s in enumerate(net.segments):
         start, end = np.array(net.nodes[s.a]), np.array(net.nodes[s.b])
         length = np.linalg.norm(end - start)

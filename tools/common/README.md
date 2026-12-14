@@ -6,11 +6,11 @@ material). Install the extra first: `uv sync --extra em`.
 
 | module | public API |
 | --- | --- |
-| `nets.py` | `extract_nets(component, flavour) -> Nets`, `nets_for_ports(component, flavour) -> {port: net}` |
+| `nets.py` | `extract_nets(component, flavour) -> Nets`, `flavour_package(flavour)`, `layer_name(layer_info, flavour)`, `drawing_layer(layer_info, flavour)` |
 | `geometry.py` | `conductor_polygons(component, flavour, layers=None)`, `layer_polygons(component, layer)`, `reset()`, `build_model(component, flavour, *, nets=None, margin=10.0, dielectrics=True, conductor_volumes=True) -> Model3D`, `mesh(model, *, max_size, min_size, dim=2) -> meshio.Mesh` |
 
 Lengths are µm. The model is interconnect only (no wells, implants or junctions, so no device terminals: use
-the layout's ports via `nets_for_ports`); see the `geometry.py` docstring. gmsh is one global session: every
+the layout's ports via `extract_nets(...).terminals`); see the `geometry.py` docstring. gmsh is one global session: every
 `build_model` adds a uniquely named model, `reset()` finalizes it. Conductors (`layer_type` conductor/via) are extruded polygons; background dielectrics are the
 layout's bounding box plus `margin` (minus their `background_exclude_layers`, e.g. pad openings in the
 passivation); everything is fragmented so interfaces conform, and an overlap goes to the lowest `mesh_order`.

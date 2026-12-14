@@ -18,13 +18,6 @@ from pytest_regressions.ndarrays_regression import NDArraysRegressionFixture
 from ihp import PDK
 from ihp.sg13g2.cells import io, sram
 
-
-@pytest.fixture(autouse=True)
-def activate_pdk() -> None:
-    """Activate PDK."""
-    PDK.activate()
-
-
 cells = PDK.cells
 skip_test = {
     "wire_corner",

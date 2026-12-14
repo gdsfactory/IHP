@@ -20,7 +20,6 @@ landings above and below it: via resistance and inductance are left out. Each po
 
 from __future__ import annotations
 
-import importlib
 import itertools
 import math
 from collections import defaultdict
@@ -33,7 +32,7 @@ import shapely
 from shapely.geometry import LineString, Polygon
 
 from tools.common.geometry import CONDUCTING, layer_stack
-from tools.common.nets import Nets, extract_nets
+from tools.common.nets import Nets, extract_nets, flavour_package
 
 __all__ = ["Network", "Segment", "network", "port_pairs", "rectangles", "write_inp"]
 
@@ -156,7 +155,7 @@ def network(
     """
     nets = extract_nets(component, flavour) if nets is None else nets
     ports = port_pairs(nets) if ports is None else ports
-    cards = importlib.import_module(f"ihp.{flavour}").MATERIAL_CARDS
+    cards = flavour_package(flavour).MATERIAL_CARDS
     stack = layer_stack(flavour).layers
     levels = {  # drawing layer -> stack level name
         str(level.layer): name

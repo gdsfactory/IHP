@@ -6,9 +6,9 @@ surface group, the stack's dielectrics are meshed with tetrahedra). Needs `uv sy
 
 | module | public API |
 | --- | --- |
-| `config.py` | `palace_config(model, problem, *, materials, terminals, mesh="model.msh", boundaries=None, order=2, output="postpro", frequencies_Hz=()) -> dict`, `add_air(model, height)`, `add_airbox(model, margin)`, `add_outer_boundary(model)`, `add_entity(model, entity, name, kind)`, `material_properties(card)` |
+| `config.py` | `palace_config(model, problem, *, materials, terminals, mesh="model.msh", order=2, frequencies_Hz=()) -> dict`, `add_air(model, height)`, `add_airbox(model, margin)`, `add_outer_boundary(model)`, `add_entity(model, entity, name, kind)`, `add_port_face(model, name, corners)`, `on_face(tag, point, tol)`, `material_properties(card)` |
 | `capacitance.py` | `capacitance(component, flavour, directory, *, nets=None, max_size=4.0, min_size=0.2, margin=10.0, air=10.0, order=2, processes=1) -> (names, C in F)` |
-| `inductance.py` | `inductance(component, flavour, directory, *, ports, nets=None, max_size=8.0, min_size=0.5, margin=40.0, air=40.0, ...) -> (ports, L in H)`, `add_port_face(model, name, corners)` |
+| `inductance.py` | `inductance(component, flavour, directory, *, ports, nets=None, max_size=8.0, min_size=0.5, margin=40.0, air=40.0, ...) -> (ports, L in H)` |
 | `run.py` | `run(config_path, *, processes=1) -> output dir`, `solve(model, config, directory, *, max_size, min_size, processes=1)`, `write_mesh(model, path, *, max_size, min_size)` |
 | `ir_drop.py` | `ir_drop(component, flavour, directory, *, source_port, sink_ports, current_A, max_size=2.0, min_size=0.1, ...) -> IRDrop` (mesh, potential per point and per cell, drop in V, resistance in Ω), `conduction_model`, `conduction_config` |
 | `parse.py` | `read_terminal_matrix(path)` (`terminal-C.csv`, `terminal-M.csv`, ...), `read_s_parameters(path) -> skrf.Network` (`port-S.csv`), `read_columns(path)` (any Palace CSV by column name) |

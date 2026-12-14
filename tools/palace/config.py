@@ -36,7 +36,9 @@ __all__ = [
     "add_airbox",
     "add_entity",
     "add_outer_boundary",
+    "add_port_face",
     "material_properties",
+    "on_face",
     "palace_config",
 ]
 
@@ -74,6 +76,15 @@ def interior_point(tag: int) -> list[float]:
     return list(centre)
 
 
+def on_face(tag: int, point, tol: float = ON_FACE_UM) -> bool:
+    """*point* (µm) lies on the surface of face *tag*: inside its bounding box and within *tol* of the surface."""
+    box = gmsh.model.getBoundingBox(2, tag)
+    if any(point[k] < box[k] - tol or point[k] > box[k + 3] + tol for k in range(3)):
+        return False
+    closest = gmsh.model.getClosestPoint(2, tag, point)[0]
+    return sum((c - p) ** 2 for c, p in zip(closest, point)) ** 0.5 < tol
+
+
 def within(tag: int, point: list[float], piece: int) -> bool:
     """Face *piece* (its interior *point*) is part of face *tag*: inside its bounding box, *point* on its surface
     and inside its outline."""
@@ -84,9 +95,7 @@ def within(tag: int, point: list[float], piece: int) -> bool:
         for k in range(3)
     ):
         return False
-    closest = gmsh.model.getClosestPoint(2, tag, point)[0]
-    near = sum((c - p) ** 2 for c, p in zip(closest, point)) ** 0.5 < ON_FACE_UM
-    return near and bool(gmsh.model.isInside(2, tag, point))
+    return on_face(tag, point) and bool(gmsh.model.isInside(2, tag, point))
 
 
 def add_entity(
@@ -168,6 +177,22 @@ def add_entity(
     return replace(model, groups=[*groups, group])
 
 
+def add_port_face(
+    model: Model3D, name: str, corners: list[tuple[float, float, float]]
+) -> Model3D:
+    """*model* with the planar polygon *corners* (µm) as a 2D group *name* (see :func:`add_entity`).
+
+    Raises:
+        ValueError: no part of the face lies in the dielectric.
+    """
+    gmsh.model.setCurrent(model.name)
+    occ = gmsh.model.occ
+    points = [occ.addPoint(*corner) for corner in corners]
+    lines = [occ.addLine(a, b) for a, b in zip(points, points[1:] + points[:1])]
+    face = (2, occ.addPlaneSurface([occ.addCurveLoop(lines)]))
+    return add_entity(model, face, name, "port")
+
+
 def add_air(model: Model3D, height: float, material: str = "air") -> Model3D:
     """*model* with an air box *height* µm thick on top of the stack, over its whole footprint.
 
@@ -241,9 +266,7 @@ def palace_config(
     materials: dict,
     terminals,
     mesh: str = "model.msh",
-    boundaries: dict | None = None,
     order: int = 2,
-    output: str = "postpro",
     frequencies_Hz: tuple[float, ...] = (),
 ) -> dict[str, Any]:
     """The Palace config dict of *model* for *problem* ``"Electrostatic"``, ``"Magnetostatic"`` or ``"Driven"``.
@@ -256,8 +279,8 @@ def palace_config(
       (``LumpedPort`` 1, 2, ..., 50 Ω, port *k* is excitation *k*: the full S matrix); conductors are ``PEC``, the
       ``outer`` group ``Absorbing`` (order 2); solved at *frequencies_Hz*.
 
-    *materials* is ``ihp.<flavour>.MATERIAL_CARDS`` (each dielectric volume group's material); *boundaries* is merged
-    over the generated ``Boundaries``.
+    *materials* is ``ihp.<flavour>.MATERIAL_CARDS`` (each dielectric volume group's material). Palace writes its
+    output to ``postpro/``.
     """
     groups = {g.name: g for g in model.groups}
     outer = [groups["outer"].tag] if "outer" in groups else []
@@ -320,9 +343,9 @@ def palace_config(
     else:
         solver = {"Save": 0}
     return {
-        "Problem": {"Type": problem, "Verbose": 2, "Output": output},
+        "Problem": {"Type": problem, "Verbose": 2, "Output": "postpro"},
         "Model": {"Mesh": mesh, "L0": 1e-6},
         "Domains": {"Materials": domains},
-        "Boundaries": {**bounds, **(boundaries or {})},
+        "Boundaries": bounds,
         "Solver": {"Order": order, problem: solver, "Linear": LINEAR[problem]},
     }
