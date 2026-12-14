@@ -83,7 +83,7 @@ CELLS_TO_TEST = [
 ]
 
 
-def _resolve_layer(comp, port) -> tuple[int, int]:
+def resolve_layer(comp, port) -> tuple[int, int]:
     """Resolve port layer index to (layer_number, datatype) tuple."""
     layer_idx = port.layer
     info = comp.kcl.layout.get_info(layer_idx)
@@ -116,7 +116,7 @@ def test_port_layer_is_pin_sublayer(name, factory, kwargs):
     comp = factory(**kwargs)
     assert len(comp.ports) > 0, f"{name} has no ports"
     for port in comp.ports:
-        layer_num, datatype = _resolve_layer(comp, port)
+        layer_num, datatype = resolve_layer(comp, port)
         assert datatype == 2, (
             f"{name}.ports['{port.name}'] layer=({layer_num}, {datatype}), "
             f"expected datatype=2 (pin sublayer)"
@@ -132,18 +132,17 @@ def test_port_pin_overlaps_drawing(name, factory, kwargs):
     """Each port's pin sublayer must overlap drawing geometry on the same layer number."""
     comp = factory(**kwargs)
     assert len(comp.ports) > 0, f"{name} has no ports"
-    kcell = comp._kf_cell if hasattr(comp, "_kf_cell") else comp
-    layout = kcell.layout()
+    layout = comp.kcl.layout
 
     for port in comp.ports:
-        layer_num, _datatype = _resolve_layer(comp, port)
+        layer_num, _datatype = resolve_layer(comp, port)
         draw_li = layout.find_layer(layer_num, 0)
         assert draw_li is not None, (
             f"{name}.ports['{port.name}'] pin layer ({layer_num}, 2) "
             f"has no corresponding drawing layer ({layer_num}, 0)"
         )
 
-        draw_region = kdb.Region(kcell.begin_shapes_rec(draw_li))
+        draw_region = kdb.Region(comp.begin_shapes_rec(draw_li))
         dbu = layout.dbu
         x, y = port.center
         x_dbu = int(round(x / dbu))

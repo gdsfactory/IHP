@@ -1,4 +1,3 @@
-import base64
 import functools
 import importlib
 import inspect
@@ -41,24 +40,6 @@ skip = {
 
 skip_plot: tuple[str, ...] = ("",)
 skip_settings: tuple[str, ...] = ("flatten", "safe_cell_names")
-
-
-def _setup_kwasm_viewer() -> None:
-    gds_dir.mkdir(parents=True, exist_ok=True)
-    viewer_path = kwasm_dir / "viewer.html"
-    if viewer_path.exists():
-        return
-    template = kwasm.embed._read_artifacts()
-    template = template.replace("KWASM_GDS_B64", "")
-    lyp_path = PATH.lyp
-    if lyp_path.exists():
-        lyp_b64 = base64.b64encode(lyp_path.read_bytes()).decode("ascii")
-        template = template.replace("KWASM_LYP_B64", lyp_b64)
-    else:
-        template = template.replace("KWASM_LYP_B64", "")
-    template = template.replace("KWASM_LYRDB_B64", "")
-    template = template.replace("KWASM_NETLIST_B64", "")
-    viewer_path.write_text(template)
 
 
 def make_3d_glb(name, cell_dict, package, prefix=""):
@@ -140,7 +121,10 @@ def write_cell_entry(f, name, cell_dict, package, module_path, prefix=""):
         # Write GDS and save PNG for Static/Dynamic/3D tabs
         try:
             c = cell_dict[name]()
-            c.write_gds(gds_dir / f"{prefix}{name}.gds")
+            gds = c.write_gds(gds_dir / f"{prefix}{name}.gds")
+            lyp = package.PATH.lyp if package.PATH.lyp.exists() else None
+            # one viewer page per cell (GDS embedded, viewer script from kwasm's CDN)
+            kwasm.embed.bundle(gds, lyp=lyp, script_url=kwasm.embed.CDN_URL)
             c.plot()
             plt.savefig(gds_dir / f"{prefix}{name}.png")
             plt.close()
@@ -149,7 +133,7 @@ def write_cell_entry(f, name, cell_dict, package, module_path, prefix=""):
             f.write(f"    ![{name}](kwasm/gds/{prefix}{name}.png)\n\n")
             f.write('=== "Dynamic"\n\n')
             f.write(
-                f'    <iframe src="kwasm/viewer.html?url=gds/{prefix}{name}.gds"'
+                f'    <iframe src="kwasm/gds/{prefix}{name}.html"'
                 f' loading="lazy" width="100%" height="400"'
                 f' style="border:none"></iframe>\n\n'
             )
@@ -181,7 +165,7 @@ c.plot()
         )
 
 
-_setup_kwasm_viewer()
+gds_dir.mkdir(parents=True, exist_ok=True)
 
 
 # One parametric cells page per flavour.

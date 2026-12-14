@@ -25,7 +25,7 @@ F_SINGLE = jnp.array([5e9])
 TWO_PORT_KEYS = {("o1", "o1"), ("o1", "o2"), ("o2", "o1"), ("o2", "o2")}
 
 
-def _check_two_port(result):
+def check_two_port(result):
     """Shared sanity checks: keys, reciprocity, passivity, finiteness."""
     assert set(result.keys()) == TWO_PORT_KEYS
 
@@ -46,7 +46,7 @@ def _check_two_port(result):
 
 class TestResistor:
     def test_basics(self):
-        _check_two_port(resistor(f=F, resistance=100.0))
+        check_two_port(resistor(f=F, resistance=100.0))
 
     def test_50ohm_in_50ohm_system(self):
         """S11 = Z/(Z+2*Z0) = 50/150 = 1/3."""
@@ -64,7 +64,7 @@ class TestResistor:
 
 class TestRsil:
     def test_basics(self):
-        _check_two_port(rsil(f=F, width=1.0, length=10.0))
+        check_two_port(rsil(f=F, width=1.0, length=10.0))
 
     def test_one_square_is_7_ohm(self):
         s = rsil(f=F_SINGLE, width=1.0, length=1.0)
@@ -79,7 +79,7 @@ class TestRsil:
 
 class TestRppd:
     def test_basics(self):
-        _check_two_port(rppd(f=F, width=1.0, length=10.0))
+        check_two_port(rppd(f=F, width=1.0, length=10.0))
 
     def test_higher_rsh_than_rsil(self):
         s_lo = rsil(f=F_SINGLE, width=1.0, length=1.0)
@@ -91,7 +91,7 @@ class TestRppd:
 
 class TestRhigh:
     def test_basics(self):
-        _check_two_port(rhigh(f=F, width=0.5, length=10.0))
+        check_two_port(rhigh(f=F, width=0.5, length=10.0))
 
     def test_highest_rsh(self):
         s_mid = rppd(f=F_SINGLE, width=1.0, length=1.0)
@@ -122,7 +122,7 @@ class TestCmimCapacitance:
 
 class TestCmim:
     def test_basics(self):
-        _check_two_port(cmim(f=F, length=10.0, width=10.0))
+        check_two_port(cmim(f=F, length=10.0, width=10.0))
 
     def test_more_transparent_at_higher_freq(self):
         s = cmim(f=jnp.array([1e9, 10e9]), length=10.0, width=10.0)
@@ -138,7 +138,7 @@ class TestCmim:
 
 class TestRfcmim:
     def test_basics(self):
-        _check_two_port(rfcmim(f=F, length=10.0, width=10.0, wfeed=2.0))
+        check_two_port(rfcmim(f=F, length=10.0, width=10.0, wfeed=2.0))
 
     def test_differs_from_ideal(self):
         """Parasitics should visibly shift S-params from ideal cmim."""
@@ -150,7 +150,7 @@ class TestRfcmim:
 
 class TestCmom:
     def test_basics(self):
-        _check_two_port(cmom(f=F, nfingers=4, length=10.0))
+        check_two_port(cmom(f=F, nfingers=4, length=10.0))
 
     def test_more_fingers_more_capacitance(self):
         s1 = cmom(f=F_SINGLE, nfingers=2, length=10.0)
@@ -171,7 +171,7 @@ class TestCmomCapacitance:
 
 class TestInductorWithLoss:
     def test_basics(self):
-        _check_two_port(inductor_with_loss(f=F, inductance=1e-9, resistance=1.0))
+        check_two_port(inductor_with_loss(f=F, inductance=1e-9, resistance=1.0))
 
     def test_reflection_increases_with_freq(self):
         s = inductor_with_loss(
@@ -193,7 +193,7 @@ class TestInductorWithLoss:
 
 class TestInductor2:
     def test_basics(self):
-        _check_two_port(inductor2(f=F))
+        check_two_port(inductor2(f=F))
 
     def test_runs_with_defaults(self):
         s = inductor2(f=F_SINGLE)
@@ -202,7 +202,7 @@ class TestInductor2:
 
 class TestInductor3:
     def test_basics(self):
-        _check_two_port(inductor3(f=F))
+        check_two_port(inductor3(f=F))
 
 
 # -- models dict -----------------------------------------------------------
@@ -230,7 +230,7 @@ class TestModelsDict:
             assert isinstance(result, dict) and len(result) == 4, name
 
 
-def _defaults(func) -> dict:
+def signature_defaults(func) -> dict:
     func = getattr(func, "__wrapped__", func)
     return {
         name: p.default
@@ -244,8 +244,8 @@ def _defaults(func) -> dict:
 )
 def test_model_defaults_match_cell(name):
     """A model's defaults must describe the default layout of the matching cell."""
-    model_defaults = _defaults(models[name])
-    cell_defaults = _defaults(getattr(cells, name))
+    model_defaults = signature_defaults(models[name])
+    cell_defaults = signature_defaults(getattr(cells, name))
     shared = model_defaults.keys() & cell_defaults.keys()
     mismatched = {
         k: (model_defaults[k], cell_defaults[k])

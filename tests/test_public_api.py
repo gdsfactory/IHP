@@ -1,10 +1,12 @@
 """Our own code defines and calls public names only.
 
-Walks ``ihp/``, ``tools/`` and ``scripts/`` (not the vendored upstream files in
+Walks ``ihp/``, ``tools/``, ``scripts/``, ``tests/``, ``examples/``, ``docs/``
+and ``.github/`` (not the vendored upstream files in
 ``scripts/upstream_manifest.json``, ``ihp/refs`` or ``cni/``, which mirrors an
-external API) and fails on any underscore-prefixed module, function, class or
-module-level name we define, and on any private name we import from or read
-off a third-party module. Dunders are allowed.
+external API) and fails on any underscore-prefixed module, function, class,
+module-level name or import alias we define, and on any private name we import
+from, or read anywhere along an attribute chain rooted at, a third-party module
+or object. Dunders are allowed.
 """
 
 import ast
@@ -16,7 +18,11 @@ VENDORED = {
     ROOT / entry["dest"]
     for entry in json.loads((ROOT / "scripts/upstream_manifest.json").read_text())
 }
-FIRST_PARTY = {"ihp", "tools", "scripts", "cni", "tests"}
+SCANNED = ("ihp", "tools", "scripts", "tests", "examples", "docs", ".github")
+# our packages, plus the test helper modules the tests import by bare name
+FIRST_PARTY = {"ihp", "tools", "scripts", "cni", "tests"} | {
+    path.stem for path in (ROOT / "tests").glob("*.py")
+}
 
 
 def is_private(name: str) -> bool:
@@ -25,9 +31,12 @@ def is_private(name: str) -> bool:
 
 def our_files() -> list[Path]:
     files = []
-    for top in ("ihp", "tools", "scripts"):
+    for top in SCANNED:
         for path in (ROOT / top).rglob("*.py"):
-            if "refs" in path.relative_to(ROOT).parts or path in VENDORED:
+            parts = path.relative_to(ROOT).parts
+            if {"refs", "_build"} & set(
+                parts
+            ) or path in VENDORED:  # vendored or generated
                 continue
             files.append(path)
     return sorted(files)
@@ -68,7 +77,7 @@ def violations(path: Path) -> list[str]:
             for alias in node.names:
                 if alias.asname and is_private(alias.asname):
                     found.append(f"import alias {alias.asname}")
-    imported_modules = {}
+    third_party = set()  # names bound to a third-party module or object
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
             if is_private(node.name):
@@ -81,24 +90,38 @@ def violations(path: Path) -> list[str]:
             for alias in node.names:
                 if is_private(alias.name):
                     found.append(f"from {node.module} import {alias.name}")
+                third_party.add(alias.asname or alias.name)
         elif isinstance(node, ast.Import):
             for alias in node.names:
                 if is_third_party(alias.name):
-                    imported_modules[alias.asname or alias.name.split(".")[0]] = 1
+                    third_party.add(alias.asname or alias.name.split(".")[0])
     for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Attribute)
-            and is_private(node.attr)
-            and isinstance(node.value, ast.Name)
-            and node.value.id in imported_modules
-        ):
-            found.append(f"{node.value.id}.{node.attr}")
+        if isinstance(node, ast.Attribute) and is_private(node.attr):
+            root = node.value
+            while isinstance(root, ast.Attribute | ast.Call | ast.Subscript):
+                root = root.func if isinstance(root, ast.Call) else root.value
+            if isinstance(root, ast.Name) and root.id in third_party:
+                found.append(f"{ast.unparse(node)}")
     return [f"{path.relative_to(ROOT)}: {v}" for v in found]
 
 
 def test_is_private() -> None:
     assert is_private("_x") and is_private("_X")
     assert not is_private("__init__") and not is_private("x")
+
+
+def test_attribute_chains_are_checked(tmp_path) -> None:
+    probe = ROOT / "tests" / "probe_private_access.py"
+    probe.write_text(
+        "import gdsfactory as gf\nimport kwasm.embed\n"
+        "from gdsfactory import components as gc\n"
+        "kwasm.embed._read_artifacts()\ngf.config._foo\ngc._bar()\n"
+    )
+    try:
+        found = violations(probe)
+    finally:
+        probe.unlink()
+    assert len(found) == 3, found
 
 
 def test_no_private_names() -> None:
