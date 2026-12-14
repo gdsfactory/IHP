@@ -64,9 +64,10 @@ def module_targets(node: ast.stmt) -> list[str]:
 def violations(path: Path) -> list[str]:
     tree = ast.parse(path.read_text(), filename=str(path))
     found = []
+    relative = path.relative_to(ROOT) if path.is_relative_to(ROOT) else Path(path.name)
     if is_private(path.stem):
         found.append(f"private module {path.stem}")
-    for parent in path.relative_to(ROOT).parts[:-1]:
+    for parent in relative.parts[:-1]:
         if is_private(parent):
             found.append(f"private package {parent}")
     for node in tree.body:
@@ -102,7 +103,7 @@ def violations(path: Path) -> list[str]:
                 root = root.func if isinstance(root, ast.Call) else root.value
             if isinstance(root, ast.Name) and root.id in third_party:
                 found.append(f"{ast.unparse(node)}")
-    return [f"{path.relative_to(ROOT)}: {v}" for v in found]
+    return [f"{relative}: {v}" for v in found]
 
 
 def test_is_private() -> None:
@@ -111,16 +112,13 @@ def test_is_private() -> None:
 
 
 def test_attribute_chains_are_checked(tmp_path) -> None:
-    probe = ROOT / "tests" / "probe_private_access.py"
+    probe = tmp_path / "probe_private_access.py"
     probe.write_text(
         "import gdsfactory as gf\nimport kwasm.embed\n"
         "from gdsfactory import components as gc\n"
         "kwasm.embed._read_artifacts()\ngf.config._foo\ngc._bar()\n"
     )
-    try:
-        found = violations(probe)
-    finally:
-        probe.unlink()
+    found = violations(probe)
     assert len(found) == 3, found
 
 
