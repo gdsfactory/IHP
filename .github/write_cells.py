@@ -5,6 +5,7 @@ import warnings
 import kwasm.embed
 import matplotlib as mpl
 import matplotlib.pyplot as plt
+from gdsfactory.get_factories import get_cells
 
 import ihp.sg13cmos5l
 import ihp.sg13g2
@@ -62,6 +63,8 @@ def make_3d_glb(name, cell_dict, package, prefix=""):
 
     Returns the filename relative to _static/3d/, or None on failure.
     """
+    if name in get_cells(package.cells.io) or name in get_cells(package.cells.sram):
+        return None  # the IO/SRAM macros take hours to extrude; their 2D views stay
     try:
         cell_fn = cell_dict[name]
         sig = inspect.signature(cell_fn)
