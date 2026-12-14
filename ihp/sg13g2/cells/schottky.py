@@ -12,6 +12,21 @@ from ihp.sg13g2.cells.geometry import (
     schematic_for_device,
 )
 
+# Rule values of the upstream PyCell, named as there (schottky_code.py:84-99,
+# genLayout). The other literals below are upstream's inline offsets
+# (schottky_code.py:107-145), kept as written so the port reads line by line.
+NSDB_OVER_CONT = 0.45  # nsdbOcont
+STEP_X_GAP, STEP_Y_GAP = 2, 1.7  # pcStepX = l + 2, pcStepY = w + 1.7
+PSD_WIDTH = 0.5  # psdWidth
+GATE_OX_OVER_PSD = 0.17  # gateOxOpsd
+NWELL_OVER_CONT = 0.25  # nwellScont
+ACTIV_WIDTH = 0.3  # activWidth
+PSD_OVER_ACTIV = 0.1  # psdOactiv
+CONT_WIDTH, CONT_SPACE = 0.16, 0.18  # contW, contS
+MET_OVER_CONT = 0.14  # metWidth = contW + 0.14
+VIA_WIDTH = 0.19  # viaW
+VIA_SPACE, VIA_SPACE_WIDE, VIA_SPACE_WIDE_FROM = 0.22, 0.29, 1.52  # viaS (w >= 1.52)
+
 
 def schottky_nbl1_schematic(
     width: float = 1.0,
@@ -58,13 +73,14 @@ def schottky_nbl1(
             raise ValueError(f"schottky_nbl1 {name}={n} out of range [1, 10]")
     c = gf.Component()
     l, w = length, width  # noqa: E741
-    n = 0.45  # nsdbOcont
-    step_x, step_y = l + 2, w + 1.7
-    psd_w, gox_psd, nw_cont, activ_w, psd_activ = 0.5, 0.17, 0.25, 0.3, 0.1
-    cont_w, cont_s = 0.16, 0.18
-    met_w = cont_w + 0.14
-    via_w = 0.19
-    via_s = 0.22 if w < 1.52 else 0.29
+    n = NSDB_OVER_CONT
+    step_x, step_y = l + STEP_X_GAP, w + STEP_Y_GAP
+    psd_w, gox_psd, nw_cont = PSD_WIDTH, GATE_OX_OVER_PSD, NWELL_OVER_CONT
+    activ_w, psd_activ = ACTIV_WIDTH, PSD_OVER_ACTIV
+    cont_w, cont_s = CONT_WIDTH, CONT_SPACE
+    met_w = cont_w + MET_OVER_CONT
+    via_w = VIA_WIDTH
+    via_s = VIA_SPACE if w < VIA_SPACE_WIDE_FROM else VIA_SPACE_WIDE
     top_y = (Ny - 1) * step_y
     right_x = (Nx - 1) * step_x
 

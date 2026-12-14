@@ -126,20 +126,25 @@ def octagon_inductor(
     if type3 or nr_r % 2 == 0:
         add_box(c, TM2, -x_via, 30, x_via, w + 30)
 
+    def via_grid(x0: float, y0: float, mirror) -> None:
+        """nr_vias x nr_vias TopVia2 squares (0.9 um, 1.96 um pitch) from (x0, y0),
+        each followed by its partner box ``mirror(x, y)`` (upstream order)."""
+        y = y0
+        for _ in range(int(nr_vias)):
+            x = x0
+            for _ in range(int(nr_vias)):
+                add_box(c, TV2, x, y, x + 0.9, y + 0.9)
+                add_box(c, TV2, *mirror(x, y))
+                x += 1.96
+            y += 1.96
+
     def via_start() -> float:
         if nr_r in (1, 2):
             return (s + w / 2 if type3 else s / 2) + via_off
         return x_via + s + w + via_off
 
     if nr_r != 1:
-        x1_via, y1_via = via_start(), y2 + via_off
-        for _ in range(int(nr_vias)):
-            for _ in range(int(nr_vias)):
-                add_box(c, TV2, x1_via, y1_via, x1_via + 0.9, y1_via + 0.9)
-                add_box(c, TV2, -x1_via, y1_via, -(x1_via + 0.9), y1_via + 0.9)
-                x1_via += 1.96
-            x1_via = via_start()
-            y1_via += 1.96
+        via_grid(via_start(), y2 + via_off, lambda x, y: (-x, y, -(x + 0.9), y + 0.9))
 
     for index in range(nr_r):
         if index == 0:
@@ -206,21 +211,11 @@ def octagon_inductor(
                         (x_cross - (w + s - grid), y2 + w + d),
                     ],
                 )
-                x1_via, y1_via = x_via + via_off, y2 + w + d + via_off
-                for _ in range(int(nr_vias)):
-                    for _ in range(int(nr_vias)):
-                        add_box(c, TV2, x1_via, y1_via, x1_via + 0.9, y1_via + 0.9)
-                        add_box(
-                            c,
-                            TV2,
-                            -x1_via,
-                            y1_via + s + w,
-                            -(x1_via + 0.9),
-                            y1_via + 0.9 + s + w,
-                        )
-                        x1_via += 1.96
-                    x1_via = x_via + via_off
-                    y1_via += 1.96
+                via_grid(
+                    x_via + via_off,
+                    y2 + w + d + via_off,
+                    lambda x, y: (-x, y + s + w, -(x + 0.9), y + 0.9 + s + w),
+                )
 
             if index != 0:
                 add_polygon(
@@ -251,21 +246,16 @@ def octagon_inductor(
                         (x_cross - (w + s), y2),
                     ],
                 )
-                x1_via, y1_via = x_via + grid + via_off, y2 + w + s + via_off
-                for _ in range(int(nr_vias)):
-                    for _ in range(int(nr_vias)):
-                        add_box(c, TV2, x1_via, y1_via, x1_via + 0.9, y1_via + 0.9)
-                        add_box(
-                            c,
-                            TV2,
-                            -x1_via + grid,
-                            y1_via - s - w,
-                            -(x1_via - grid + 0.9),
-                            y1_via + 0.9 - s - w,
-                        )
-                        x1_via += 1.96
-                    x1_via = x_via + grid + via_off
-                    y1_via += 1.96
+                via_grid(
+                    x_via + grid + via_off,
+                    y2 + w + s + via_off,
+                    lambda x, y: (
+                        -x + grid,
+                        y - s - w,
+                        -(x - grid + 0.9),
+                        y + 0.9 - s - w,
+                    ),
+                )
 
         y2 = y2 - w - s
         x1 = x_via

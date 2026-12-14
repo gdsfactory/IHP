@@ -7,6 +7,8 @@ from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 
+from ihp.sg13g2.cells.geometry import add_box
+
 # SG13G2 metals, bottom to top.
 BEOL_ORDER = (
     "Metal1",
@@ -197,10 +199,7 @@ def upstream_via_stack(
             x0 = i * space_x + i * size - array_w / 2
             for j in range(ny):
                 y0 = j * space_y + j * size - array_h / 2
-                c.add_polygon(
-                    gf.kdb.DPolygon(gf.kdb.DBox(x0, y0, x0 + size, y0 + size)),
-                    layer=cut_map[cut],
-                )
+                add_box(c, cut_map[cut], x0, y0, x0 + size, y0 + size)
         ex, ey = enclosure(nx, ny, enc_b, cap_b)
         box = gf.kdb.DBox(
             -(array_w + 2 * ex) / 2,

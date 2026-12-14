@@ -52,7 +52,9 @@ BONDPAD_METALS = (
     "TopMetal2",
 )
 BONDPAD_CUTS = ("Via1", "Via2", "Via3", "Via4", "TopVia1", "TopVia2")
-BONDPAD_MET_OVER = max(0.42, 1.4)  # TV1_d, Pad_gR
+# Metal enclosure of the via stack: upstream bondpad_code.py:101-130 takes the
+# larger of TV1_d and Pad_gR.
+BONDPAD_MET_OVER = max(0.42, 1.4)  # max(TV1_d, Pad_gR)
 
 
 def octagon_points(rx: float, ry: float, off: float) -> list[tuple[float, float]]:

@@ -1,5 +1,6 @@
 """Capacitor components for IHP PDK."""
 
+import json
 import math
 import warnings
 from typing import Literal
@@ -18,6 +19,7 @@ from ihp.sg13g2.cells.geometry import (
     add_pin_port,
     schematic_for_device,
 )
+from ihp.sg13g2.config import PATH
 from ihp.sg13g2.tech import CbCapCalc
 
 MOM_METALS = {m: f"Metal{m}" for m in range(1, 6)}
@@ -485,7 +487,13 @@ def cmom(**kwargs) -> Component:
 
 
 # Upstream sg13g2_tech.json design rules used by the MIM PyCells.
-MIM_RULES = {"Mim_c": 0.6, "Mim_d": 0.36, "TV1_a": 0.42, "TV1_d": 0.42, "TM1_a": 1.64}
+# MIM rules (um) from the vendored DRC rule values (upstream sg13g2_tech.json).
+DRC_RULES = json.loads(
+    (PATH.module / "klayout/drc/rule_decks/sg13g2_tech_default.json").read_text()
+)["drc_rules"]
+MIM_RULES = {
+    rule: DRC_RULES[rule] for rule in ("Mim_c", "Mim_d", "TV1_a", "TV1_d", "TM1_a")
+}
 VMIM_SPACE = 0.84  # hard-coded Vmim pitch spacing in cmim_code.generateVias
 
 
@@ -521,9 +529,7 @@ def mim_plates(
     while y + size + over <= length + eps:
         x = over + xoffset
         while x + size + over <= width + eps:
-            c.add_polygon(
-                gf.kdb.DPolygon(gf.kdb.DBox(x, y, x + size, y + size)), layer=layer_vmim
-            )
+            add_box(c, layer_vmim, x, y, x + size, y + size)
             x += size + space
         y += size + space
     x2 = x + MIM_RULES["TV1_d"] - space
@@ -538,11 +544,8 @@ def mim_plates(
         min(x1, tm1_x1), min(y1, tm1_y1), max(x2, tm1_x1 + tm1), max(y2, tm1_y1 + tm1)
     )
     enc = MIM_RULES["Mim_c"]
-    c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(0, 0, width, length)), layer=layer_mim)
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-enc, -enc, width + enc, length + enc)),
-        layer=layer_metal5,
-    )
+    add_box(c, layer_mim, 0, 0, width, length)
+    add_box(c, layer_metal5, -enc, -enc, width + enc, length + enc)
     c.add_polygon(gf.kdb.DPolygon(top), layer=layer_topmetal1)
     return top
 
@@ -740,9 +743,6 @@ def rfcmim(
     enc = MIM_RULES["Mim_c"]
     cont_size, cont_dist = tech.TECH.cont_size, tech.TECH.cont_spacing
 
-    def box(layer: LayerSpec, x1: float, y1: float, x2: float, y2: float) -> None:
-        c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(x1, y1, x2, y2)), layer=layer)
-
     def ring(inner: float, outer: float) -> gf.kdb.Region:
         region = gf.kdb.Region(
             gf.kdb.DBox(-outer, -outer, lu + outer, wu + outer).to_itype(dbu)
@@ -753,14 +753,14 @@ def rfcmim(
 
     o = via_over + MIM_RULES["TV1_d"]
     contactArray(c, lu, wu, layer_vmim, 0, 0, o, o, MIM_RULES["TV1_a"], 0.42)
-    box(layer_mim, 0, 0, lu, wu)
-    box(layer_topmetal1, via_over, via_over, lu - via_over, wu - via_over)
-    box(layer_metal5, -enc, -enc, lu + enc, wu + enc)
-    box(layer_pwellblock, -3, -3, lu + 3, wu + 3)
-    box(layer_topmetal1, -5.6, feedoy, via_over, feedoy + wf)
+    add_box(c, layer_mim, 0, 0, lu, wu)
+    add_box(c, layer_topmetal1, via_over, via_over, lu - via_over, wu - via_over)
+    add_box(c, layer_metal5, -enc, -enc, lu + enc, wu + enc)
+    add_box(c, layer_pwellblock, -3, -3, lu + 3, wu + 3)
+    add_box(c, layer_topmetal1, -5.6, feedoy, via_over, feedoy + wf)
     for layer in noqrc_layers:
-        box(layer, -5.6, -5.6, lu + 5.6, wu + 5.6)
-    box(layer_metal5, lu + 5.6, feedoy, lu + 0.6, feedoy + wf)
+        add_box(c, layer, -5.6, -5.6, lu + 5.6, wu + 5.6)
+    add_box(c, layer_metal5, lu + 5.6, feedoy, lu + 0.6, feedoy + wf)
 
     # Ground ring, notched on the right where the Metal5 feed leaves
     notch = gf.kdb.Region(
