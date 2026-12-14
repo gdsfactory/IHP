@@ -1,6 +1,81 @@
 # [Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased](https://github.com/gdsfactory/ihp/compare/v2.0.1...main)
 
+Version 3.0.0: a major release. Cell geometry now follows the upstream IHP PyCells, which changes several cell
+APIs (listed under *Changed*), and a second flavour joins SG13G2.
+
+### Added
+
+- `ihp.sg13cmos5l`: the SG13CMOS5L flavour (5-metal CMOS) with 181 cells, its own layer stack, models, LVS rules
+  and fixed-cell libraries. `ihp.sg13g2` is the SG13G2 flavour; `import ihp` stays SG13G2.
+- Fixed-cell libraries from the upstream `libs.ref`, vendored as OASIS for both flavours: the 84 standard cells
+  (with LEF), IO pads/corner/fillers, 30 SRAM macros and the SG13G2 `pr` primitives without a PyCell.
+- New PCells ported from upstream: `cmomi`, `cmomf`, `moscap_n`, `moscap_p`, `schottky_nbl1`, `isolbox`,
+  `NoFillerStack`, `chipText`.
+- XOR regression of every PCell against its upstream PyCell over a parameter sweep, both flavours.
+- Layer stack built from the vendored ITF, lyd25 and Palace XML; RF material cards for every material.
+- Vendored upstream DRC/LVS decks and models, pinned to one upstream commit with a SHA-256 manifest
+  (`scripts/sync_upstream.py`).
+- EM tools in `tools/` (repository only, `--extra em`): FasterCap/FastCap2, FastHenry, Palace (capacitance, loop
+  inductance, IR drop, S-parameters, antenna far field), jaxFMM (capacitance, PEEC partial and loop inductance),
+  pyvista plots; shared reference geometries in `tools/examples.py`.
+- `ihp.<flavour>.samples.die_showcase`: a tapeout-style die with every cell of the flavour.
+- Notebooks: the two showcase dies, and capacitance/inductance through every EM tool.
+- `make osdi` compiles the vendored Verilog-A to OSDI for ngspice and VACASK.
+- `tests/test_public_api.py`: our code defines and calls public names only.
+
+### Changed
+
+- **Moved import paths** (the old paths still resolve through the `ihp` shim): `ihp.lvs` → `ihp.sg13g2.lvs`,
+  `ihp.samples` → `ihp.sg13g2.samples`, `ihp.import_pdk` → `ihp.sg13g2.import_pdk`, `ihp.models.sax` →
+  `ihp.sg13g2.models.sax`; the layer map now lives in `ihp.sg13g2.layers` (re-exported by `ihp.sg13g2.tech`).
+- **Models**: ngspice/Xyce libs and Verilog-A follow upstream `e73adb40`: PSP103 103.6 → 103.8.2, r3_cmc, mosvar
+  and juncap updated. Simulation results shift slightly.
+- **ptap1 / ntap1**: `rows`/`cols` removed; the origin is the Activ lower-left corner; the port is `TIE` with a
+  Metal1pin shape (schematic pins `TIE`+`SUB` / `TIE`+`WELL`).
+- **cmim**: `width`/`length` are the MIM size; the origin is the MIM lower-left corner; the nofill/MemCap layer
+  parameters are gone.
+- **rfcmim**: PLUS and MINUS swapped sides: PLUS is the TopMetal1 feed on the left (facing 180°), MINUS the Metal5
+  feed on the right (facing 0°). The origin is the MIM lower-left corner; new `wfeed` (default 2.0, as in SPICE);
+  notched ground ring; the substrate port is `BN` (was `TIE_LOW`).
+- **guard_ring**: `guard_ring(width=3.05, height=3.05, guardRingType="nwell")`, centred, port `B`; the
+  `bbox`/`path`/`guardRingSpacing` API is gone.
+- **sealring**: `sealring(width=400, height=400, edge_box=25)`: the chip size without the edge box, origin at the
+  boundary's lower-left corner; `ring_width` is gone.
+- **bondpad**: upstream parameters `shape`, `diameter`, `stack`, `flip_chip`, `hwquota`, `top_metal`,
+  `bottom_metal`, `add_filler_ex`, `pad_type`, `pass_encl`; the layer parameters and `bbox_offsets` are gone;
+  Passiv is `Passivdrawing`; the pad gets its via stack; the port is `PAD`. `bondpad_array` loses its layer
+  parameters and `bbox_offsets`.
+- **inductor2 / inductor3**: full port of the upstream PyCell; `vias_width`, `terminal_1_length` and the layer
+  parameters are gone; ports `P1`/`P2` (inductor3 adds the centre tap `P3`) at y = -1 facing 270°; new `blockqrc`,
+  `subE`, `guardRingType`, `guardRingDistance`; inductor2's default diameter is 15.48.
+- **svaricap**: ports `G1`/`G2`/`W`, upstream defaults, guard-ring parameters.
+- **RF MOS** (`rfnmos`, `rfpmos`, `rfnmos_hv`, `rfpmos_hv`): the bulk port `TIE` is now `B`.
+- **dantenna / dpantenna**: ports on the diode contact and, with a guard ring, on the ring; an invalid
+  `guardRingType` raises `ValueError`.
+- **Standard cells**: ports are on `Metal1pin` (were `Metal1drawing`).
+- **via_stack**: `size=None` draws the upstream PyCell.
+- **tline family** (gdsfactory-only RF cells): the closed-form widths use the corrected stack heights.
+- The tech sealring limits follow upstream: width (X) ≤ 25000 µm, height (Y) ≤ 32000 µm.
+
+### Deprecated
+
+- `cmom` is an alias of `cmomi` that warns on every call; its old `nfingers`/`length`/`spacing`/`botmetal`/
+  `topmetal` API is gone. Use `cmomi` or `cmomf`.
+
+### Removed
+
+- `gdsfactoryplus` and `gsim` dependencies: the PDK is fully open source. `gflvs`, `gfschema`, `oxymorph` and
+  `gfpex` are mandatory core dependencies (from the temporary `gfp-private` index until they are on PyPI).
+- The `cmom` LVS template; stale `tools/` generators that read the removed `ihp/cells2` tree.
+
+### Known limitations
+
+- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos`; gfpex R modes fail on `Metal1pin` pins; the vendored
+  `run_lvs.py` needs an upstream `versions.txt`; the upstream circle bondpad draws no `dfpad`; the SG13CMOS5L-only
+  model libs have no VACASK conversion.
+
+
 <!-- towncrier release notes start -->
 
 ## [2.0.1](https://github.com/gdsfactory/ihp/releases/tag/v2.0.1) - 2026-10-18

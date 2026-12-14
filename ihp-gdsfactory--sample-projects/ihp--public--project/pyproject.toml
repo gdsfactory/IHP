@@ -14,7 +14,7 @@ dependencies = [
   "gdsfactory~=9.51.0",
   "gdsfactoryplus",
   "gplugins[sax]~=2.1.0",
-  "ihp-gdsfactory==2.0.1"
+  "ihp-gdsfactory==3.0.0"
 ]
 description = "IHP PDK sample project"
 keywords = ["python"]

@@ -26,7 +26,7 @@ from ihp.sg13g2 import connectivity as connectivity
 from ihp.sg13g2 import models as models
 from ihp.sg13g2 import routing_strategies as routing_strategies
 
-__version__ = "2.0.1"
+__version__ = "3.0.0"
 __all__ = [
     "PATH",
     "components",
