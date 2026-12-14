@@ -26,7 +26,7 @@ from .geometry import GridFix
 # ---------------------------------------------------------------------------
 # Helper functions matching PyCell utility_functions.py
 # ---------------------------------------------------------------------------
-def _add_rect(
+def add_rect(
     c: Component, layer: LayerSpec, x1: float, y1: float, x2: float, y2: float
 ):
     """Add a rectangle directly as a polygon (no sub-cell hierarchy).
@@ -43,7 +43,7 @@ def _add_rect(
     c.add_polygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], layer=layer)
 
 
-def _place_contacts(
+def place_contacts(
     c: Component,
     layer_cont: LayerSpec,
     xl: float,
@@ -104,7 +104,7 @@ def _place_contacts(
         for _j in range(int(ny)):
             cx = GridFix(xl + x_start)
             cy = GridFix(yl + y)
-            _add_rect(
+            add_rect(
                 c,
                 layer_cont,
                 cx,
@@ -117,7 +117,7 @@ def _place_contacts(
         x_start += ws + dsx
 
 
-def _even_dbu(w):
+def even_dbu(w):
     """Round width to even multiples of dbu (0.002 um) per kfactory."""
     dbu_w = round(w / 0.001)
     return (dbu_w + dbu_w % 2) * 0.001
@@ -126,7 +126,7 @@ def _even_dbu(w):
 # ---------------------------------------------------------------------------
 # Core MOS layout engine
 # ---------------------------------------------------------------------------
-def _mos_core(
+def mos_core(
     width: float,
     length: float,
     nf: int,
@@ -142,7 +142,7 @@ def _mos_core(
     layer_heattrans: LayerSpec = "HeatTransdrawing",
     layer_metal1_pin: LayerSpec = "Metal1pin",
     layer_gatpoly_pin: LayerSpec = "GatPolypin",
-) -> Component:
+):  # not annotated -> Component: a helper, not a cell
     """Core MOS transistor layout matching IHP PyCell geometry.
 
     Constructs layout left-to-right: source contacts -> gate poly -> drain contacts.
@@ -229,7 +229,7 @@ def _mos_core(
     yMet2 = max(yMet2, ydiff_end + diffoffset)
 
     # Source Metal1
-    _add_rect(
+    add_rect(
         c,
         layer_metal1,
         xcont_beg - cont_metall_over,
@@ -239,7 +239,7 @@ def _mos_core(
     )
 
     # Source contacts
-    _place_contacts(
+    place_contacts(
         c,
         layer_cont,
         xcont_beg,
@@ -257,7 +257,7 @@ def _mos_core(
     pin_layer_poly = layer_gatpoly_pin
 
     # Source pin marker
-    _add_rect(
+    add_rect(
         c,
         pin_layer_m1,
         xcont_beg - cont_metall_over,
@@ -272,7 +272,7 @@ def _mos_core(
     port_height = yMet2 - yMet1
 
     # Source diffusion (Activ)
-    _add_rect(
+    add_rect(
         c,
         layer_activ,
         xcont_beg - cont_Activ_overRec,
@@ -292,7 +292,7 @@ def _mos_core(
         xpoly_end = xpoly_beg + gate_length
         ypoly_end = ydiff_end + gatpoly_Activ_over
 
-        _add_rect(
+        add_rect(
             c,
             layer_gatpoly,
             xpoly_beg,
@@ -302,7 +302,7 @@ def _mos_core(
         )
 
         # HeatTrans layer (thermal marker)
-        _add_rect(
+        add_rect(
             c,
             layer_heattrans,
             xpoly_beg,
@@ -313,7 +313,7 @@ def _mos_core(
 
         # Gate pin (first finger only, matching onep(i) check)
         if i == 1:
-            _add_rect(
+            add_rect(
                 c,
                 pin_layer_poly,
                 xpoly_beg,
@@ -332,7 +332,7 @@ def _mos_core(
         xcont_end = xcont_beg + cont_size
 
         # Metal1 for this S/D column
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             xcont_beg - cont_metall_over,
@@ -342,7 +342,7 @@ def _mos_core(
         )
 
         # Contacts for this S/D column
-        _place_contacts(
+        place_contacts(
             c,
             layer_cont,
             xcont_beg,
@@ -357,7 +357,7 @@ def _mos_core(
 
         # Drain pin (first finger only)
         if i == 1:
-            _add_rect(
+            add_rect(
                 c,
                 pin_layer_m1,
                 xcont_beg - cont_metall_over,
@@ -369,7 +369,7 @@ def _mos_core(
             drain_y = src_y
 
         # Drain/source diffusion (Activ)
-        _add_rect(
+        add_rect(
             c,
             layer_activ,
             xcont_beg - cont_Activ_overRec,
@@ -382,7 +382,7 @@ def _mos_core(
     # Spanning diffusion rectangle
     # -----------------------------------------------------------------------
     xdiff_end = xcont_end + cont_Activ_overRec
-    _add_rect(
+    add_rect(
         c,
         layer_activ,
         xdiff_beg,
@@ -396,7 +396,7 @@ def _mos_core(
     # -----------------------------------------------------------------------
     if is_pmos:
         # pSD layer
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             xdiff_beg - psd_pActiv_over,
@@ -409,7 +409,7 @@ def _mos_core(
         # PyCell uses self.grid = tech.getGridResolution() which is 0.0 for SG13
         _grid_res = 0.0  # tech.getGridResolution()
         nwell_offset = max(0, GridFix((contActMin - w) / 2 + 0.5 * _grid_res))
-        _add_rect(
+        add_rect(
             c,
             layer_nwell,
             xdiff_beg - nwell_pActiv_over,
@@ -439,10 +439,10 @@ def _mos_core(
                 y1 = ydiff_beg - nwell_pActiv_over + diffoffset - nwell_offset_tgo
                 y2 = ydiff_end + nwell_pActiv_over + diffoffset + nwell_offset_tgo
 
-            _add_rect(c, layer_thickgateox, x1, y1, x2, y2)
+            add_rect(c, layer_thickgateox, x1, y1, x2, y2)
         else:
             # nmosHV: standard TGO enclosure
-            _add_rect(
+            add_rect(
                 c,
                 layer_thickgateox,
                 xdiff_beg - thGateOxAct,
@@ -458,7 +458,7 @@ def _mos_core(
     c.add_port(
         name="S",
         center=(src_x, src_y),
-        width=_even_dbu(port_height),
+        width=even_dbu(port_height),
         orientation=180,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -466,7 +466,7 @@ def _mos_core(
     c.add_port(
         name="D",
         center=(drain_x, drain_y),
-        width=_even_dbu(port_height),
+        width=even_dbu(port_height),
         orientation=0,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -474,7 +474,7 @@ def _mos_core(
     c.add_port(
         name="G",
         center=(gate_x, gate_y),
-        width=_even_dbu(gate_height),
+        width=even_dbu(gate_height),
         orientation=270,
         layer=layer_gatpoly_pin,
         port_type="electrical",
@@ -542,7 +542,7 @@ def nmos(
             f"nmos width={width} out of range [{TECH.nmos_min_width}, {TECH.nmos_max_width}]"
         )
 
-    c = _mos_core(width, length, nf, is_pmos=False, is_hv=False)
+    c = mos_core(width, length, nf, is_pmos=False, is_hv=False)
     return c
 
 
@@ -601,7 +601,7 @@ def pmos(
     if nf < 1 or nf > TECH.pmos_max_nf:
         raise ValueError(f"pmos nf={nf} out of range [1, {TECH.pmos_max_nf}]")
 
-    c = _mos_core(width, length, nf, is_pmos=True, is_hv=False)
+    c = mos_core(width, length, nf, is_pmos=True, is_hv=False)
     return c
 
 
@@ -660,7 +660,7 @@ def nmos_hv(
     if nf < 1 or nf > TECH.nmos_hv_max_nf:
         raise ValueError(f"nmos_hv nf={nf} out of range [1, {TECH.nmos_hv_max_nf}]")
 
-    c = _mos_core(width, length, nf, is_pmos=False, is_hv=True)
+    c = mos_core(width, length, nf, is_pmos=False, is_hv=True)
     return c
 
 
@@ -719,5 +719,5 @@ def pmos_hv(
     if nf < 1 or nf > TECH.pmos_hv_max_nf:
         raise ValueError(f"pmos_hv nf={nf} out of range [1, {TECH.pmos_hv_max_nf}]")
 
-    c = _mos_core(width, length, nf, is_pmos=True, is_hv=True)
+    c = mos_core(width, length, nf, is_pmos=True, is_hv=True)
     return c

@@ -7,7 +7,7 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2.cells.geometry import schematic_for_device
-from ihp.sg13g2.tech import TECH as _TECH
+from ihp.sg13g2.tech import TECH
 
 
 def add_rect(
@@ -75,13 +75,13 @@ def rsil(
     Raises:
         ValueError: If dx (width) or dy (length) is outside allowed range.
     """
-    if dx < _TECH.rsil_min_width or dx > _TECH.rsil_max_width:
+    if dx < TECH.rsil_min_width or dx > TECH.rsil_max_width:
         raise ValueError(
-            f"rsil dx={dx} out of range [{_TECH.rsil_min_width}, {_TECH.rsil_max_width}]"
+            f"rsil dx={dx} out of range [{TECH.rsil_min_width}, {TECH.rsil_max_width}]"
         )
-    if dy < _TECH.rsil_min_length or dy > _TECH.rsil_max_length:
+    if dy < TECH.rsil_min_length or dy > TECH.rsil_max_length:
         raise ValueError(
-            f"rsil dy={dy} out of range [{_TECH.rsil_min_length}, {_TECH.rsil_max_length}]"
+            f"rsil dy={dy} out of range [{TECH.rsil_min_length}, {TECH.rsil_max_length}]"
         )
 
     c = Component()
@@ -272,13 +272,13 @@ def rppd(
     Raises:
         ValueError: If dx (width) or dy (length) is outside allowed range.
     """
-    if dx < _TECH.rppd_min_width or dx > _TECH.rppd_max_width:
+    if dx < TECH.rppd_min_width or dx > TECH.rppd_max_width:
         raise ValueError(
-            f"rppd dx={dx} out of range [{_TECH.rppd_min_width}, {_TECH.rppd_max_width}]"
+            f"rppd dx={dx} out of range [{TECH.rppd_min_width}, {TECH.rppd_max_width}]"
         )
-    if dy < _TECH.rppd_min_length or dy > _TECH.rppd_max_length:
+    if dy < TECH.rppd_min_length or dy > TECH.rppd_max_length:
         raise ValueError(
-            f"rppd dy={dy} out of range [{_TECH.rppd_min_length}, {_TECH.rppd_max_length}]"
+            f"rppd dy={dy} out of range [{TECH.rppd_min_length}, {TECH.rppd_max_length}]"
         )
 
     c = Component()
@@ -483,13 +483,13 @@ def rhigh(
     Raises:
         ValueError: If dx (width) or dy (length) is outside allowed range.
     """
-    if dx < _TECH.rhigh_min_width or dx > _TECH.rhigh_max_width:
+    if dx < TECH.rhigh_min_width or dx > TECH.rhigh_max_width:
         raise ValueError(
-            f"rhigh dx={dx} out of range [{_TECH.rhigh_min_width}, {_TECH.rhigh_max_width}]"
+            f"rhigh dx={dx} out of range [{TECH.rhigh_min_width}, {TECH.rhigh_max_width}]"
         )
-    if dy < _TECH.rhigh_min_length or dy > _TECH.rhigh_max_length:
+    if dy < TECH.rhigh_min_length or dy > TECH.rhigh_max_length:
         raise ValueError(
-            f"rhigh dy={dy} out of range [{_TECH.rhigh_min_length}, {_TECH.rhigh_max_length}]"
+            f"rhigh dy={dy} out of range [{TECH.rhigh_min_length}, {TECH.rhigh_max_length}]"
         )
 
     c = Component()

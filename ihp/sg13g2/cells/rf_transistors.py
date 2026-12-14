@@ -17,14 +17,14 @@ from kfactory.schematic import DSchematic
 from ihp.sg13g2.cells.geometry import schematic_for_device
 
 from ..tech import TECH
-from .fet_transistors import _add_rect, _even_dbu
+from .fet_transistors import add_rect, even_dbu
 from .geometry import GridFix
 
 
 # ---------------------------------------------------------------------------
 # RF-specific helper
 # ---------------------------------------------------------------------------
-def _metal_cont(
+def rf_metal_cont(
     c: Component,
     p1_x: float,
     p1_y: float,
@@ -85,7 +85,7 @@ def _metal_cont(
             rsp = (yges - nrect * cont_length) / (nrect - 1)
             yy = y_bot + offset
             while yy + cont_length <= y_top - offset + 0.0001:
-                _add_rect(
+                add_rect(
                     c,
                     layer_cont,
                     GridFix(sx + yl),
@@ -96,7 +96,7 @@ def _metal_cont(
                 yy = yy + cont_length + rsp
         elif nrect == 1:
             ymb = (y_top + y_bot - cont_length) / 2
-            _add_rect(
+            add_rect(
                 c,
                 layer_cont,
                 GridFix(sx + yl),
@@ -126,7 +126,7 @@ def _metal_cont(
             rsp = (xges - nrect * cont_length) / (nrect - 1)
             xx = x_left + offset
             while xx + cont_length <= x_right - offset + 0.0001:
-                _add_rect(
+                add_rect(
                     c,
                     layer_cont,
                     GridFix(sx + xx),
@@ -137,7 +137,7 @@ def _metal_cont(
                 xx = xx + cont_length + rsp
         elif nrect == 1:
             xml = (x_left + x_right - cont_length) / 2
-            _add_rect(
+            add_rect(
                 c,
                 layer_cont,
                 GridFix(sx + xml),
@@ -149,7 +149,7 @@ def _metal_cont(
         return
 
     if layer_metal:
-        _add_rect(
+        add_rect(
             c,
             layer_metal,
             GridFix(sx + x_left),
@@ -162,7 +162,7 @@ def _metal_cont(
 # ---------------------------------------------------------------------------
 # Core RF-MOS layout engine
 # ---------------------------------------------------------------------------
-def _rf_mos_core(
+def rf_mos_core(
     width: float,
     length: float,
     nf: int,
@@ -182,7 +182,7 @@ def _rf_mos_core(
     layer_nwell: LayerSpec = "NWelldrawing",
     layer_thickgateox: LayerSpec = "ThickGateOxdrawing",
     layer_metal1_pin: LayerSpec = "Metal1pin",
-) -> Component:
+):  # not annotated -> Component: a helper, not a cell
     """Core RF-MOS transistor layout matching IHP PyCell rfmosfet_base geometry.
 
     Constructs layout bottom-to-top: active region, gate fingers, S/D contacts,
@@ -275,13 +275,13 @@ def _rf_mos_core(
     oy = -final_yb  # offset to add to all y coordinates
 
     # -- Active --
-    _add_rect(c, layer_activ, ox + 0, oy + 0, ox + W, oy + hact)
+    add_rect(c, layer_activ, ox + 0, oy + 0, ox + W, oy + hact)
 
     # -- Gate fingers --
     y = ec
     gate_rects = []
     for _i in range(1, ngi + 1):
-        _add_rect(
+        add_rect(
             c,
             layer_gatpoly,
             ox + (-dgatx),
@@ -298,7 +298,7 @@ def _rf_mos_core(
         u = TECH.rf_gate_cont_margin_multi
 
     # Left/right vertical gatpoly stripes (connecting gate fingers)
-    _add_rect(
+    add_rect(
         c,
         layer_gatpoly,
         ox + (-dgatx - wgat),
@@ -306,7 +306,7 @@ def _rf_mos_core(
         ox + (-dgatx),
         oy + (hact - u),
     )
-    _add_rect(
+    add_rect(
         c,
         layer_gatpoly,
         ox + (W + dgatx),
@@ -336,7 +336,7 @@ def _rf_mos_core(
     p1_y = sd_my + metWidth * 0.5 - via_enc
     p2_y = p1_y
     for _i in range(1, cnt_rows + 1):
-        _metal_cont(
+        rf_metal_cont(
             c,
             p1_x,
             p1_y,
@@ -381,7 +381,7 @@ def _rf_mos_core(
         p1_y = sd_my + metWidth * 0.5 - via_enc
         p2_y = p1_y
         for _i in range(1, cnt_rows + 1):
-            _metal_cont(
+            rf_metal_cont(
                 c,
                 p1_x,
                 p1_y,
@@ -418,7 +418,7 @@ def _rf_mos_core(
 
     # Draw the first connecting metal strip if cnt_rows > 1
     if cnt_rows > 1:
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             ox + sd_mx,
@@ -427,7 +427,7 @@ def _rf_mos_core(
             oy + (ec - sd_mx - dce),
         )
         if met2_cont:
-            _add_rect(
+            add_rect(
                 c,
                 layer_metal2,
                 ox + sd_mx,
@@ -445,7 +445,7 @@ def _rf_mos_core(
 
         # Copy cnt_rows > 1 metal strips
         if cnt_rows > 1:
-            _add_rect(
+            add_rect(
                 c,
                 layer_metal1,
                 ox + sd_mx,
@@ -454,7 +454,7 @@ def _rf_mos_core(
                 oy + (ec - sd_mx - dce) + y_offset,
             )
             if met2_cont:
-                _add_rect(
+                add_rect(
                     c,
                     layer_metal2,
                     ox + sd_mx,
@@ -469,7 +469,7 @@ def _rf_mos_core(
         p1_y = sd_my + metWidth * 0.5 - via_enc
         p2_y = p1_y
         for _j in range(1, cnt_rows + 1):
-            _metal_cont(
+            rf_metal_cont(
                 c,
                 p1_x,
                 p1_y + y_offset,
@@ -486,7 +486,7 @@ def _rf_mos_core(
                 shift_y=oy,
             )
             if met2_cont:
-                _metal_cont(
+                rf_metal_cont(
                     c,
                     p1_x,
                     p1_y + y_offset,
@@ -506,7 +506,7 @@ def _rf_mos_core(
             p2_y = p1_y
 
     # -- Source pin --
-    _add_rect(
+    add_rect(
         c,
         layer_metal1_pin,
         ox + sd_mx,
@@ -516,7 +516,7 @@ def _rf_mos_core(
     )
 
     # -- Drain pin --
-    _add_rect(
+    add_rect(
         c,
         layer_metal1_pin,
         ox + sd_mx,
@@ -538,7 +538,7 @@ def _rf_mos_core(
     # -- Gate ring --
     if gat_ring:
         # Metal1 ring around gate area
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             ox + (-dgatx - wgat),
@@ -546,7 +546,7 @@ def _rf_mos_core(
             ox + (-dgatx),
             oy + (hact + dgaty + wgat),
         )
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             ox + (W + dgatx),
@@ -554,7 +554,7 @@ def _rf_mos_core(
             ox + (W + dgatx + wgat),
             oy + (hact + dgaty + wgat),
         )
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             ox + (-dgatx),
@@ -562,7 +562,7 @@ def _rf_mos_core(
             ox + (W + dgatx),
             oy + (-dgaty),
         )
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             ox + (-dgatx),
@@ -580,7 +580,7 @@ def _rf_mos_core(
     p1_y_gc = u_cont
     p2_x = p1_x
     p2_y_gc = hact - u_cont
-    _metal_cont(
+    rf_metal_cont(
         c,
         p1_x,
         p1_y_gc,
@@ -601,12 +601,12 @@ def _rf_mos_core(
     gat_pin_y1 = oy + p1_y_gc
     gat_pin_x2 = ox + (p2_x + gat_pin_hw)
     gat_pin_y2 = oy + p2_y_gc
-    _add_rect(c, layer_metal1_pin, gat_pin_x1, gat_pin_y1, gat_pin_x2, gat_pin_y2)
+    add_rect(c, layer_metal1_pin, gat_pin_x1, gat_pin_y1, gat_pin_x2, gat_pin_y2)
 
     # Right side
     p1_x = W + dgatx + wgat * 0.5
     p2_x = p1_x
-    _metal_cont(
+    rf_metal_cont(
         c,
         p1_x,
         p1_y_gc,
@@ -633,7 +633,7 @@ def _rf_mos_core(
         p1_y_gr = yb + wguard * 0.5
         p2_x_gr = xr
         p2_y_gr = p1_y_gr
-        _metal_cont(
+        rf_metal_cont(
             c,
             p1_x_gr,
             p1_y_gr,
@@ -654,12 +654,12 @@ def _rf_mos_core(
         tie_pin_y1 = oy + (p1_y_gr - wguard / 4)
         tie_pin_x2 = ox + p2_x_gr
         tie_pin_y2 = oy + (p2_y_gr + wguard / 4)
-        _add_rect(c, layer_metal1_pin, tie_pin_x1, tie_pin_y1, tie_pin_x2, tie_pin_y2)
+        add_rect(c, layer_metal1_pin, tie_pin_x1, tie_pin_y1, tie_pin_x2, tie_pin_y2)
 
         # Top horizontal contact row
         p1_y_gr = yt - wguard * 0.5
         p2_y_gr = p1_y_gr
-        _metal_cont(
+        rf_metal_cont(
             c,
             p1_x_gr,
             p1_y_gr,
@@ -682,7 +682,7 @@ def _rf_mos_core(
         p2_x_gr = p1_x_gr
         p1_y_gr = yb + wguard
         p2_y_gr = yt - wguard
-        _metal_cont(
+        rf_metal_cont(
             c,
             p1_x_gr,
             p1_y_gr,
@@ -705,7 +705,7 @@ def _rf_mos_core(
         p2_x_gr = p1_x_gr
         p1_y_gr = yb + wguard
         p2_y_gr = yt - wguard
-        _metal_cont(
+        rf_metal_cont(
             c,
             p1_x_gr,
             p1_y_gr,
@@ -723,9 +723,9 @@ def _rf_mos_core(
         )
 
     # Guard ring Activ (4 sides, overlapping for merge)
-    _add_rect(c, layer_activ, ox + xl, oy + yb, ox + xr, oy + (yb + wguard))
-    _add_rect(c, layer_activ, ox + xl, oy + yt, ox + xr, oy + (yt - wguard))
-    _add_rect(
+    add_rect(c, layer_activ, ox + xl, oy + yb, ox + xr, oy + (yb + wguard))
+    add_rect(c, layer_activ, ox + xl, oy + yt, ox + xr, oy + (yt - wguard))
+    add_rect(
         c,
         layer_activ,
         ox + xl,
@@ -733,7 +733,7 @@ def _rf_mos_core(
         ox + (xl + wguard),
         oy + (yt - wguard),
     )
-    _add_rect(
+    add_rect(
         c,
         layer_activ,
         ox + (xr - wguard),
@@ -750,7 +750,7 @@ def _rf_mos_core(
         psd_xr = xr + d
         psd_yb = yb - d
         psd_yt = yt + d
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             ox + psd_xl,
@@ -758,7 +758,7 @@ def _rf_mos_core(
             ox + psd_xr,
             oy + (psd_yb + wpsd),
         )
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             ox + psd_xl,
@@ -766,7 +766,7 @@ def _rf_mos_core(
             ox + psd_xr,
             oy + (psd_yt - wpsd),
         )
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             ox + psd_xl,
@@ -774,7 +774,7 @@ def _rf_mos_core(
             ox + (psd_xl + wpsd),
             oy + (psd_yt - wpsd),
         )
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             ox + (psd_xr - wpsd),
@@ -785,7 +785,7 @@ def _rf_mos_core(
         cur_xl, cur_xr, cur_yb, cur_yt = psd_xl, psd_xr, psd_yb, psd_yt
     else:
         # rfpmos: pSD rect inside guard ring area
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             ox + (xl + TECH.rf_psd_pmos_inset_x),
@@ -805,7 +805,7 @@ def _rf_mos_core(
         cur_xr = cur_xr + d
         cur_yb = cur_yb - d
         cur_yt = cur_yt + d
-        _add_rect(
+        add_rect(
             c,
             layer_thickgateox,
             ox + cur_xl,
@@ -824,7 +824,7 @@ def _rf_mos_core(
         cur_xr = cur_xr + d
         cur_yb = cur_yb - d
         cur_yt = cur_yt + d
-        _add_rect(
+        add_rect(
             c,
             layer_nwell,
             ox + cur_xl,
@@ -842,7 +842,7 @@ def _rf_mos_core(
     c.add_port(
         name="S",
         center=(s_cx, s_cy),
-        width=_even_dbu(s_w),
+        width=even_dbu(s_w),
         orientation=270,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -855,7 +855,7 @@ def _rf_mos_core(
     c.add_port(
         name="D",
         center=(d_cx, d_cy),
-        width=_even_dbu(d_w),
+        width=even_dbu(d_w),
         orientation=270,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -868,7 +868,7 @@ def _rf_mos_core(
     c.add_port(
         name="G",
         center=(g_cx, g_cy),
-        width=_even_dbu(g_h),
+        width=even_dbu(g_h),
         orientation=180,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -879,7 +879,7 @@ def _rf_mos_core(
         c.add_port(
             name="B",
             center=((tie_pin_x1 + tie_pin_x2) / 2, (tie_pin_y1 + tie_pin_y2) / 2),
-            width=_even_dbu(tie_pin_y2 - tie_pin_y1),
+            width=even_dbu(tie_pin_y2 - tie_pin_y1),
             orientation=270,
             layer=layer_metal1_pin,
             port_type="electrical",
@@ -967,7 +967,7 @@ def rfnmos(
     if nf < 1 or nf > TECH.rfnmos_max_nf:
         raise ValueError(f"rfnmos nf={nf} out of range [1, {TECH.rfnmos_max_nf}]")
 
-    c = _rf_mos_core(
+    c = rf_mos_core(
         width,
         length,
         nf,
@@ -1051,7 +1051,7 @@ def rfpmos(
     if nf < 1 or nf > TECH.rfpmos_max_nf:
         raise ValueError(f"rfpmos nf={nf} out of range [1, {TECH.rfpmos_max_nf}]")
 
-    c = _rf_mos_core(
+    c = rf_mos_core(
         width,
         length,
         nf,
@@ -1135,7 +1135,7 @@ def rfnmos_hv(
     if nf < 1 or nf > TECH.rfnmos_hv_max_nf:
         raise ValueError(f"rfnmos_hv nf={nf} out of range [1, {TECH.rfnmos_hv_max_nf}]")
 
-    c = _rf_mos_core(
+    c = rf_mos_core(
         width,
         length,
         nf,
@@ -1219,7 +1219,7 @@ def rfpmos_hv(
     if nf < 1 or nf > TECH.rfpmos_hv_max_nf:
         raise ValueError(f"rfpmos_hv nf={nf} out of range [1, {TECH.rfpmos_hv_max_nf}]")
 
-    c = _rf_mos_core(
+    c = rf_mos_core(
         width,
         length,
         nf,

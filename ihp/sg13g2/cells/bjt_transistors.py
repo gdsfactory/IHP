@@ -8,10 +8,10 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2.cells.geometry import GridFix, schematic_for_device
-from ihp.sg13g2.tech import TECH as _TECH
+from ihp.sg13g2.tech import TECH
 
 
-def _snap_width_to_grid(width_um: float) -> float:
+def snap_width_to_grid(width_um: float) -> float:
     """Snap port width to the nearest multiple of 0.002 um (2 DBU = 0.002 um).
 
     Args:
@@ -94,9 +94,9 @@ def npn13G2(
         ValueError: If finger count is outside allowed range.
     """
     total_nx = Nx * Ny
-    if total_nx < _TECH.npn_min_nx or total_nx > _TECH.npn_max_nx:
+    if total_nx < TECH.npn_min_nx or total_nx > TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2 Nx*Ny={total_nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2 Nx*Ny={total_nx} out of range [{TECH.npn_min_nx}, {TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
@@ -615,7 +615,7 @@ def npn13G2(
     c.add_port(
         "C",
         center=(0.5 * (left + right), 0.5 * (top + bottom)),
-        width=_snap_width_to_grid(top - bottom),
+        width=snap_width_to_grid(top - bottom),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -641,7 +641,7 @@ def npn13G2(
     c.add_port(
         "B",
         center=(0.5 * (left + right), 0.5 * (top + bottom)),
-        width=_snap_width_to_grid(top - bottom),
+        width=snap_width_to_grid(top - bottom),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -670,7 +670,7 @@ def npn13G2(
     c.add_port(
         "E",
         center=(0.5 * (left + right), 0.5 * (top + bottom)),
-        width=_snap_width_to_grid(top - bottom),
+        width=snap_width_to_grid(top - bottom),
         layer=layer_metal2_pin,
         orientation=180.0,
         port_type="electrical",
@@ -717,9 +717,9 @@ def npn13G2L(
     Raises:
         ValueError: If finger count is outside allowed range.
     """
-    if Nx < _TECH.npn_min_nx or Nx > _TECH.npn_max_nx:
+    if Nx < TECH.npn_min_nx or Nx > TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2L Nx={Nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2L Nx={Nx} out of range [{TECH.npn_min_nx}, {TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
@@ -1188,7 +1188,7 @@ def npn13G2L(
             0.5 * (collector_pin_xmin + collector_pin_xmax),
             0.5 * (collector_pin_ymin + collector_pin_ymax),
         ),
-        width=_snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
+        width=snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1210,7 +1210,7 @@ def npn13G2L(
             0.5 * (base_pin_xmin + base_pin_xmax),
             0.5 * (base_pin_ymin + base_pin_ymax),
         ),
-        width=_snap_width_to_grid(base_pin_ymax - base_pin_ymin),
+        width=snap_width_to_grid(base_pin_ymax - base_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1231,7 +1231,7 @@ def npn13G2L(
             0.5 * (emitter_pin_xmin + emitter_pin_xmax),
             0.5 * (emitter_pin_ymin + emitter_pin_ymax),
         ),
-        width=_snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
+        width=snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
         layer=layer_metal2_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1286,9 +1286,9 @@ def npn13G2V(
     Raises:
         ValueError: If finger count is outside allowed range.
     """
-    if Nx < _TECH.npn_min_nx or Nx > _TECH.npn_max_nx:
+    if Nx < TECH.npn_min_nx or Nx > TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2V Nx={Nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2V Nx={Nx} out of range [{TECH.npn_min_nx}, {TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
@@ -1322,9 +1322,9 @@ def npn13G2V(
     Emi_Metal1_enc_vert = 0.28
     Emi_Metal1_enc_hori = 0.07
 
-    Via1Width = _TECH.via1_size_rf
-    Via1Space = _TECH.via1_spacing_narrow
-    m1EncVia1 = _TECH.via1_enc
+    Via1Width = TECH.via1_size_rf
+    Via1Space = TECH.via1_spacing_narrow
+    m1EncVia1 = TECH.via1_enc
 
     column_pitch = 2.34
 
@@ -1761,7 +1761,7 @@ def npn13G2V(
             0.5 * (collector_pin_xmin + collector_pin_xmax),
             0.5 * (collector_pin_ymin + collector_pin_ymax),
         ),
-        width=_snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
+        width=snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1783,7 +1783,7 @@ def npn13G2V(
             0.5 * (base_pin_xmin + base_pin_xmax),
             0.5 * (base_pin_ymin + base_pin_ymax),
         ),
-        width=_snap_width_to_grid(base_pin_ymax - base_pin_ymin),
+        width=snap_width_to_grid(base_pin_ymax - base_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1804,7 +1804,7 @@ def npn13G2V(
             0.5 * (emitter_pin_xmin + emitter_pin_xmax),
             0.5 * (emitter_pin_ymin + emitter_pin_ymax),
         ),
-        width=_snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
+        width=snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
         layer=layer_metal2_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1862,7 +1862,7 @@ def contactArray(
             Distance between first column from left edge, last column from right edge, first (bottom) row and bottom edge, and last (top) row and top edge.
 
     """
-    eps = _TECH.epsilon
+    eps = TECH.epsilon
 
     nx = math.floor((length - ox * 2 + ds) / (ws + ds) + eps)
 
@@ -1935,29 +1935,29 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     Raises:
         ValueError: If width or length is outside allowed range.
     """
-    if width < _TECH.pnp_min_width or width > _TECH.pnp_max_width:
+    if width < TECH.pnp_min_width or width > TECH.pnp_max_width:
         raise ValueError(
-            f"pnpMPA width={width} out of range [{_TECH.pnp_min_width}, {_TECH.pnp_max_width}]"
+            f"pnpMPA width={width} out of range [{TECH.pnp_min_width}, {TECH.pnp_max_width}]"
         )
-    if length < _TECH.pnp_min_length or length > _TECH.pnp_max_length:
+    if length < TECH.pnp_min_length or length > TECH.pnp_max_length:
         raise ValueError(
-            f"pnpMPA length={length} out of range [{_TECH.pnp_min_length}, {_TECH.pnp_max_length}]"
+            f"pnpMPA length={length} out of range [{TECH.pnp_min_length}, {TECH.pnp_max_length}]"
         )
 
     c = gf.Component()
 
-    SG13_GRID = _TECH.grid
+    SG13_GRID = TECH.grid
     SG13_IGRID = 1.0 / SG13_GRID
-    epsilon = _TECH.epsilon
+    epsilon = TECH.epsilon
 
     hact = (math.floor(length * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
     wact = (math.floor(width * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
 
-    Cnt_a = _TECH.cont_size
-    Cnt_b = _TECH.cont_spacing
-    Cnt_b1 = _TECH.cont_b1
-    M1_c1 = _TECH.m1_endcap
-    pSD_c = _TECH.psd_activ_over
+    Cnt_a = TECH.cont_size
+    Cnt_b = TECH.cont_spacing
+    Cnt_b1 = TECH.cont_b1
+    M1_c1 = TECH.m1_endcap
+    pSD_c = TECH.psd_activ_over
 
     w1m1 = wact - 0.02
     h1m1 = hact - 0.02
@@ -2349,7 +2349,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
         c.add_port(
             "TIE",
             center=(0.5 * (idtie_xmin + idtie_xmax), 0.5 * (idtie_ymin + idtie_ymax)),
-            width=_snap_width_to_grid(idtie_ymax - idtie_ymin),
+            width=snap_width_to_grid(idtie_ymax - idtie_ymin),
             layer=metal1_pin_Layer,
             orientation=180.0,
             port_type="electrical",
@@ -2358,7 +2358,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     c.add_port(
         "PLUS",
         center=(0, 0),
-        width=_snap_width_to_grid(2 * w1m1),
+        width=snap_width_to_grid(2 * w1m1),
         layer=metal1_pin_Layer,
         orientation=270.0,
         port_type="electrical",
@@ -2367,7 +2367,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     c.add_port(
         "MINUS",
         center=(-w2m1 - dw2m1 / 2, 0),
-        width=_snap_width_to_grid(dw2m1),
+        width=snap_width_to_grid(dw2m1),
         layer=metal1_pin_Layer,
         orientation=270.0,
         port_type="electrical",

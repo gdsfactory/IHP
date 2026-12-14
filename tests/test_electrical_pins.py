@@ -13,7 +13,7 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     "npn13G2L": {"C", "B", "E"},
     "npn13G2V": {"C", "B", "E"},
     "pnpMPA": {"TIE", "PLUS", "MINUS"},
-    # FET transistors (double-call fixed; pins come from _mos_core)
+    # FET transistors (double-call fixed; pins come from mos_core)
     "nmos": {"S", "D", "G"},
     "pmos": {"S", "D", "G"},
     "nmos_hv": {"S", "D", "G"},

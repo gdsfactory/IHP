@@ -47,7 +47,7 @@ def test_connectivity_symmetric() -> None:
 
 
 # every template, including groups that are off by default (RF MOS)
-ALL_TEMPLATES = [t for _, group in rules._groups() for t in group]
+ALL_TEMPLATES = [t for _, group in rules.template_groups() for t in group]
 ELECTRICAL_TEMPLATES = rules.DEVICE_TEMPLATES
 
 

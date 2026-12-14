@@ -8,7 +8,7 @@ from kfactory.schematic import DSchematic
 from ..config import PATH
 from .geometry import schematic_for_device
 
-_PIN_LAYERS = {
+PIN_LAYERS = {
     "Metal1pin": "Metal1drawing",
     "Metal2pin": "Metal2drawing",
 }
@@ -24,7 +24,7 @@ def schematic_for_esd_diode(model_name: str, m: int = 1) -> DSchematic:
     )
 
 
-def _esd_diode(name: str) -> Component:
+def esd_diode(name: str):  # not annotated -> Component: a helper, not a cell
     """Import an ESD diode GDS and add VDD/PAD/VSS ports from its pin labels.
 
     Each port sits on the edge of the labelled pin shape closest to the cell
@@ -41,7 +41,7 @@ def _esd_diode(name: str) -> Component:
 
     pin_shapes = [
         (p.to_dtype(c.kcl.dbu), drawing_layer)
-        for pin_layer, drawing_layer in _PIN_LAYERS.items()
+        for pin_layer, drawing_layer in PIN_LAYERS.items()
         for p in kdb.Region(c.begin_shapes_rec(gf.get_layer(pin_layer))).merged().each()
     ]
 
@@ -93,7 +93,7 @@ def diodevdd_2kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevdd_2kv")
+    return esd_diode("diodevdd_2kv")
 
 
 @gf.cell(schematic_function=diodevdd_4kv_schematic, tags=["IHP", "esd", "diode"])
@@ -103,7 +103,7 @@ def diodevdd_4kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevdd_4kv")
+    return esd_diode("diodevdd_4kv")
 
 
 @gf.cell(schematic_function=diodevss_2kv_schematic, tags=["IHP", "esd", "diode"])
@@ -113,7 +113,7 @@ def diodevss_2kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevss_2kv")
+    return esd_diode("diodevss_2kv")
 
 
 @gf.cell(schematic_function=diodevss_4kv_schematic, tags=["IHP", "esd", "diode"])
@@ -123,4 +123,4 @@ def diodevss_4kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevss_4kv")
+    return esd_diode("diodevss_4kv")

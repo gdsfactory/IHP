@@ -77,10 +77,9 @@ connectivity = cast(
 )
 
 
-_cells = get_cells(cells)
 PDK = IhpPdk(
     name="IHP",
-    cells=_cells,
+    cells=get_cells(cells),
     cross_sections=cross_sections,
     models=models,
     layers=LAYER,
