@@ -42,6 +42,9 @@ surface group, the stack's dielectrics are meshed with tetrahedra). Needs `uv sy
 `docker run $PALACE_DOCKER_IMAGE palace` with the config's directory mounted. Install with Spack
 (`spack install palace`) and put its prefix's `bin/` and OpenMPI's on `PATH`, or activate an existing install
 (`source …/env.sh`).
+An Apptainer/Singularity image has no built-in path: use `PALACE_BIN` pointing at an apptainer wrapper script
+(e.g. `exec apptainer exec palace.sif palace "$@"`). A failed run raises `CalledProcessError` with Palace's
+stderr in its note.
 
 ```python
 import ihp.sg13g2

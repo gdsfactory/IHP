@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,7 @@ from tools.examples import STACK, parallel_plate  # noqa: E402
 from tools.palace.config import add_air, add_outer_boundary, palace_config  # noqa: E402
 from tools.palace.inductance import add_port_face  # noqa: E402
 from tools.palace.parse import read_terminal_matrix  # noqa: E402
+from tools.palace.run import run  # noqa: E402
 
 PALACE = find_binary("PALACE_BIN", "palace")
 # the installed Palace ships its config schema next to the binary (bin/schema)
@@ -196,3 +198,15 @@ def test_add_entity_keeps_every_face_group() -> None:
     assert after["p1"] == pytest.approx(after["p2"]) == pytest.approx(8 * (z1 - z0))
     tags = [t for g in model.groups if g.dim == 2 for t in g.entities]
     assert len(tags) == len(set(tags))
+
+
+def test_run_error_carries_palace_stderr(tmp_path, monkeypatch) -> None:
+    """A failing Palace run raises with its stderr in the message."""
+    fake = tmp_path / "palace"
+    fake.write_text("#!/bin/sh\necho 'config parse error: bad Domains' >&2\nexit 3\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PALACE_BIN", str(fake))
+    config = tmp_path / "config.json"
+    config.write_text("{}")
+    with pytest.raises(subprocess.CalledProcessError, match="bad Domains"):
+        run(config)
