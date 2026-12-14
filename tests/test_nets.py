@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import gdsfactory as gf
 import pytest
 
 import ihp.sg13cmos5l
 import ihp.sg13g2
-from tools.common.nets import extract_nets
+from tools.common.nets import extract_nets, layer_name
 
 
 def test_inductor2_nets() -> None:
@@ -55,3 +56,8 @@ def test_wrong_flavour_raises() -> None:
     component = ihp.sg13g2.cells.via_stack()
     with pytest.raises(ValueError, match="IHP_SG13CMOS5L"):
         extract_nets(component, "sg13cmos5l")
+
+
+def test_layer_name_of_unknown_layer_raises() -> None:
+    with pytest.raises(ValueError, match=r"\(999, 7\)"):
+        layer_name(gf.kdb.LayerInfo(999, 7), "sg13g2")

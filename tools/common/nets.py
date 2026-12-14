@@ -63,13 +63,23 @@ def flavour_package(flavour: str) -> ModuleType:
 
 
 def layer_name(layer_info, flavour: str) -> str:
-    """The ``ihp.<flavour>.LAYER`` name of *layer_info* (a port's ``layer_info``)."""
+    """The ``ihp.<flavour>.LAYER`` name of *layer_info* (a port's ``layer_info``).
+
+    Raises:
+        ValueError: *layer_info* is not in ``ihp.<flavour>.LAYER``.
+    """
     key = (layer_info.layer, layer_info.datatype)
-    return next(
-        x.name
-        for x in flavour_package(flavour).LAYER
-        if (int(x.layer), int(x.datatype)) == key
+    name = next(
+        (
+            x.name
+            for x in flavour_package(flavour).LAYER
+            if (int(x.layer), int(x.datatype)) == key
+        ),
+        None,
     )
+    if name is None:
+        raise ValueError(f"layer {key} is not in ihp.{flavour}.LAYER")
+    return name
 
 
 def drawing_layer(layer_info, flavour: str) -> str:
