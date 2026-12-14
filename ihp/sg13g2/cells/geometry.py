@@ -10,6 +10,7 @@ from typing import Literal
 import gdsfactory as gf
 from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
+from kfactory.schematic import DSchematic
 
 from ihp.sg13g2.tech import TECH
 
@@ -325,3 +326,65 @@ def add_polygon(
     c.shapes(gf.get_layer(layer)).insert(
         gf.kdb.DSimplePolygon([gf.kdb.DPoint(x, y) for x, y in points], True)
     )
+
+
+# Symbol side of a schematic pin: its (x, y) and orientation on the symbol.
+SCHEMATIC_SIDES = {
+    "top": (0, 1, 90),
+    "bottom": (0, -1, 270),
+    "left": (-1, 0, 180),
+    "right": (1, 0, 0),
+}
+
+
+def schematic_for_device(
+    model: str,
+    library: str,
+    ports: dict[str, str],
+    params: dict[str, str],
+    sections: list[str] | None = None,
+    symbol: str | None = None,
+    vacask: bool = True,
+    flavour: str = "sg13g2",
+) -> DSchematic:
+    """Schematic of a device netlisted as the SUBCKT ``model``.
+
+    ``ports`` maps each pin to its symbol side (``SCHEMATIC_SIDES``) in the
+    netlist port order. The NgSpice model reads
+    ``ihp/<flavour>/models/spice/ngspice/<library>``; with ``vacask`` a second
+    model reads the converted ``ihp/<flavour>/models/vacask/<library file>``.
+    ``params`` maps model parameters to expressions of the cell settings.
+    """
+    s = DSchematic()
+    if symbol:
+        s.info["symbol"] = symbol
+    s.info["ports"] = [
+        {"name": name, "side": side, "type": "electric"}
+        for side in SCHEMATIC_SIDES
+        for name, port_side in ports.items()
+        if port_side == side
+    ]
+    root = f"ihp/{flavour}/models"
+    libraries = [("spice", "NgSpice", f"{root}/spice/ngspice/{library}")]
+    if vacask:
+        vacask_library = f"{root}/vacask/{library.rsplit('/', 1)[-1]}"
+        libraries.append(("spectre", "VACASK", vacask_library))
+    s.info["models"] = [
+        {
+            "language": language,
+            "implementation": implementation,
+            "name": model,
+            "spice_type": "SUBCKT",
+            "library": path,
+            "sections": list(sections or []),
+            "port_order": list(ports),
+            "params": dict(params),
+        }
+        for language, implementation, path in libraries
+    ]
+    for name, side in ports.items():
+        x, y, orientation = SCHEMATIC_SIDES[side]
+        s.create_port(
+            name=name, cross_section="metal1_routing", x=x, y=y, orientation=orientation
+        )
+    return s

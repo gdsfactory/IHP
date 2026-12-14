@@ -6,8 +6,7 @@ from gdsfactory import Component
 from kfactory.schematic import DSchematic
 
 from ..config import PATH
-
-_XS = "metal1_routing"
+from .geometry import schematic_for_device
 
 _PIN_LAYERS = {
     "Metal1pin": "Metal1drawing",
@@ -15,40 +14,14 @@ _PIN_LAYERS = {
 }
 
 
-def _esd_diode_schematic(model_name: str, m: int = 1) -> DSchematic:
+def schematic_for_esd_diode(model_name: str, m: int = 1) -> DSchematic:
     """Shared schematic for ESD diode cells."""
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "VDD", "side": "top", "type": "electric"},
-        {"name": "VSS", "side": "bottom", "type": "electric"},
-        {"name": "PAD", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": model_name,
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/sg13g2_esd.lib",
-            "sections": [],
-            "port_order": ["VDD", "PAD", "VSS"],
-            "params": {"m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": model_name,
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/sg13g2_esd.lib",
-            "sections": [],
-            "port_order": ["VDD", "PAD", "VSS"],
-            "params": {"m": "m"},
-        },
-    ]
-    s.create_port(name="VDD", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="PAD", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="VSS", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model=model_name,
+        library="sg13g2_esd.lib",
+        ports={"VDD": "top", "PAD": "right", "VSS": "bottom"},
+        params={"m": "m"},
+    )
 
 
 def _esd_diode(name: str) -> Component:
@@ -98,19 +71,19 @@ def _esd_diode(name: str) -> Component:
 
 
 def diodevdd_2kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevdd_2kv", m)
+    return schematic_for_esd_diode("diodevdd_2kv", m)
 
 
 def diodevdd_4kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevdd_4kv", m)
+    return schematic_for_esd_diode("diodevdd_4kv", m)
 
 
 def diodevss_2kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevss_2kv", m)
+    return schematic_for_esd_diode("diodevss_2kv", m)
 
 
 def diodevss_4kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevss_4kv", m)
+    return schematic_for_esd_diode("diodevss_4kv", m)
 
 
 @gf.cell(schematic_function=diodevdd_2kv_schematic, tags=["IHP", "esd", "diode"])

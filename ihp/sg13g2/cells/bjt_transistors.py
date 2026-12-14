@@ -7,10 +7,8 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.geometry import GridFix
+from ihp.sg13g2.cells.geometry import GridFix, schematic_for_device
 from ihp.sg13g2.tech import TECH as _TECH
-
-_XS = "metal1_routing"
 
 
 def _snap_width_to_grid(width_um: float) -> float:
@@ -42,50 +40,18 @@ def npn13G2_schematic(
     CMetY1: float = 0,
     CMetY2: float = 0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "npn13G2",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "Nx": "Nx",
-                "Ny": "Ny",
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
+    return schematic_for_device(
+        model="npn13G2",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom", "BN": "top"},
+        params={
+            "Nx": "Nx",
+            "Ny": "Ny",
+            "we": "emitter_width * 1e-6",
+            "le": "emitter_length * 1e-6",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "npn13G2",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "Nx": "Nx",
-                "Ny": "Ny",
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+    )
 
 
 @gf.cell(schematic_function=npn13G2_schematic, tags=["IHP", "bjt", "npn"])
@@ -720,46 +686,13 @@ def npn13G2L_schematic(
     emitter_width: float = 0.07,
     Nx: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "npn13G2l",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "npn13G2l",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+    return schematic_for_device(
+        model="npn13G2l",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom", "BN": "top"},
+        params={"we": "emitter_width * 1e-6", "le": "emitter_length * 1e-6"},
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+    )
 
 
 @gf.cell(schematic_function=npn13G2L_schematic, tags=["IHP", "bjt", "npn"])
@@ -1322,46 +1255,13 @@ def npn13G2V_schematic(
     emitter_width: float = 0.12,
     Nx: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "npn13G2v",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "npn13G2v",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+    return schematic_for_device(
+        model="npn13G2v",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom", "BN": "top"},
+        params={"we": "emitter_width * 1e-6", "le": "emitter_length * 1e-6"},
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+    )
 
 
 @gf.cell(schematic_function=npn13G2V_schematic, tags=["IHP", "bjt", "npn"])
@@ -2008,39 +1908,14 @@ def contactArray(
 
 
 def pnpMPA_schematic(length: float = 2, width: float = 0.7) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "pnp"
-    s.info["ports"] = [
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "pnpMPA",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E"],
-            "params": {},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "pnpMPA",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E"],
-            "params": {},
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="pnpMPA",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom"},
+        params={},
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+        symbol="pnp",
+    )
 
 
 @gf.cell(schematic_function=pnpMPA_schematic, tags=["IHP", "bjt", "pnp"])

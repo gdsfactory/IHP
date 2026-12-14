@@ -6,9 +6,8 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
+from ihp.sg13g2.cells.geometry import schematic_for_device
 from ihp.sg13g2.tech import TECH as _TECH
-
-_XS = "metal1_routing"
 
 
 def add_rect(
@@ -30,38 +29,13 @@ def rsil_schematic(
     dx: float = 0.5,
     resistance: float | None = None,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-        {"name": "BN", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "rsil",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "rsil",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="rsil",
+        library="cornerRES.lib",
+        ports={"P1": "top", "P2": "bottom", "BN": "right"},
+        params={"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rsil_schematic, tags=["IHP", "resistor", "silicided"])
@@ -250,38 +224,13 @@ def rppd_schematic(
     dx: float = 0.5,
     resistance: float | None = None,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-        {"name": "BN", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "rppd",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "rppd",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="rppd",
+        library="cornerRES.lib",
+        ports={"P1": "top", "P2": "bottom", "BN": "right"},
+        params={"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rppd_schematic, tags=["IHP", "resistor", "unsilicided"])
@@ -484,38 +433,13 @@ def rhigh_schematic(
     dx: float = 0.5,
     resistance: float | None = None,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-        {"name": "BN", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "rhigh",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "rhigh",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="rhigh",
+        library="cornerRES.lib",
+        ports={"P1": "top", "P2": "bottom", "BN": "right"},
+        params={"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rhigh_schematic, tags=["IHP", "resistor", "high-r"])

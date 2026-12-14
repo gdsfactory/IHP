@@ -12,10 +12,9 @@ from ihp.sg13g2.cells.geometry import (
     add_device_guard_ring,
     add_pin_port,
     fix,
+    schematic_for_device,
 )
 from ihp.sg13g2.tech import TECH
-
-_XS = "metal1_routing"
 
 
 def DrawContArray(
@@ -101,36 +100,13 @@ def dantenna_schematic(
     guardRingType: Literal["none", "psub"] = "none",
     guardRingDistance: float = 1.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "1", "side": "top", "type": "electric"},
-        {"name": "2", "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "dantenna",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["1", "2"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "dantenna",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["1", "2"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-    ]
-    s.create_port(name="1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="2", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="dantenna",
+        library="cornerDIO.lib",
+        ports={"1": "top", "2": "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6"},
+        sections=["dio_tt", "dio_ss", "dio_ff"],
+    )
 
 
 @gf.cell(schematic_function=dantenna_schematic, tags=["IHP", "diode", "antenna"])
@@ -245,36 +221,13 @@ def dpantenna_schematic(
     guardRingType: Literal["none", "nwell"] = "none",
     guardRingDistance: float = 1.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "1", "side": "top", "type": "electric"},
-        {"name": "2", "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "dpantenna",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["1", "2"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "dpantenna",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["1", "2"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-    ]
-    s.create_port(name="1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="2", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="dpantenna",
+        library="cornerDIO.lib",
+        ports={"1": "top", "2": "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6"},
+        sections=["dio_tt", "dio_ss", "dio_ff"],
+    )
 
 
 @gf.cell(schematic_function=dpantenna_schematic, tags=["IHP", "diode", "antenna"])

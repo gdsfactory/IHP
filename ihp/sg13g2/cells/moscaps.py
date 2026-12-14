@@ -3,9 +3,13 @@
 import gdsfactory as gf
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.geometry import GridFix, add_box, add_pin_port, contact_array
-
-_XS = "metal1_routing"
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_pin_port,
+    contact_array,
+    schematic_for_device,
+)
 
 # Upstream rule values used by both MOS capacitors.
 CONT = 0.16  # Cnt_a
@@ -27,26 +31,14 @@ MOSCAP_MIN, MOSCAP_MAX = 1.0, 30.0
 
 
 def schematic_for_moscap(name: str, bulk: str) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "G", "side": "top", "type": "electric"},
-        {"name": bulk, "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": f"sg13_{name}",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSCAP.lib",
-            "sections": ["moscap_tt"],
-            "port_order": ["G", bulk],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-    ]
-    s.create_port(name="G", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name=bulk, cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model=f"sg13_{name}",
+        library="cornerMOSCAP.lib",
+        ports={"G": "top", bulk: "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6"},
+        sections=["moscap_tt"],
+        vacask=False,
+    )
 
 
 def moscap_n_schematic(width: float = 1.0, length: float = 1.0) -> DSchematic:

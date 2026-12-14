@@ -9,53 +9,30 @@ from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from kfactory.schematic import DSchematic
 
+from ihp.sg13g2.cells.geometry import schematic_for_device
+
 from ..config import PATH
 from .geometry import GridFix as tog
 from .geometry import add_box, add_polygon, contact_array
 
-_XS = "metal1_routing"
+BONDPAD_SHAPES = {"octagon": 0, "square": 1, "circle": 2}  # model ``shape`` codes
 
 
 def bondpad_schematic(
     shape: Literal["octagon", "square", "circle"] = "octagon",
     diameter: float = 80.0,
 ) -> DSchematic:
-    _shape_map = {"octagon": 0, "square": 1, "circle": 2}
-    s = DSchematic()
-    s.info["symbol"] = "pad"
-    s.info["ports"] = [{"name": "PAD", "side": "top", "type": "electric"}]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "bondpad",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/sg13g2_bondpad.lib",
-            "sections": [],
-            "port_order": ["PAD"],
-            "params": {
-                "size": "diameter * 1e-6",
-                "shape": str(_shape_map[shape]),
-                "padtype": "0",
-            },
+    return schematic_for_device(
+        model="bondpad",
+        library="sg13g2_bondpad.lib",
+        ports={"PAD": "top"},
+        params={
+            "size": "diameter * 1e-6",
+            "shape": str(BONDPAD_SHAPES[shape]),
+            "padtype": "0",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "bondpad",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/sg13g2_bondpad.lib",
-            "sections": [],
-            "port_order": ["PAD"],
-            "params": {
-                "size": "diameter * 1e-6",
-                "shape": str(_shape_map[shape]),
-                "padtype": "0",
-            },
-        },
-    ]
-    s.create_port(name="PAD", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+        symbol="pad",
+    )
 
 
 # Upstream sg13g2_tech.json rules used by the bondpad PyCell.

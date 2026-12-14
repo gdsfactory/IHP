@@ -9,9 +9,8 @@ from ihp.sg13g2.cells.geometry import (
     add_pin_port,
     build_cont,
     metal_cont,
+    schematic_for_device,
 )
-
-_XS = "metal1_routing"
 
 
 def schottky_nbl1_schematic(
@@ -20,44 +19,13 @@ def schottky_nbl1_schematic(
     Nx: int = 1,
     Ny: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "PLUS", "side": "top", "type": "electric"},
-        {"name": "MINUS", "side": "bottom", "type": "electric"},
-        {"name": "TIE", "side": "left", "type": "electric"},
-    ]
-    params = {
-        "w": "width * 1e-6",
-        "l": "length * 1e-6",
-        "Nx": "Nx",
-        "Ny": "Ny",
-    }
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "schottky_nbl1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["PLUS", "MINUS", "TIE"],
-            "params": params,
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "schottky_nbl1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["PLUS", "MINUS", "TIE"],
-            "params": params,
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="MINUS", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="TIE", cross_section=_XS, x=-1, y=0, orientation=180)
-    return s
+    return schematic_for_device(
+        model="schottky_nbl1",
+        library="cornerDIO.lib",
+        ports={"PLUS": "top", "MINUS": "bottom", "TIE": "left"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "Nx": "Nx", "Ny": "Ny"},
+        sections=["dio_tt", "dio_ss", "dio_ff"],
+    )
 
 
 @gf.cell(schematic_function=schottky_nbl1_schematic, tags=["IHP", "diode", "schottky"])

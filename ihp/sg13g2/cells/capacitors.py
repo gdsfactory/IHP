@@ -12,10 +12,13 @@ from kfactory.schematic import DSchematic
 
 from ihp.sg13g2 import tech
 from ihp.sg13g2.cells.bjt_transistors import contactArray
-from ihp.sg13g2.cells.geometry import GridFix, add_box, add_pin_port
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_pin_port,
+    schematic_for_device,
+)
 from ihp.sg13g2.tech import CbCapCalc
-
-_XS = "metal1_routing"
 
 
 def snap_to_grid(p, grid: float = 0.005):
@@ -38,33 +41,20 @@ def mom_check_metals(name: str, mmin: int, mmax: int) -> int:
 
 
 def schematic_for_mom(model: str, params: dict[str, str]) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "PLUS", "side": "left", "type": "electric"},
-        {"name": "MINUS", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": model,
-            "spice_type": "SUBCKT",
-            "library": f"ihp/sg13g2/models/spice/ngspice/{model}.lib",
-            "sections": [],
-            "port_order": ["PLUS", "MINUS"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "mmin": "mmin",
-                "mmax": "mmax",
-                "subblock": "int(subblock)",
-            }
-            | params,
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="MINUS", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model=model,
+        library=f"{model}.lib",
+        ports={"PLUS": "left", "MINUS": "right"},
+        params={
+            "w": "width * 1e-6",
+            "l": "length * 1e-6",
+            "mmin": "mmin",
+            "mmax": "mmax",
+            "subblock": "int(subblock)",
+        }
+        | params,
+        vacask=False,
+    )
 
 
 def cmomi_schematic(
@@ -570,36 +560,13 @@ def cmim_schematic(
     length: float = 6.0,
     m: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "MINUS", "side": "left", "type": "electric"},
-        {"name": "PLUS", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "cap_cmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "cap_cmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
-    return s
+    return schematic_for_device(
+        model="cap_cmim",
+        library="cornerCAP.lib",
+        ports={"PLUS": "right", "MINUS": "left"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
+        sections=["cap_typ", "cap_bcs", "cap_wcs"],
+    )
 
 
 @gf.cell(schematic_function=cmim_schematic, tags=["IHP", "capacitor", "mim"])
@@ -694,46 +661,13 @@ def rfcmim_schematic(
     length: float = 7.0,
     wfeed: float = 2.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "bottom", "type": "electric"},
-        {"name": "MINUS", "side": "left", "type": "electric"},
-        {"name": "PLUS", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "cap_rfcmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS", "BN"],
-            "params": {
-                "l": "length * 1e-6",
-                "w": "width * 1e-6",
-                "wfeed": "wfeed * 1e-6",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "cap_rfcmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS", "BN"],
-            "params": {
-                "l": "length * 1e-6",
-                "w": "width * 1e-6",
-                "wfeed": "wfeed * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="cap_rfcmim",
+        library="cornerCAP.lib",
+        ports={"PLUS": "right", "MINUS": "left", "BN": "bottom"},
+        params={"l": "length * 1e-6", "w": "width * 1e-6", "wfeed": "wfeed * 1e-6"},
+        sections=["cap_typ", "cap_bcs", "cap_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rfcmim_schematic, tags=["IHP", "capacitor", "mim", "rf"])

@@ -14,11 +14,11 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
+from ihp.sg13g2.cells.geometry import schematic_for_device
+
 from ..tech import TECH
 from .fet_transistors import _add_rect, _even_dbu
 from .geometry import GridFix
-
-_XS = "metal1_routing"
 
 
 # ---------------------------------------------------------------------------
@@ -907,53 +907,20 @@ def rfnmos_schematic(
     gat_ring: bool = True,
     guard_ring: str = "Yes",
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "nmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_lv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
+    return schematic_for_device(
+        model="sg13_lv_nmos",
+        library="cornerMOSlv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={
+            "w": "width * 1e-6",
+            "l": "length * 1e-6",
+            "ng": "nf",
+            "m": "m",
+            "rfmode": "1",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_lv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="nmos",
+    )
 
 
 @gf.cell(schematic_function=rfnmos_schematic, tags=["IHP", "mos", "lv", "rf"])
@@ -1024,53 +991,20 @@ def rfpmos_schematic(
     gat_ring: bool = True,
     guard_ring: str = "Yes",
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "pmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_lv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
+    return schematic_for_device(
+        model="sg13_lv_pmos",
+        library="cornerMOSlv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={
+            "w": "width * 1e-6",
+            "l": "length * 1e-6",
+            "ng": "nf",
+            "m": "m",
+            "rfmode": "1",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_lv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="pmos",
+    )
 
 
 @gf.cell(schematic_function=rfpmos_schematic, tags=["IHP", "mos", "lv", "rf"])
@@ -1141,53 +1075,20 @@ def rfnmos_hv_schematic(
     gat_ring: bool = True,
     guard_ring: str = "Yes",
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "nmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_hv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
+    return schematic_for_device(
+        model="sg13_hv_nmos",
+        library="cornerMOShv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={
+            "w": "width * 1e-6",
+            "l": "length * 1e-6",
+            "ng": "nf",
+            "m": "m",
+            "rfmode": "1",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_hv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="nmos",
+    )
 
 
 @gf.cell(schematic_function=rfnmos_hv_schematic, tags=["IHP", "mos", "hv", "rf"])
@@ -1258,53 +1159,20 @@ def rfpmos_hv_schematic(
     gat_ring: bool = True,
     guard_ring: str = "Yes",
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "pmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_hv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
+    return schematic_for_device(
+        model="sg13_hv_pmos",
+        library="cornerMOShv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={
+            "w": "width * 1e-6",
+            "l": "length * 1e-6",
+            "ng": "nf",
+            "m": "m",
+            "rfmode": "1",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_hv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-                "rfmode": "1",
-            },
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="pmos",
+    )
 
 
 @gf.cell(schematic_function=rfpmos_hv_schematic, tags=["IHP", "mos", "hv", "rf"])
