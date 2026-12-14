@@ -117,14 +117,17 @@ def cell_function(name: str, tags: list[str], doc: str, call: str) -> str:
     )
 
 
-def module(docstring: str, constant: str, metals: tuple[str, ...], body: str) -> str:
+def module(
+    docstring: str, constant: str, metals: tuple[str, ...], layout: str, body: str
+) -> str:
     """Return the source of one generated module."""
     return (
         f'{HEADER}\n"""{docstring}"""\n\n'
         "import gdsfactory as gf\n\n"
         "from ihp.common import fixed\n\n"
         "from ..config import PATH\n\n"
-        f"{constant} = {metals!r}\n" + body
+        f"{constant} = {metals!r}\n"
+        f"{layout}\n" + body
     )
 
 
@@ -134,70 +137,42 @@ def generate(flavour: str) -> list[Path]:
     gds = REPO / "ihp" / flavour / "gds"
     out = REPO / "ihp" / flavour / "cells"
     title = flavour.upper()
-    files: dict[str, str] = {}
-
-    oas = f"{flavour}_stdcell.oas"
-    files["stdcells.py"] = module(
-        f"{title} standard cells.",
-        "STDCELL_METALS",
-        ("Metal1",),
-        "".join(
-            cell_function(
-                name,
-                ["IHP", "stdcell", stdcell_family(flavour, name)],
-                f"Returns {name} standard cell.",
-                f'fixed.import_fixed(PATH.gds / "{oas}", "{name}", STDCELL_METALS)',
-            )
-            for name in top_cells(gds / oas)
-        ),
-    )
-
-    oas = f"{flavour}_io.oas"
-    files["io.py"] = module(
-        f"{title} IO cells and pads.",
-        "IO_METALS",
-        metals,
-        "".join(
-            cell_function(
-                name,
-                ["IHP", "io"],
-                f"Returns {name} IO cell.",
-                f'fixed.import_fixed(PATH.gds / "{oas}", "{name}", IO_METALS)',
-            )
-            for name in top_cells(gds / oas)
-        ),
-    )
-
+    # (module, docstring, metals constant, metals, tag, what, layout file)
+    modules = [
+        ("stdcells", "standard cells", "STDCELL", ("Metal1",), "stdcell", "standard cell", f"{flavour}_stdcell.oas"),
+        ("io", "IO cells and pads", "IO", metals, "io", "IO cell", f"{flavour}_io.oas"),
+    ]  # fmt: skip
     if flavour == "sg13g2":
-        oas = f"{flavour}_pr.oas"
-        files["pr.py"] = module(
-            f"{title} fixed primitive cells without an upstream PyCell.",
-            "PR_METALS",
-            metals,
-            "".join(
-                cell_function(
-                    name,
-                    ["IHP", "pr"],
-                    f"Returns {name} fixed cell.",
-                    f'fixed.import_fixed(PATH.gds / "{oas}", "{name}", PR_METALS)',
-                )
-                for name in pr_cells(flavour)
-            ),
-        )
-        files["sram.py"] = module(
-            f"{title} SRAM macros.",
-            "SRAM_METALS",
-            metals,
-            "".join(
-                cell_function(
-                    name,
-                    ["IHP", "sram"],
-                    f"Returns {name} SRAM macro.",
-                    f'fixed.import_fixed(PATH.gds / "sram" / "{path.name}", "{name}", SRAM_METALS)',
-                )
+        modules += [
+            ("pr", "fixed primitive cells without an upstream PyCell", "PR", metals, "pr", "fixed cell", f"{flavour}_pr.oas"),
+            ("sram", "SRAM macros", "SRAM", metals, "sram", "SRAM macro", None),
+        ]  # fmt: skip
+
+    files: dict[str, str] = {}
+    for stem, doc, prefix, cell_metals, tag, what, oas in modules:
+        constant = f"{prefix}_METALS"
+        if oas:  # one layout: LAYOUT = PATH.gds / "<file>"
+            layout = f'LAYOUT = PATH.gds / "{oas}"'
+            names = pr_cells(flavour) if stem == "pr" else top_cells(gds / oas)
+            cells = [(name, "LAYOUT") for name in names]
+        else:  # one layout per SRAM macro under SRAM = PATH.gds / "sram"
+            layout = 'SRAM = PATH.gds / "sram"'
+            cells = [
+                (name, f'SRAM / "{path.name}"')
                 for path in sorted((gds / "sram").glob("*.oas"))
                 for name in top_cells(path)
-            ),
+            ]
+        body = "".join(
+            cell_function(
+                name,
+                ["IHP", tag, stdcell_family(flavour, name)] if stem == "stdcells" else ["IHP", tag],
+                f"Returns {name} {what}.",
+                f'fixed.import_fixed({path}, "{name}", {constant})',
+            )
+            for name, path in cells
+        )  # fmt: skip
+        files[f"{stem}.py"] = module(
+            f"{title} {doc}.", constant, cell_metals, layout, body
         )
 
     paths = []

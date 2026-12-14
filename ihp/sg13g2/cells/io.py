@@ -8,167 +8,136 @@ from ihp.common import fixed
 from ..config import PATH
 
 IO_METALS = ("Metal1", "Metal2", "Metal3", "Metal4", "Metal5", "TopMetal1", "TopMetal2")
+LAYOUT = PATH.gds / "sg13g2_io.oas"
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Corner() -> gf.Component:
     """Returns sg13g2_Corner IO cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_io.oas", "sg13g2_Corner", IO_METALS)
+    return fixed.import_fixed(LAYOUT, "sg13g2_Corner", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Filler1000() -> gf.Component:
     """Returns sg13g2_Filler1000 IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_Filler1000", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_Filler1000", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Filler10000() -> gf.Component:
     """Returns sg13g2_Filler10000 IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_Filler10000", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_Filler10000", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Filler200() -> gf.Component:
     """Returns sg13g2_Filler200 IO cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_io.oas", "sg13g2_Filler200", IO_METALS)
+    return fixed.import_fixed(LAYOUT, "sg13g2_Filler200", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Filler2000() -> gf.Component:
     """Returns sg13g2_Filler2000 IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_Filler2000", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_Filler2000", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Filler400() -> gf.Component:
     """Returns sg13g2_Filler400 IO cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_io.oas", "sg13g2_Filler400", IO_METALS)
+    return fixed.import_fixed(LAYOUT, "sg13g2_Filler400", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_Filler4000() -> gf.Component:
     """Returns sg13g2_Filler4000 IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_Filler4000", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_Filler4000", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadAnalog() -> gf.Component:
     """Returns sg13g2_IOPadAnalog IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadAnalog", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadAnalog", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadIOVdd() -> gf.Component:
     """Returns sg13g2_IOPadIOVdd IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadIOVdd", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadIOVdd", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadIOVss() -> gf.Component:
     """Returns sg13g2_IOPadIOVss IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadIOVss", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadIOVss", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadIn() -> gf.Component:
     """Returns sg13g2_IOPadIn IO cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadIn", IO_METALS)
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadIn", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadInOut16mA() -> gf.Component:
     """Returns sg13g2_IOPadInOut16mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadInOut16mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadInOut16mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadInOut30mA() -> gf.Component:
     """Returns sg13g2_IOPadInOut30mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadInOut30mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadInOut30mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadInOut4mA() -> gf.Component:
     """Returns sg13g2_IOPadInOut4mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadInOut4mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadInOut4mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadOut16mA() -> gf.Component:
     """Returns sg13g2_IOPadOut16mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadOut16mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadOut16mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadOut30mA() -> gf.Component:
     """Returns sg13g2_IOPadOut30mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadOut30mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadOut30mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadOut4mA() -> gf.Component:
     """Returns sg13g2_IOPadOut4mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadOut4mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadOut4mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadTriOut16mA() -> gf.Component:
     """Returns sg13g2_IOPadTriOut16mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadTriOut16mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadTriOut16mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadTriOut30mA() -> gf.Component:
     """Returns sg13g2_IOPadTriOut30mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadTriOut30mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadTriOut30mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadTriOut4mA() -> gf.Component:
     """Returns sg13g2_IOPadTriOut4mA IO cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadTriOut4mA", IO_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadTriOut4mA", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadVdd() -> gf.Component:
     """Returns sg13g2_IOPadVdd IO cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadVdd", IO_METALS)
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadVdd", IO_METALS)
 
 
 @gf.cell(tags=["IHP", "io"])
 def sg13g2_IOPadVss() -> gf.Component:
     """Returns sg13g2_IOPadVss IO cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_io.oas", "sg13g2_IOPadVss", IO_METALS)
+    return fixed.import_fixed(LAYOUT, "sg13g2_IOPadVss", IO_METALS)

@@ -8,675 +8,508 @@ from ihp.common import fixed
 from ..config import PATH
 
 STDCELL_METALS = ("Metal1",)
+LAYOUT = PATH.gds / "sg13cmos5l_stdcell.oas"
 
 
 @gf.cell(tags=["IHP", "stdcell", "aoi"])
 def sg13cmos5l_a21o_1() -> gf.Component:
     """Returns sg13cmos5l_a21o_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_a21o_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_a21o_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "aoi"])
 def sg13cmos5l_a21o_2() -> gf.Component:
     """Returns sg13cmos5l_a21o_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_a21o_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_a21o_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "aoi"])
 def sg13cmos5l_a21oi_1() -> gf.Component:
     """Returns sg13cmos5l_a21oi_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_a21oi_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_a21oi_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "aoi"])
 def sg13cmos5l_a21oi_2() -> gf.Component:
     """Returns sg13cmos5l_a21oi_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_a21oi_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_a21oi_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "aoi"])
 def sg13cmos5l_a221oi_1() -> gf.Component:
     """Returns sg13cmos5l_a221oi_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_a221oi_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_a221oi_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "aoi"])
 def sg13cmos5l_a22oi_1() -> gf.Component:
     """Returns sg13cmos5l_a22oi_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_a22oi_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_a22oi_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "and"])
 def sg13cmos5l_and2_1() -> gf.Component:
     """Returns sg13cmos5l_and2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_and2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_and2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "and"])
 def sg13cmos5l_and2_2() -> gf.Component:
     """Returns sg13cmos5l_and2_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_and2_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_and2_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "and"])
 def sg13cmos5l_and3_1() -> gf.Component:
     """Returns sg13cmos5l_and3_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_and3_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_and3_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "and"])
 def sg13cmos5l_and3_2() -> gf.Component:
     """Returns sg13cmos5l_and3_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_and3_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_and3_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "and"])
 def sg13cmos5l_and4_1() -> gf.Component:
     """Returns sg13cmos5l_and4_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_and4_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_and4_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "and"])
 def sg13cmos5l_and4_2() -> gf.Component:
     """Returns sg13cmos5l_and4_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_and4_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_and4_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "antenna"])
 def sg13cmos5l_antennanp() -> gf.Component:
     """Returns sg13cmos5l_antennanp standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_antennanp", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_antennanp", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "buf"])
 def sg13cmos5l_buf_1() -> gf.Component:
     """Returns sg13cmos5l_buf_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_buf_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_buf_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "buf"])
 def sg13cmos5l_buf_16() -> gf.Component:
     """Returns sg13cmos5l_buf_16 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_buf_16", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_buf_16", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "buf"])
 def sg13cmos5l_buf_2() -> gf.Component:
     """Returns sg13cmos5l_buf_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_buf_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_buf_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "buf"])
 def sg13cmos5l_buf_4() -> gf.Component:
     """Returns sg13cmos5l_buf_4 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_buf_4", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_buf_4", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "buf"])
 def sg13cmos5l_buf_8() -> gf.Component:
     """Returns sg13cmos5l_buf_8 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_buf_8", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_buf_8", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "decap"])
 def sg13cmos5l_decap_4() -> gf.Component:
     """Returns sg13cmos5l_decap_4 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_decap_4", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_decap_4", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "decap"])
 def sg13cmos5l_decap_8() -> gf.Component:
     """Returns sg13cmos5l_decap_8 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_decap_8", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_decap_8", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "dff"])
 def sg13cmos5l_dfrbp_1() -> gf.Component:
     """Returns sg13cmos5l_dfrbp_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dfrbp_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dfrbp_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "dff"])
 def sg13cmos5l_dfrbp_2() -> gf.Component:
     """Returns sg13cmos5l_dfrbp_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dfrbp_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dfrbp_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "dff"])
 def sg13cmos5l_dfrbpq_1() -> gf.Component:
     """Returns sg13cmos5l_dfrbpq_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dfrbpq_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dfrbpq_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "dff"])
 def sg13cmos5l_dfrbpq_2() -> gf.Component:
     """Returns sg13cmos5l_dfrbpq_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dfrbpq_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dfrbpq_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "latch"])
 def sg13cmos5l_dlhq_1() -> gf.Component:
     """Returns sg13cmos5l_dlhq_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dlhq_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dlhq_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "latch"])
 def sg13cmos5l_dlhr_1() -> gf.Component:
     """Returns sg13cmos5l_dlhr_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dlhr_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dlhr_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "latch"])
 def sg13cmos5l_dlhrq_1() -> gf.Component:
     """Returns sg13cmos5l_dlhrq_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dlhrq_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dlhrq_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "latch"])
 def sg13cmos5l_dllr_1() -> gf.Component:
     """Returns sg13cmos5l_dllr_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dllr_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dllr_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "latch"])
 def sg13cmos5l_dllrq_1() -> gf.Component:
     """Returns sg13cmos5l_dllrq_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dllrq_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dllrq_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "delay"])
 def sg13cmos5l_dlygate4sd1_1() -> gf.Component:
     """Returns sg13cmos5l_dlygate4sd1_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dlygate4sd1_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dlygate4sd1_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "delay"])
 def sg13cmos5l_dlygate4sd2_1() -> gf.Component:
     """Returns sg13cmos5l_dlygate4sd2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dlygate4sd2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dlygate4sd2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "delay"])
 def sg13cmos5l_dlygate4sd3_1() -> gf.Component:
     """Returns sg13cmos5l_dlygate4sd3_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_dlygate4sd3_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_dlygate4sd3_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "tribuf"])
 def sg13cmos5l_ebufn_2() -> gf.Component:
     """Returns sg13cmos5l_ebufn_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_ebufn_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_ebufn_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "tribuf"])
 def sg13cmos5l_ebufn_4() -> gf.Component:
     """Returns sg13cmos5l_ebufn_4 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_ebufn_4", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_ebufn_4", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "tribuf"])
 def sg13cmos5l_ebufn_8() -> gf.Component:
     """Returns sg13cmos5l_ebufn_8 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_ebufn_8", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_ebufn_8", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "triinv"])
 def sg13cmos5l_einvn_2() -> gf.Component:
     """Returns sg13cmos5l_einvn_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_einvn_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_einvn_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "triinv"])
 def sg13cmos5l_einvn_4() -> gf.Component:
     """Returns sg13cmos5l_einvn_4 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_einvn_4", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_einvn_4", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "triinv"])
 def sg13cmos5l_einvn_8() -> gf.Component:
     """Returns sg13cmos5l_einvn_8 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_einvn_8", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_einvn_8", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "fill"])
 def sg13cmos5l_fill_1() -> gf.Component:
     """Returns sg13cmos5l_fill_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_fill_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_fill_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "fill"])
 def sg13cmos5l_fill_2() -> gf.Component:
     """Returns sg13cmos5l_fill_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_fill_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_fill_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "fill"])
 def sg13cmos5l_fill_4() -> gf.Component:
     """Returns sg13cmos5l_fill_4 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_fill_4", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_fill_4", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "fill"])
 def sg13cmos5l_fill_8() -> gf.Component:
     """Returns sg13cmos5l_fill_8 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_fill_8", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_fill_8", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "inv"])
 def sg13cmos5l_inv_1() -> gf.Component:
     """Returns sg13cmos5l_inv_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_inv_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_inv_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "inv"])
 def sg13cmos5l_inv_16() -> gf.Component:
     """Returns sg13cmos5l_inv_16 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_inv_16", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_inv_16", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "inv"])
 def sg13cmos5l_inv_2() -> gf.Component:
     """Returns sg13cmos5l_inv_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_inv_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_inv_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "inv"])
 def sg13cmos5l_inv_4() -> gf.Component:
     """Returns sg13cmos5l_inv_4 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_inv_4", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_inv_4", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "inv"])
 def sg13cmos5l_inv_8() -> gf.Component:
     """Returns sg13cmos5l_inv_8 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_inv_8", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_inv_8", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "icg"])
 def sg13cmos5l_lgcp_1() -> gf.Component:
     """Returns sg13cmos5l_lgcp_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_lgcp_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_lgcp_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "mux"])
 def sg13cmos5l_mux2_1() -> gf.Component:
     """Returns sg13cmos5l_mux2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_mux2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_mux2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "mux"])
 def sg13cmos5l_mux2_2() -> gf.Component:
     """Returns sg13cmos5l_mux2_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_mux2_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_mux2_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "mux"])
 def sg13cmos5l_mux4_1() -> gf.Component:
     """Returns sg13cmos5l_mux4_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_mux4_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_mux4_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand2_1() -> gf.Component:
     """Returns sg13cmos5l_nand2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand2_2() -> gf.Component:
     """Returns sg13cmos5l_nand2_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand2_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand2_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand2b_1() -> gf.Component:
     """Returns sg13cmos5l_nand2b_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand2b_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand2b_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand2b_2() -> gf.Component:
     """Returns sg13cmos5l_nand2b_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand2b_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand2b_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand3_1() -> gf.Component:
     """Returns sg13cmos5l_nand3_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand3_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand3_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand3b_1() -> gf.Component:
     """Returns sg13cmos5l_nand3b_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand3b_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand3b_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nand"])
 def sg13cmos5l_nand4_1() -> gf.Component:
     """Returns sg13cmos5l_nand4_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nand4_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nand4_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor2_1() -> gf.Component:
     """Returns sg13cmos5l_nor2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor2_2() -> gf.Component:
     """Returns sg13cmos5l_nor2_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor2_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor2_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor2b_1() -> gf.Component:
     """Returns sg13cmos5l_nor2b_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor2b_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor2b_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor2b_2() -> gf.Component:
     """Returns sg13cmos5l_nor2b_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor2b_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor2b_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor3_1() -> gf.Component:
     """Returns sg13cmos5l_nor3_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor3_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor3_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor3_2() -> gf.Component:
     """Returns sg13cmos5l_nor3_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor3_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor3_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor4_1() -> gf.Component:
     """Returns sg13cmos5l_nor4_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor4_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor4_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "nor"])
 def sg13cmos5l_nor4_2() -> gf.Component:
     """Returns sg13cmos5l_nor4_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_nor4_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_nor4_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "oai"])
 def sg13cmos5l_o21ai_1() -> gf.Component:
     """Returns sg13cmos5l_o21ai_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_o21ai_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_o21ai_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "or"])
 def sg13cmos5l_or2_1() -> gf.Component:
     """Returns sg13cmos5l_or2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_or2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_or2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "or"])
 def sg13cmos5l_or2_2() -> gf.Component:
     """Returns sg13cmos5l_or2_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_or2_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_or2_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "or"])
 def sg13cmos5l_or3_1() -> gf.Component:
     """Returns sg13cmos5l_or3_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_or3_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_or3_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "or"])
 def sg13cmos5l_or3_2() -> gf.Component:
     """Returns sg13cmos5l_or3_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_or3_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_or3_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "or"])
 def sg13cmos5l_or4_1() -> gf.Component:
     """Returns sg13cmos5l_or4_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_or4_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_or4_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "or"])
 def sg13cmos5l_or4_2() -> gf.Component:
     """Returns sg13cmos5l_or4_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_or4_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_or4_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "sdff"])
 def sg13cmos5l_sdfbbp_1() -> gf.Component:
     """Returns sg13cmos5l_sdfbbp_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_sdfbbp_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_sdfbbp_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "sdff"])
 def sg13cmos5l_sdfrbp_1() -> gf.Component:
     """Returns sg13cmos5l_sdfrbp_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_sdfrbp_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_sdfrbp_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "sdff"])
 def sg13cmos5l_sdfrbp_2() -> gf.Component:
     """Returns sg13cmos5l_sdfrbp_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_sdfrbp_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_sdfrbp_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "sdff"])
 def sg13cmos5l_sdfrbpq_1() -> gf.Component:
     """Returns sg13cmos5l_sdfrbpq_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_sdfrbpq_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_sdfrbpq_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "sdff"])
 def sg13cmos5l_sdfrbpq_2() -> gf.Component:
     """Returns sg13cmos5l_sdfrbpq_2 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_sdfrbpq_2", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_sdfrbpq_2", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "sighold"])
 def sg13cmos5l_sighold() -> gf.Component:
     """Returns sg13cmos5l_sighold standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_sighold", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_sighold", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "icg"])
 def sg13cmos5l_slgcp_1() -> gf.Component:
     """Returns sg13cmos5l_slgcp_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_slgcp_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_slgcp_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "tie"])
 def sg13cmos5l_tiehi() -> gf.Component:
     """Returns sg13cmos5l_tiehi standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_tiehi", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_tiehi", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "tie"])
 def sg13cmos5l_tielo() -> gf.Component:
     """Returns sg13cmos5l_tielo standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_tielo", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_tielo", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "xor"])
 def sg13cmos5l_xnor2_1() -> gf.Component:
     """Returns sg13cmos5l_xnor2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_xnor2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_xnor2_1", STDCELL_METALS)
 
 
 @gf.cell(tags=["IHP", "stdcell", "xor"])
 def sg13cmos5l_xor2_1() -> gf.Component:
     """Returns sg13cmos5l_xor2_1 standard cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13cmos5l_stdcell.oas", "sg13cmos5l_xor2_1", STDCELL_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sg13cmos5l_xor2_1", STDCELL_METALS)

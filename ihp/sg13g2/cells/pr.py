@@ -8,77 +8,76 @@ from ihp.common import fixed
 from ..config import PATH
 
 PR_METALS = ("Metal1", "Metal2", "Metal3", "Metal4", "Metal5", "TopMetal1", "TopMetal2")
+LAYOUT = PATH.gds / "sg13g2_pr.oas"
 
 
 @gf.cell(tags=["IHP", "pr"])
 def L2_IND_LVS() -> gf.Component:
     """Returns L2_IND_LVS fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "L2_IND_LVS", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "L2_IND_LVS", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def ViaStack() -> gf.Component:
     """Returns ViaStack fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "ViaStack", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "ViaStack", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def diffstbprobe() -> gf.Component:
     """Returns diffstbprobe fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "diffstbprobe", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "diffstbprobe", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def dummy1() -> gf.Component:
     """Returns dummy1 fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "dummy1", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "dummy1", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def iprobe() -> gf.Component:
     """Returns iprobe fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "iprobe", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "iprobe", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def lvsres() -> gf.Component:
     """Returns lvsres fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "lvsres", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "lvsres", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def nmoscl_2() -> gf.Component:
     """Returns nmoscl_2 fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "nmoscl_2", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "nmoscl_2", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def nmoscl_4() -> gf.Component:
     """Returns nmoscl_4 fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "nmoscl_4", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "nmoscl_4", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def ntap() -> gf.Component:
     """Returns ntap fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "ntap", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "ntap", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def ptap() -> gf.Component:
     """Returns ptap fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "ptap", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "ptap", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def scr1() -> gf.Component:
     """Returns scr1 fixed cell."""
-    return fixed.import_fixed(PATH.gds / "sg13g2_pr.oas", "scr1", PR_METALS)
+    return fixed.import_fixed(LAYOUT, "scr1", PR_METALS)
 
 
 @gf.cell(tags=["IHP", "pr"])
 def sealring_complete() -> gf.Component:
     """Returns sealring_complete fixed cell."""
-    return fixed.import_fixed(
-        PATH.gds / "sg13g2_pr.oas", "sealring_complete", PR_METALS
-    )
+    return fixed.import_fixed(LAYOUT, "sealring_complete", PR_METALS)
