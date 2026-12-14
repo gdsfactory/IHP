@@ -57,6 +57,11 @@ APIs (listed under *Changed*), and a second flavour joins SG13G2.
 - **via_stack**: `size=None` draws the upstream PyCell.
 - **tline family** (gdsfactory-only RF cells): the closed-form widths use the corrected stack heights.
 - The tech sealring limits follow upstream: width (X) ≤ 25000 µm, height (Y) ≤ 32000 µm.
+- Cell helpers: `add_metal1_port` is now `add_pin_port` (its `layer_metal1_pin` argument is `pin_layer`), and the
+  shared geometry helpers (`GridFix`, `add_box`, `add_guard_ring`, `add_device_guard_ring`, ...) moved from
+  `ihp.sg13g2.cells.antennas` to `ihp.sg13g2.cells.geometry` (`ihp.cells.<helper>` still resolves).
+- `ihp.common.stack.ItfConductor` no longer has the unused `wmin`/`smin` fields.
+- `tools.palace.config.palace_config` no longer takes `boundaries` or `output` (Palace writes to `postpro/`).
 
 ### Deprecated
 
