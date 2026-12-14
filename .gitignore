@@ -8,6 +8,8 @@ docs/index.md
 docs/palace_demo_cpw.md
 docs/palace_demo_microstrip.md
 docs/examples/
+docs/notebooks/*.md
+docs/notebooks/*_files/
 *.glb
 
 # Simulation outputs

@@ -60,7 +60,7 @@ gmsh:
 	sudo apt-get install -y python3-gmsh gmsh libglu1-mesa libxi-dev libxmu-dev libglu1-mesa-dev libosmesa6 libegl1
 
 docs-clean:
-	rm -rf docs/_build docs/palace_demo_cpw.md docs/palace_demo_microstrip.md docs/examples/
+	rm -rf docs/_build docs/palace_demo_cpw.md docs/palace_demo_microstrip.md docs/examples/ docs/notebooks/*.md docs/notebooks/*_files/
 
 mask:
 	python ubcpdk/samples/test_masks.py
@@ -84,6 +84,8 @@ notebooks:
 	for notebook in \
 		docs/palace_demo_cpw.ipynb \
 		docs/palace_demo_microstrip.ipynb \
+		docs/notebooks/die_showcase_sg13g2.ipynb \
+		docs/notebooks/die_showcase_sg13cmos5l.ipynb \
 		examples/design_examples/spice_to_yml/spice_to_yml.ipynb \
 		examples/design_examples/spice_and_gds_to_yml/spice_and_gds_to_yml.ipynb \
 		examples/design_examples/ihp_160g_lna/design_data/factory/lna_notebook.ipynb; do \
@@ -98,6 +100,11 @@ notebooks:
 		/tmp/ihp-notebooks/palace_demo_cpw.ipynb \
 		/tmp/ihp-notebooks/palace_demo_microstrip.ipynb
 	uv run python docs/hooks.py docs/palace_demo_cpw.md docs/palace_demo_microstrip.md
+	uv run --extra docs jupyter nbconvert --to markdown \
+		--output-dir docs/notebooks \
+		/tmp/ihp-notebooks/die_showcase_sg13g2.ipynb \
+		/tmp/ihp-notebooks/die_showcase_sg13cmos5l.ipynb
+	uv run python docs/hooks.py docs/notebooks/*.md
 	mkdir -p docs/examples
 	uv run --extra docs jupyter nbconvert --to markdown \
 		--output-dir docs/examples \

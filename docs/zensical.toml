@@ -10,7 +10,11 @@ nav = [
     { "Gap Analysis" = "gap_analysis.md" },
     { "Changelog" = "changelog.md" }
   ] },
-  { "Simulation" = [
+  { "Showcase" = [
+    { "SG13G2 die" = "notebooks/die_showcase_sg13g2.md" },
+    { "SG13CMOS5L die" = "notebooks/die_showcase_sg13cmos5l.md" }
+  ] },
+  { "EM simulation" = [
     { "Palace CPW Demo" = "palace_demo_cpw.md" },
     { "Palace Microstrip Demo" = "palace_demo_microstrip.md" }
   ] },
