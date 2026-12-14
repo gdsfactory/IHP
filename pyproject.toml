@@ -236,6 +236,6 @@ name = "gfp-private"
 url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple"
 
 [tool.uv.sources]
-gflvs = { index = "gfp-private" }
+gflvs = { git = "https://github.com/doplaydo/gflvs", branch = "feat/216-layer-table-and-pins" }
 gfschema = { index = "gfp-private" }
 oxymorph = { index = "gfp-private" }
