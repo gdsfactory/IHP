@@ -69,7 +69,7 @@ def test_read_itf(tmp_path):
     itf = read_itf(path)
     assert itf.technology == "demo"
     assert itf.conductors["M1"] == ItfConductor(
-        name="M1", thickness=0.4, rpsq=0.110, wmin=0.16, smin=0.18, layer_type=None
+        name="M1", thickness=0.4, rpsq=0.110, layer_type=None
     )
     assert itf.conductors["Act"].layer_type == "DIFFUSION"
     assert itf.dielectrics["fox"] == ItfDielectric(name="fox", thickness=0.3, er=3.95)

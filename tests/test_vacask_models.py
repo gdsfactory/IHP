@@ -2,7 +2,7 @@
 the shipped models actually compile + solve via ``vacask-bin``.
 
 These tests are independent of the Mosaic netlister selector (which has a bug
-that drops ``language="spectre"`` entries -- see ``test_vacask_op.py``). They
+that drops ``language="spectre"`` entries). They
 verify the per-cell dual NgSpice/VACASK entries, the generated common file, the
 absence of committed ``.osdi``, and -- end to end -- that a converted ``.lib``
 drives an operating-point solve with the Verilog-A sources compiled on the fly.

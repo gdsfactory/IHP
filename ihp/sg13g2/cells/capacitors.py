@@ -20,14 +20,6 @@ from ihp.sg13g2.cells.geometry import (
 )
 from ihp.sg13g2.tech import CbCapCalc
 
-
-def snap_to_grid(p, grid: float = 0.005):
-    return round(p / grid) * grid
-
-
-# TODO: snap dims to grid
-
-
 MOM_METALS = {m: f"Metal{m}" for m in range(1, 6)}
 MOM_VIAS = {v: f"Via{v}" for v in range(1, 5)}
 

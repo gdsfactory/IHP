@@ -52,8 +52,6 @@ class ItfConductor:
     name: str
     thickness: float
     rpsq: float | None
-    wmin: float | None
-    smin: float | None
     layer_type: str | None
 
 
@@ -137,8 +135,6 @@ def read_itf(path: Path | str) -> ItfStack:
                     name,
                     float(p["THICKNESS"]),
                     number("RPSQ"),
-                    number("WMIN"),
-                    number("SMIN"),
                     p.get("LAYER_TYPE"),
                 )
             )

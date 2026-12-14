@@ -1126,7 +1126,6 @@ em = [
     { name = "jaxfmm" },
     { name = "meshio" },
     { name = "pyvista" },
-    { name = "scikit-rf" },
 ]
 gdsfactoryplus = [
     { name = "gdsfactoryplus" },
@@ -1167,7 +1166,6 @@ requires-dist = [
     { name = "pytest-regressions", marker = "extra == 'dev'" },
     { name = "pyvista", marker = "extra == 'em'", specifier = ">=0.44" },
     { name = "scikit-rf", specifier = ">=1.0.0" },
-    { name = "scikit-rf", marker = "extra == 'em'", specifier = ">=1.0.0" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.0.40,<0.2.0" },
 ]
 provides-extras = ["dev", "docs", "em", "gdsfactoryplus"]

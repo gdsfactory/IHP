@@ -27,14 +27,9 @@ from ihp.sg13cmos5l import connectivity as pdk_connectivity
 from ihp.sg13g2.lvs.rules import (
     ANTENNA_TEMPLATES,
     ESD_TEMPLATES,
-    HBT_TEMPLATES,
-    INDUCTOR_TEMPLATES,
-    ISOLBOX_TEMPLATES,
-    MIM_TEMPLATES,
     MOSFET_TEMPLATES,
     PASSTHROUGH_TEMPLATES,
     RESISTOR_TEMPLATES,
-    SCHOTTKY_TEMPLATES,
     Activ,
     Metal4,
     NWell,
@@ -60,12 +55,6 @@ __all__ = [
     "label_ports",
 ]
 
-# SG13CMOS5L lacks these SG13G2 devices: their template groups stay off.
-ENABLE_HBT_TEMPLATES = False  # npn13G2/L/V
-ENABLE_MIM_TEMPLATES = False  # cmim, rfcmim
-ENABLE_INDUCTOR_TEMPLATES = False  # inductor2/3
-ENABLE_SCHOTTKY_TEMPLATES = False  # schottky_nbl1 and isolbox (both need nBuLay)
-
 # the pnpMPA/svaricap parameter extractors are SG13G2's: PARAMETER_EXTRACTORS is keyed by template name
 LAYER_CONNECTIVITY = tracer_connectivity(pdk_connectivity)
 
@@ -74,19 +63,17 @@ PNP_TEMPLATES = [pnp_template(pnp_emitter(NWell), Activ & NWell)]
 VARACTOR_TEMPLATES = [svaricap_template(nwell_ngate & ThickGateOx)]
 MOM_TEMPLATES = mom_templates(Metal4)
 
+# SG13CMOS5L has no HBT (npn13G2/L/V), MIM (cmim, rfcmim), inductor2/3 or
+# nBuLay (schottky_nbl1, isolbox): those SG13G2 template groups are left out.
 ENABLED_TEMPLATES: list[DeviceTemplate] = [
     *MOSFET_TEMPLATES,
-    *(HBT_TEMPLATES if ENABLE_HBT_TEMPLATES else []),
     *PNP_TEMPLATES,
     *RESISTOR_TEMPLATES,
-    *(MIM_TEMPLATES if ENABLE_MIM_TEMPLATES else []),
     *MOM_TEMPLATES,
     *VARACTOR_TEMPLATES,
     *ESD_TEMPLATES,
-    *(INDUCTOR_TEMPLATES if ENABLE_INDUCTOR_TEMPLATES else []),
     *PAD_TEMPLATES,
     *ANTENNA_TEMPLATES,
-    *(SCHOTTKY_TEMPLATES + ISOLBOX_TEMPLATES if ENABLE_SCHOTTKY_TEMPLATES else []),
 ]
 DEVICE_TEMPLATES = ENABLED_TEMPLATES + PASSTHROUGH_TEMPLATES
 DEFAULT_LVS_CONFIG = build_lvs_config(
