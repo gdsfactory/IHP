@@ -79,6 +79,10 @@ def io_side(names: list[str], fillers: list[str], span: int, cells) -> list[str]
     widths = {name: pitch(cells[name]()) for name in names + fillers}
     fillers = sorted(fillers, key=widths.get, reverse=True)
     free = span - sum(widths[name] for name in names)
+    if free < 0:
+        raise ValueError(
+            f"IO side of {span} um is too short for its pads {names} ({-free} um over)"
+        )
     gaps = [free // (len(names) + 1)] * (len(names) + 1)
     gaps[-1] += free - sum(gaps)
     row = []

@@ -46,3 +46,12 @@ def test_die_showcase(flavour: str) -> None:
         for layer in ("Metal5drawing", "TopMetal2drawing"):
             region = gf.kdb.Region(die.begin_shapes_rec(gf.get_layer(layer)))
             assert region.is_empty(), layer
+
+
+def test_io_side_rejects_pads_longer_than_the_side() -> None:
+    from ihp.common.showcase import io_side
+
+    pad = gf.Component()
+    pad.add_polygon([(0, 0), (80, 0), (80, 180), (0, 180)], layer=(1, 0))
+    with pytest.raises(ValueError, match="too short"):
+        io_side(["pad", "pad"], [], 100, {"pad": lambda: pad})
