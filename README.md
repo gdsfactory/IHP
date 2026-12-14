@@ -120,7 +120,7 @@ make osdi            # ihp/<flavour>/models/vacask/osdi/*.osdi (needs openvaf-r)
 make vacask-models   # regenerate the VACASK libs (needs a VACASK checkout in VACASK_DIR)
 ```
 
-Every schematic carries an NgSpice and a VACASK model entry. The SG13CMOS5L-only libs (`cornerMOSCAP`, `cornerPNP`, moscap, pnpMPA) have no VACASK conversion yet. SAX S-parameter models live in `ihp.sg13g2.models`. Details: [`ihp/sg13g2/models/README.md`](ihp/sg13g2/models/README.md).
+Every schematic carries an NgSpice and a VACASK model entry. The SG13CMOS5L-only libs (`cornerMOSCAP`, `cornerPNP`, moscap, pnpMPA) have no VACASK conversion yet. SAX S-parameter models live in `ihp.sg13g2.models`. Details: [`ihp/sg13g2/models/README.md`](https://github.com/gdsfactory/ihp/blob/main/ihp/sg13g2/models/README.md).
 
 ## EM simulation tools
 
@@ -128,12 +128,12 @@ Every schematic carries an NgSpice and a VACASK model entry. The SG13CMOS5L-only
 
 | tool | computes | README |
 |---|---|---|
-| FasterCap / FastCap2 | capacitance matrix | [`tools/fastcap`](tools/fastcap/README.md) |
-| FastHenry | R/L(f) matrix | [`tools/fasthenry`](tools/fasthenry/README.md) |
-| Palace | capacitance, loop inductance, IR drop, S-parameters | [`tools/palace`](tools/palace/README.md) |
-| jaxFMM | capacitance (panel BEM), DC partial/loop inductance (PEEC) | [`tools/jaxfmm`](tools/jaxfmm/README.md) |
-| Palace + skrf/SAX | on-chip antenna pattern, S11, matching | [`tools/antenna`](tools/antenna/README.md) |
-| pyvista | mesh and field plots | [`tools/viz`](tools/viz/README.md) |
+| FasterCap / FastCap2 | capacitance matrix | [`tools/fastcap`](https://github.com/gdsfactory/ihp/blob/main/tools/fastcap/README.md) |
+| FastHenry | R/L(f) matrix | [`tools/fasthenry`](https://github.com/gdsfactory/ihp/blob/main/tools/fasthenry/README.md) |
+| Palace | capacitance, loop inductance, IR drop, S-parameters | [`tools/palace`](https://github.com/gdsfactory/ihp/blob/main/tools/palace/README.md) |
+| jaxFMM | capacitance (panel BEM), DC partial/loop inductance (PEEC) | [`tools/jaxfmm`](https://github.com/gdsfactory/ihp/blob/main/tools/jaxfmm/README.md) |
+| Palace + skrf/SAX | on-chip antenna pattern, S11, matching | [`tools/antenna`](https://github.com/gdsfactory/ihp/blob/main/tools/antenna/README.md) |
+| pyvista | mesh and field plots | [`tools/viz`](https://github.com/gdsfactory/ihp/blob/main/tools/viz/README.md) |
 
 Binaries are found on `PATH` or through `FASTERCAP_BIN`, `FASTHENRY_BIN`, `PALACE_BIN` (`tools/install_solvers.sh`). The *EM simulation* notebooks run the same geometries through every tool.
 
@@ -213,8 +213,8 @@ uv run pytest tests/test_cells.py -v          # GDS regression + settings tests
 
 ## Documentation
 
-- [Gap analysis against upstream](docs/gap_analysis.md) (status after the refactor at the end)
-- [RF material cards and sources](docs/materials.md)
+- [Gap analysis against upstream](https://github.com/gdsfactory/ihp/blob/main/docs/gap_analysis.md) (status after the refactor at the end)
+- [RF material cards and sources](https://github.com/gdsfactory/ihp/blob/main/docs/materials.md)
 - [gdsfactory docs](https://gdsfactory.github.io/gdsfactory/)
 - [IHP docs from GDSFactory](https://gdsfactory.github.io/IHP/) and [code](https://github.com/gdsfactory/ihp)
 - [IHP documentation](https://ihp-open-pdk-docs.readthedocs.io/en/latest/#)
@@ -222,7 +222,7 @@ uv run pytest tests/test_cells.py -v          # GDS regression + settings tests
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](https://github.com/gdsfactory/ihp/blob/main/LICENSE)
 
 ## Pre-commit
 
