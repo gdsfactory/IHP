@@ -328,3 +328,46 @@ The local `L:pyproject.toml` pins `gsim~=0.7`, but 0.8.0 is installed. Fix the p
 5. For IR drop, is Elmer an acceptable dependency, or do you want a pure-Python/JAX solver?
 6. Should top-level net names come from GDS pin labels (add `pin_layers` to `ihp/lvs/rules.py`) or from schematic cross-reference?
 7. Bump the `gsim` pin in `pyproject.toml` to `~=0.8`?
+
+---
+
+## Status after the refactor (2026-12-14)
+
+The sections above are the snapshot of 2026-12-13, before the 14-PR refactor; they are kept as written. This
+section records what the refactor closed and what is still open.
+
+**Paths since moved.** The snapshot's `L:` paths name the pre-refactor tree. The SG13G2 code now lives under
+`ihp/sg13g2/` (`L:ihp/cells/…` → `ihp/sg13g2/cells/…`, `L:ihp/lvs/rules.py` → `ihp/sg13g2/lvs/rules.py`,
+`L:ihp/tech.py` → `ihp/sg13g2/tech.py`, the layer map in `ihp/sg13g2/layers.py`, `L:ihp/gds` → `ihp/sg13g2/gds`,
+`L:ihp/models/{ngspice,xyce,vacask}` → `ihp/sg13g2/models/{spice/ngspice,spice/xyce,vacask}`); `L:ihp/klayout/tech/drc`
+is replaced by the vendored `ihp/sg13g2/klayout/drc`. `import ihp` still resolves the old module names.
+
+**Closed.**
+
+| Snapshot item | Now |
+|---|---|
+| A.1 missing PCells (cmomi, cmomf, moscap_n/p, schottky, isolbox, chipText, NoFillerStack) | ported from the upstream PyCells; every PCell is XOR-checked against its PyCell over a parameter sweep (`tests/test_xor_pcells.py`, XOR = 0, both flavours) |
+| A.1 no SG13CMOS5L flavour | `ihp.sg13cmos5l`: 181 cells (derived from SG13G2 without nBuLay/Metal5/TopMetal2 where upstream does the same), its own stack, models, LVS |
+| A.2 stdcell/IO/SRAM/pr fixed cells | vendored as OASIS from upstream `libs.ref` for both flavours, wrapped by `scripts/generate_fixed_cells.py` (ports from pin labels), LEF vendored |
+| A.3 layer stack | built from the vendored ITF, lyd25 and Palace XML (`ihp/common/stack.py`), z checked against them in `tests/test_layer_stack.py`; material cards for every material |
+| A.4 models | ngspice/Xyce libs and Verilog-A synced from upstream `e73adb40` (PSP103 103.6 → 103.8.2), moscap and cmom libs included; VACASK libs converted; `make osdi` |
+| A.5 DRC deck drift | DRC/LVS decks vendored at the pinned SHA with a SHA-256 manifest (`scripts/upstream_manifest.json`, `scripts/sync_upstream.py --check`) |
+| B / C EM plan | FasterCap/FastCap2, FastHenry, Palace (capacitance, loop inductance, IR drop, S-parameters, antenna far field) and jaxFMM (capacitance, PEEC inductance) in `tools/`, on gflvs nets; gsim dropped |
+| C open questions 1–7 | cmos5l in scope (done); ITF/lyd25 for z, XML for σ; both FastCap2 and FasterCap supported; Magnetostatic and far field local in `tools/palace`; IR drop on Palace (no Elmer); net names from pin labels (`PIN_NAMED_LVS_CONFIG`); gsim removed |
+
+**Still open.**
+
+- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos`: the deck keys on a text layer gflvs cannot read
+  (strict xfail `test_moscap_extracts`).
+- gfpex R and R+C modes fail on top-level pins drawn on `Metal1pin` (not a techfile drawing layer); C/CC work.
+- The vendored `run_lvs.py` reads an upstream `versions.txt` that is not vendored; the deck runs directly.
+- The upstream circle `bondpad` PyCell draws no `dfpad`.
+- The SG13CMOS5L-only libs (`cornerMOSCAP`, `cornerPNP`, moscap, pnpMPA) have no VACASK conversion
+  (`ng2vclib` tech file list); `make vacask-models` needs an external VACASK checkout (`VACASK_DIR`).
+- `gflvs`, `gfschema`, `gfpex` and `oxymorph` are not yet on public PyPI: the `gfp-private` index stays, marked
+  `TODO(pypi)`. oxymorph's SPICE → Verilog-A drops `.model` parameters (gdsfactory/oxymorph#10, strict xfail).
+- EM: Palace's PEC loop L of `inductor2` is 15 % below FastHenry at 100 GHz (30.6 vs 35.9 pH; FastHenry
+  staircases the 45° sides); Palace 0.16 writes the far field off the SI scale, so `tools/antenna` takes the gain
+  from the Poynting flux; FastHenry multi-port row names are not parsed.
+- Not ported on purpose: magic/netgen/OpenROAD/librelane configs, Liberty, Gnucap and Qucs-S models; the
+  gdsfactory-only RF extras (`tline`, couplers, filters) have no SG13CMOS5L version (TopMetal2).
