@@ -18,6 +18,7 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ..tech import TECH
+from .geometry import GridFix
 
 _XS = "metal1_routing"
 
@@ -25,18 +26,6 @@ _XS = "metal1_routing"
 # ---------------------------------------------------------------------------
 # Helper functions matching PyCell utility_functions.py
 # ---------------------------------------------------------------------------
-def _fix(value):
-    """Floor for floats (matches PyCell fix())."""
-    if isinstance(value, float):
-        return int(math.floor(value))
-    return value
-
-
-def _grid_fix(x: float) -> float:
-    """Snap to manufacturing grid (matches PyCell GridFix/tog/Snap)."""
-    return _fix(x * (1.0 / TECH.grid) + TECH.epsilon) * TECH.grid
-
-
 def _add_rect(
     c: Component, layer: LayerSpec, x1: float, y1: float, x2: float, y2: float
 ):
@@ -83,7 +72,7 @@ def _place_contacts(
     w = xh - xl
     h = yh - yl
 
-    nx = _fix((w - ox * 2 + ds) / (ws + ds) + TECH.epsilon)
+    nx = math.floor((w - ox * 2 + ds) / (ws + ds) + TECH.epsilon)
     if nx <= 0:
         return
 
@@ -92,7 +81,7 @@ def _place_contacts(
     else:
         dsx = (w - ox * 2 - ws * nx) / (nx - 1)
 
-    ny = _fix((h - oy * 2 + ds) / (ws + ds) + TECH.epsilon)
+    ny = math.floor((h - oy * 2 + ds) / (ws + ds) + TECH.epsilon)
     if ny <= 0:
         return
 
@@ -113,15 +102,15 @@ def _place_contacts(
             y = oy
 
         for _j in range(int(ny)):
-            cx = _grid_fix(xl + x_start)
-            cy = _grid_fix(yl + y)
+            cx = GridFix(xl + x_start)
+            cy = GridFix(yl + y)
             _add_rect(
                 c,
                 layer_cont,
                 cx,
                 cy,
-                _grid_fix(xl + x_start + ws),
-                _grid_fix(yl + y + ws),
+                GridFix(xl + x_start + ws),
+                GridFix(yl + y + ws),
             )
             y += ws + dsy
 
@@ -188,10 +177,10 @@ def _mos_core(
         endcap = cont_metall_over
 
     # Process dimensions
-    ng = _fix(nf + epsilon)
+    ng = math.floor(nf + epsilon)
     w = width / ng
-    w = _grid_fix(w)
-    gate_length = _grid_fix(length)
+    w = GridFix(w)
+    gate_length = GridFix(length)
 
     # Narrow-width gate-contact spacing adjustment
     if w < contActMin - epsilon:
@@ -204,24 +193,24 @@ def _mos_core(
     diffoffset = 0.0
     if w < contActMin:
         diffoffset = (contActMin - w) / 2
-        diffoffset = _grid_fix(diffoffset)
+        diffoffset = GridFix(diffoffset)
 
     # Number of contacts (differs between nmos and pmos)
     distc = cont_size + cont_dist
     if is_pmos:
         # pmos formula: subtracts 2*endcap from lcon
         lcon = w - 2 * cont_Activ_overRec
-        ncont = _fix((lcon + cont_dist - 2 * endcap) / distc + epsilon)
+        ncont = math.floor((lcon + cont_dist - 2 * endcap) / distc + epsilon)
     else:
         # nmos formula
-        ncont = _fix(
+        ncont = math.floor(
             (w - 2 * cont_Activ_overRec + cont_dist) / (cont_size + cont_dist) + epsilon
         )
 
     if ncont == 0:
         ncont = 1
 
-    diff_cont_offset = _grid_fix(
+    diff_cont_offset = GridFix(
         (w - 2 * cont_Activ_overRec - ncont * cont_size - (ncont - 1) * cont_dist) / 2
     )
 
@@ -419,7 +408,7 @@ def _mos_core(
         # NWell layer with minimum-width offset
         # PyCell uses self.grid = tech.getGridResolution() which is 0.0 for SG13
         _grid_res = 0.0  # tech.getGridResolution()
-        nwell_offset = max(0, _grid_fix((contActMin - w) / 2 + 0.5 * _grid_res))
+        nwell_offset = max(0, GridFix((contActMin - w) / 2 + 0.5 * _grid_res))
         _add_rect(
             c,
             layer_nwell,
@@ -440,7 +429,7 @@ def _mos_core(
             y1 = ydiff_beg - gatpoly_Activ_over - thGateOxGat
             y2 = ydiff_end + gatpoly_Activ_over + thGateOxGat
 
-            nwell_offset_tgo = max(0, _grid_fix((contActMin - w) / 2 + 0.5 * _grid_res))
+            nwell_offset_tgo = max(0, GridFix((contActMin - w) / 2 + 0.5 * _grid_res))
             if nwell_pActiv_over > thGateOxAct:
                 x1 = xdiff_beg - nwell_pActiv_over
                 x2 = xdiff_end + nwell_pActiv_over

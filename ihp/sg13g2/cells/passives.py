@@ -9,15 +9,16 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2 import tech
-from ihp.sg13g2.cells.antennas import (
-    DrawContArray,
+from ihp.sg13g2.cells.antennas import DrawContArray
+from ihp.sg13g2.cells.geometry import (
     GridFix,
     add_box,
     add_device_guard_ring,
     add_guard_ring,
-    add_metal1_port,
+    add_pin_port,
+    add_polygon,
+    metal_cont,
 )
-from ihp.sg13g2.cells.geometry import add_polygon, metal_cont
 
 _XS = "metal1_routing"
 
@@ -174,12 +175,10 @@ def add_svaricap(
         y1 + (w - gate_s) / 2 + 0.48,
         cont_w + 2 * 0.02,
     )
-    add_metal1_port(
-        c, "G1", x1 + 0.02, y1 - gate_s - 0.38, xr - 0.02, y1 - gate_s - 0.12
-    )
-    add_metal1_port(c, "G2", x1 + 0.02, y1 + w + 0.12, xr - 0.02, y1 + w + 0.38)
+    add_pin_port(c, "G1", x1 + 0.02, y1 - gate_s - 0.38, xr - 0.02, y1 - gate_s - 0.12)
+    add_pin_port(c, "G2", x1 + 0.02, y1 + w + 0.12, xr - 0.02, y1 + w + 0.38)
     ym = y1 + GridFix((w - gate_s) / 2)
-    add_metal1_port(c, "W", x1 - 0.44, ym - 0.47, x1 - 0.24, ym + 0.47)
+    add_pin_port(c, "W", x1 - 0.44, ym - 0.47, x1 - 0.24, ym + 0.47)
 
     add_box(
         c,
@@ -894,7 +893,7 @@ def guard_ring(
     """
     c = Component()
     x1, y1, x2, y2 = add_guard_ring(c, guardRingType, width, height)
-    add_metal1_port(c, "B", x1, y1, x2, y2)
+    add_pin_port(c, "B", x1, y1, x2, y2)
     c.info["type"] = f"{guardRingType}-guard-ring"
     return c
 
@@ -983,9 +982,7 @@ def isolbox(
             (-a, -nw_oact),
         ],
     )
-    add_metal1_port(
-        c, "I", -a, -a, -nw_oact, w - nw_a - nw_oact2, layer_metal1_pin="Activpin"
-    )
+    add_pin_port(c, "I", -a, -a, -nw_oact, w - nw_a - nw_oact2, pin_layer="Activpin")
     c.add_label("isolbox", position=(0, -nw_a / 2), layer="TEXTdrawing")
 
     if cont_ring != "nil":

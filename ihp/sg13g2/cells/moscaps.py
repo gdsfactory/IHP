@@ -3,8 +3,7 @@
 import gdsfactory as gf
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
-from ihp.sg13g2.cells.geometry import contact_array
+from ihp.sg13g2.cells.geometry import GridFix, add_box, add_pin_port, contact_array
 
 _XS = "metal1_routing"
 
@@ -130,7 +129,7 @@ def moscap_n(width: float = 1.0, length: float = 1.0) -> gf.Component:
     psd_pactiv_pwell_space = 0.18  # pSD_d
 
     gate_m1, bottom_m1, gate_ext, active_ext = gate_stack(c, cap_l, cap_w)
-    add_metal1_port(c, "G", *gate_m1)
+    add_pin_port(c, "G", *gate_m1)
     gate_bottom = -gate_ext
     bottom_gate_cont_top_m1 = bottom_m1[3]
 
@@ -192,7 +191,7 @@ def moscap_n(width: float = 1.0, length: float = 1.0) -> gf.Component:
         tap_cont_top + M1_ENDCAP,
     )
     add_box(c, "Metal1drawing", *sub_m1)
-    add_metal1_port(c, "SUB", *sub_m1)
+    add_pin_port(c, "SUB", *sub_m1)
 
     side_cont_bottom = tap_cont_top + CONT_SPACE_BIG
     left_cont_right2 = left_tap_right - CONT_ACTIV_ENC
@@ -251,7 +250,7 @@ def moscap_p(width: float = 1.0, length: float = 1.0) -> gf.Component:
     psd_nactiv_nwell_space = 0.03  # pSD_d1
 
     gate_m1, bottom_m1, gate_ext, active_ext = gate_stack(c, cap_l, cap_w)
-    add_metal1_port(c, "G", *bottom_m1)
+    add_pin_port(c, "G", *bottom_m1)
     gate_top = cap_w + gate_ext
     top_gate_m1_bottom, top_gate_m1_top = gate_m1[1], gate_m1[3]
     bottom_gate_cont_top = bottom_m1[3]
@@ -332,7 +331,7 @@ def moscap_p(width: float = 1.0, length: float = 1.0) -> gf.Component:
         (right_act_m1_left, side_m1_bottom, right_m1[1], act_m1_top),
     ):
         add_box(c, "Metal1drawing", *box)
-    add_metal1_port(
+    add_pin_port(
         c,
         "NW",
         top_cont_left - e,

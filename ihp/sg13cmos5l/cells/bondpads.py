@@ -10,7 +10,7 @@ from gdsfactory.add_pins import add_electrical_pins
 
 from ihp.sg13cmos5l.derived import sg13cmos5l_schematic
 from ihp.sg13g2.cells import bondpads
-from ihp.sg13g2.cells.antennas import GridFix as tog
+from ihp.sg13g2.cells.geometry import GridFix as tog
 
 __all__ = ["bondpad"]
 

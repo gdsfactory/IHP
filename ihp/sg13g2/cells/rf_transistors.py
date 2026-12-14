@@ -15,7 +15,8 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ..tech import TECH
-from .fet_transistors import _add_rect, _even_dbu, _fix, _grid_fix
+from .fet_transistors import _add_rect, _even_dbu
+from .geometry import GridFix
 
 _XS = "metal1_routing"
 
@@ -78,7 +79,7 @@ def _metal_cont(
         yl = p1_x - sw2
         xr = p1_x + sw2
         yges = y_top - y_bot - 2 * offset
-        nrect = _fix(math.floor((yges + cont_space) / (cont_length + cont_space)))
+        nrect = math.floor(math.floor((yges + cont_space) / (cont_length + cont_space)))
 
         if nrect > 1:
             rsp = (yges - nrect * cont_length) / (nrect - 1)
@@ -87,10 +88,10 @@ def _metal_cont(
                 _add_rect(
                     c,
                     layer_cont,
-                    _grid_fix(sx + yl),
-                    _grid_fix(sy + yy),
-                    _grid_fix(sx + xr),
-                    _grid_fix(sy + yy + cont_length),
+                    GridFix(sx + yl),
+                    GridFix(sy + yy),
+                    GridFix(sx + xr),
+                    GridFix(sy + yy + cont_length),
                 )
                 yy = yy + cont_length + rsp
         elif nrect == 1:
@@ -98,10 +99,10 @@ def _metal_cont(
             _add_rect(
                 c,
                 layer_cont,
-                _grid_fix(sx + yl),
-                _grid_fix(sy + ymb),
-                _grid_fix(sx + xr),
-                _grid_fix(sy + ymb + cont_length),
+                GridFix(sx + yl),
+                GridFix(sy + ymb),
+                GridFix(sx + xr),
+                GridFix(sy + ymb + cont_length),
             )
 
     elif p1_y == p2_y:
@@ -119,7 +120,7 @@ def _metal_cont(
         yb = p1_y - sw2
         yt = p1_y + sw2
         xges = x_right - x_left - 2 * offset
-        nrect = _fix(math.floor((xges + cont_space) / (cont_length + cont_space)))
+        nrect = math.floor(math.floor((xges + cont_space) / (cont_length + cont_space)))
 
         if nrect > 1:
             rsp = (xges - nrect * cont_length) / (nrect - 1)
@@ -128,10 +129,10 @@ def _metal_cont(
                 _add_rect(
                     c,
                     layer_cont,
-                    _grid_fix(sx + xx),
-                    _grid_fix(sy + yb),
-                    _grid_fix(sx + xx + cont_length),
-                    _grid_fix(sy + yt),
+                    GridFix(sx + xx),
+                    GridFix(sy + yb),
+                    GridFix(sx + xx + cont_length),
+                    GridFix(sy + yt),
                 )
                 xx = xx + cont_length + rsp
         elif nrect == 1:
@@ -139,10 +140,10 @@ def _metal_cont(
             _add_rect(
                 c,
                 layer_cont,
-                _grid_fix(sx + xml),
-                _grid_fix(sy + yb),
-                _grid_fix(sx + xml + cont_length),
-                _grid_fix(sy + yt),
+                GridFix(sx + xml),
+                GridFix(sy + yb),
+                GridFix(sx + xml + cont_length),
+                GridFix(sy + yt),
             )
     else:
         return
@@ -151,10 +152,10 @@ def _metal_cont(
         _add_rect(
             c,
             layer_metal,
-            _grid_fix(sx + x_left),
-            _grid_fix(sy + y_bot),
-            _grid_fix(sx + x_right),
-            _grid_fix(sy + y_top),
+            GridFix(sx + x_left),
+            GridFix(sy + y_bot),
+            GridFix(sx + x_right),
+            GridFix(sy + y_top),
         )
 
 
@@ -192,7 +193,7 @@ def _rf_mos_core(
 
     # -- Dimensions --
     ngi = nf
-    W = _grid_fix(width / ngi)
+    W = GridFix(width / ngi)
     L = length
     # -- RF design rules from tech params --
     met1_w1 = TECH.rf_guard_ring_m1_width

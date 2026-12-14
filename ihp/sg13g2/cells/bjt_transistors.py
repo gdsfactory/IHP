@@ -7,16 +7,10 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
+from ihp.sg13g2.cells.geometry import GridFix
 from ihp.sg13g2.tech import TECH as _TECH
 
 _XS = "metal1_routing"
-
-
-def fix(value):
-    if type(value) is float:
-        return int(math.floor(value))
-    else:
-        return value
 
 
 def _snap_width_to_grid(width_um: float) -> float:
@@ -966,7 +960,7 @@ def npn13G2L(
         column_pitch=column_pitch,
     ).move((4.96, 2.95))
 
-    cont_cnt = fix((le + 0.21) / (0.16 + 0.18))
+    cont_cnt = math.floor((le + 0.21) / (0.16 + 0.18))
 
     for i in range(int(cont_cnt + 1)):
         c.add_ref(
@@ -1529,7 +1523,7 @@ def npn13G2V(
     ).move((3.775, 2.87))
 
     # Draw contacts
-    cont_cnt = int(fix((le + 0.21) / (0.16 + 0.18)))
+    cont_cnt = int(math.floor((le + 0.21) / (0.16 + 0.18)))
 
     c.add_ref(
         gf.components.rectangle(
@@ -1929,13 +1923,6 @@ def npn13G2V(
     return c
 
 
-def tog(x: float) -> float:
-    SG13_GRID = 0.005
-    SG13_EPSILON = 0.001
-    SG13_IGRID = 1.0 / SG13_GRID
-    return fix(x * SG13_IGRID + SG13_EPSILON) * SG13_GRID
-
-
 def contactArray(
     c: gf.Component,
     length: float,
@@ -2013,7 +2000,7 @@ def contactArray(
                 size=(ws, ws),
                 layer=contactLayer,
             )
-            contact_ref.move((tog(x) + xl, tog(y) + yl))
+            contact_ref.move((GridFix(x) + xl, GridFix(y) + yl))
 
             y = y + ws + dsy
 
@@ -2088,8 +2075,8 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     SG13_IGRID = 1.0 / SG13_GRID
     epsilon = _TECH.epsilon
 
-    hact = (fix(length * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
-    wact = (fix(width * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
+    hact = (math.floor(length * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
+    wact = (math.floor(width * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
 
     Cnt_a = _TECH.cont_size
     Cnt_b = _TECH.cont_spacing

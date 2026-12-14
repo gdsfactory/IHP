@@ -3,8 +3,13 @@
 import gdsfactory as gf
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
-from ihp.sg13g2.cells.geometry import build_cont, metal_cont
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_pin_port,
+    build_cont,
+    metal_cont,
+)
 
 _XS = "metal1_routing"
 
@@ -208,7 +213,7 @@ def schottky_nbl1(
         n + 0.07 + w + 0.78 + 1.055 + top_y,
     )
     add_box(c, "Metal1drawing", *minus)
-    add_metal1_port(c, "MINUS", *minus)
+    add_pin_port(c, "MINUS", *minus)
 
     tie_lo, tie_hi = -1.98 - psd_activ, 1.62 + psd_activ + 2 * n + w + top_y
     x_left = -1.9 - GridFix(psd_w / 2)
@@ -228,7 +233,7 @@ def schottky_nbl1(
             0.09,
             cont_s,
         )
-    add_metal1_port(
+    add_pin_port(
         c,
         "TIE",
         -1.9 - GridFix((psd_w + met_w) / 2),
@@ -246,7 +251,7 @@ def schottky_nbl1(
     )
     plus = (n - 0.05 - 0.98, n - 1.145 - 1.12, n + 0.05 + l + 0.98 + right_x, n - 1.145)
     add_box(c, "Metal2drawing", *plus)
-    add_metal1_port(c, "PLUS", *plus, layer_metal1_pin="Metal2pin")
+    add_pin_port(c, "PLUS", *plus, pin_layer="Metal2pin")
 
     r = l + 2 * n + 1.9 + right_x  # inner edge of the right tie
     t = 1.62 + 2 * n + w + top_y  # inner edge of the top tie

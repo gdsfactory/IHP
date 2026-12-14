@@ -10,9 +10,8 @@ from gdsfactory.add_pins import add_electrical_pins
 from kfactory.schematic import DSchematic
 
 from ..config import PATH
-from .antennas import GridFix as tog
-from .antennas import add_box
-from .geometry import add_polygon, contact_array
+from .geometry import GridFix as tog
+from .geometry import add_box, add_polygon, contact_array
 
 _XS = "metal1_routing"
 

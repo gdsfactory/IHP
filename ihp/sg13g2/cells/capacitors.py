@@ -11,8 +11,8 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2 import tech
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
 from ihp.sg13g2.cells.bjt_transistors import contactArray
+from ihp.sg13g2.cells.geometry import GridFix, add_box, add_pin_port
 from ihp.sg13g2.tech import CbCapCalc
 
 _XS = "metal1_routing"
@@ -252,21 +252,21 @@ def cmomi(
     p = MOM_PIN_W / 2.0
     if feed == "double":
         cy = (pad_y[0] + pad_y[1]) / 2.0
-        add_metal1_port(
+        add_pin_port(
             c, "PLUS", *fixed(plus_cx - p, cy - h, plus_cx + p, cy + h), top_pin
         )
-        add_metal1_port(
+        add_pin_port(
             c, "MINUS", *fixed(minus_cx - p, cy - h, minus_cx + p, cy + h), top_pin
         )
     elif feed == "same":
         cx = (-CMOMI_FEED_EXT_SAME + -CMOMI_SAME_PAD_GAP) / 2.0
         cy = (ny * CMOMI_UC_Y) / 2.0
         box = fixed(cx - p, cy - h, cx + p, cy + h)
-        add_metal1_port(c, "PLUS", *box, top_pin)
-        add_metal1_port(c, "MINUS", *box, f"{MOM_METALS[sub]}pin")
+        add_pin_port(c, "PLUS", *box, top_pin)
+        add_pin_port(c, "MINUS", *box, f"{MOM_METALS[sub]}pin")
     else:
-        add_metal1_port(c, "PLUS", *fixed(0.0, -h, MOM_PIN_W, h), top_pin)
-        add_metal1_port(
+        add_pin_port(c, "PLUS", *fixed(0.0, -h, MOM_PIN_W, h), top_pin)
+        add_pin_port(
             c,
             "MINUS",
             *fixed(dev_w - MOM_PIN_W, ny * CMOMI_UC_Y - h, dev_w, ny * CMOMI_UC_Y + h),
@@ -481,8 +481,8 @@ def cmomf(
     ):
         add_box(c, layer, 0, 0, GridFix(dx), GridFix(dy))
     top_pin = f"{MOM_METALS[mmax]}pin"
-    add_metal1_port(c, "PLUS", *cmomf_pin_box(plus_rect, "left"), top_pin)
-    add_metal1_port(c, "MINUS", *cmomf_pin_box(minus_rect, "top"), top_pin)
+    add_pin_port(c, "PLUS", *cmomf_pin_box(plus_rect, "left"), top_pin)
+    add_pin_port(c, "MINUS", *cmomf_pin_box(minus_rect, "top"), top_pin)
     c.add_label("cap_cmomf", position=(0, GridFix(-0.5)), layer="TEXTdrawing")
     c.info["model"] = "cap_cmomf"
     c.flatten()  # gflvs extracts devices from the cell's own polygons only

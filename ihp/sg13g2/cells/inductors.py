@@ -8,8 +8,12 @@ from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_device_guard_ring
-from ihp.sg13g2.cells.geometry import add_polygon
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_device_guard_ring,
+    add_polygon,
+)
 
 _XS = "metal1_routing"
 
