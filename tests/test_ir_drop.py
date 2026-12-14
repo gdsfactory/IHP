@@ -10,14 +10,13 @@ import pytest
 pytest.importorskip("gmsh")
 pytest.importorskip("pyvista")
 
-from em_helpers import STACK, straight_wire  # noqa: E402
-
 import ihp.sg13g2  # noqa: E402
 from ihp.common.stack import read_itf  # noqa: E402
 from ihp.sg13g2.layer_stack import ITF  # noqa: E402
 from tools.common.geometry import reset  # noqa: E402
 from tools.common.nets import extract_nets  # noqa: E402
 from tools.common.solvers import find_binary  # noqa: E402
+from tools.examples import STACK, straight_wire  # noqa: E402
 from tools.palace.ir_drop import (  # noqa: E402
     conduction_config,
     conduction_model,

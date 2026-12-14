@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import pytest
-from em_helpers import GOLDEN, assert_golden, straight_wire
+from em_helpers import GOLDEN, assert_golden
 from shapely.geometry import Polygon
 
 import ihp.sg13g2
+from tools.examples import straight_wire
 from tools.fasthenry.export import network, rectangles, write_inp
 from tools.fasthenry.parse import parse_zc, rl_from_z
 

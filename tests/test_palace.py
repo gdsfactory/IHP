@@ -10,12 +10,13 @@ import pytest
 
 gmsh = pytest.importorskip("gmsh")
 
-from em_helpers import GOLDEN, STACK, assert_golden, parallel_plate  # noqa: E402
+from em_helpers import GOLDEN, assert_golden  # noqa: E402
 
 import ihp.sg13g2  # noqa: E402
 from tools.common.geometry import build_model, reset  # noqa: E402
 from tools.common.nets import extract_nets  # noqa: E402
 from tools.common.solvers import find_binary  # noqa: E402
+from tools.examples import STACK, parallel_plate  # noqa: E402
 from tools.palace.config import add_air, add_outer_boundary, palace_config  # noqa: E402
 from tools.palace.inductance import add_port_face  # noqa: E402
 from tools.palace.parse import read_terminal_matrix  # noqa: E402

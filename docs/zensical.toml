@@ -16,7 +16,9 @@ nav = [
   ] },
   { "EM simulation" = [
     { "Palace CPW Demo" = "palace_demo_cpw.md" },
-    { "Palace Microstrip Demo" = "palace_demo_microstrip.md" }
+    { "Palace Microstrip Demo" = "palace_demo_microstrip.md" },
+    { "Capacitance (FasterCap, Palace, jaxFMM)" = "notebooks/em_capacitance.md" },
+    { "Inductance (FastHenry, Palace, jaxFMM)" = "notebooks/em_inductance.md" }
   ] },
   { "Examples" = [
     { "SPICE to pic.yml" = "examples/spice_to_yml.md" },

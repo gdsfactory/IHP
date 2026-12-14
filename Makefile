@@ -86,6 +86,8 @@ notebooks:
 		docs/palace_demo_microstrip.ipynb \
 		docs/notebooks/die_showcase_sg13g2.ipynb \
 		docs/notebooks/die_showcase_sg13cmos5l.ipynb \
+		docs/notebooks/em_capacitance.ipynb \
+		docs/notebooks/em_inductance.ipynb \
 		examples/design_examples/spice_to_yml/spice_to_yml.ipynb \
 		examples/design_examples/spice_and_gds_to_yml/spice_and_gds_to_yml.ipynb \
 		examples/design_examples/ihp_160g_lna/design_data/factory/lna_notebook.ipynb; do \
@@ -103,7 +105,9 @@ notebooks:
 	uv run --extra docs jupyter nbconvert --to markdown \
 		--output-dir docs/notebooks \
 		/tmp/ihp-notebooks/die_showcase_sg13g2.ipynb \
-		/tmp/ihp-notebooks/die_showcase_sg13cmos5l.ipynb
+		/tmp/ihp-notebooks/die_showcase_sg13cmos5l.ipynb \
+		/tmp/ihp-notebooks/em_capacitance.ipynb \
+		/tmp/ihp-notebooks/em_inductance.ipynb
 	uv run python docs/hooks.py docs/notebooks/*.md
 	mkdir -p docs/examples
 	uv run --extra docs jupyter nbconvert --to markdown \

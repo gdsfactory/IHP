@@ -19,16 +19,23 @@ __all__ = ["run"]
 
 
 def run(
-    lst_path: str | Path, *, solver: str = "fastercap", accuracy: float = 0.01
+    lst_path: str | Path,
+    *,
+    solver: str = "fastercap",
+    accuracy: float = 0.01,
+    timeout: float | None = None,
 ) -> str:
     """Solve the list file *lst_path* (in its directory) and return the solver's standard output.
 
     FasterCap runs headless (``-b``) with automatic refinement down to the relative error *accuracy* (``-a``);
-    FastCap2 (``-l``) uses the panels as written, so *accuracy* does not apply to it.
+    FastCap2 (``-l``) uses the panels as written, so *accuracy* does not apply to it. *timeout* (s) bounds the
+    run: FasterCap 6.4's multithreaded auto-refinement occasionally stalls on a model it otherwise solves in
+    seconds (measured on cmomi: 24 s, then > 150 s on an identical rerun).
 
     Raises:
         FileNotFoundError: the solver binary is missing.
         subprocess.CalledProcessError: the solver failed.
+        subprocess.TimeoutExpired: the run took longer than *timeout*.
     """
     lst_path = Path(lst_path)
     if solver == "fastercap":
@@ -40,5 +47,10 @@ def run(
     else:
         raise ValueError(f"solver {solver!r}: 'fastercap' or 'fastcap2'")
     return subprocess.run(
-        command, cwd=lst_path.parent, capture_output=True, text=True, check=True
+        command,
+        cwd=lst_path.parent,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=timeout,
     ).stdout

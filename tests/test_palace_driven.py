@@ -10,11 +10,10 @@ import pytest
 
 pytest.importorskip("gmsh")
 
-from em_helpers import LAYER, STACK  # noqa: E402
-
 import ihp.sg13g2  # noqa: E402
 from tools.common.geometry import reset  # noqa: E402
 from tools.common.solvers import find_binary  # noqa: E402
+from tools.examples import LAYER, STACK  # noqa: E402
 from tools.palace.driven import driven_model, s_parameters  # noqa: E402
 
 PALACE = find_binary("PALACE_BIN", "palace")

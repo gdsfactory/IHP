@@ -28,7 +28,7 @@ from scipy.sparse.linalg import LinearOperator, gmres
 from tools.common.nets import Nets
 from tools.fastcap.export import conductor_panels, permittivity
 
-__all__ = ["capacitance", "self_potential"]
+__all__ = ["capacitance", "panel_charges", "self_potential"]
 
 EPS0_F_PER_UM = 8.8541878128e-18
 
@@ -47,7 +47,7 @@ def self_potential(triangles: np.ndarray) -> np.ndarray:
     return total
 
 
-def capacitance(
+def panel_charges(
     component: gf.Component,
     flavour: str,
     *,
@@ -55,8 +55,9 @@ def capacitance(
     panel_size: float = 0.5,
     eps_r: float | None = None,
     tolerance: float = 1e-6,
-) -> tuple[list[str], np.ndarray]:
-    """(net names, Maxwell C matrix in F) of *component* (see the module docstring).
+) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
+    """(net names, panel triangles ``(n, 3, 3)`` µm, panel owner (net index), charge per panel and net in C):
+    column *k* is the charge with net *k* at 1 V and the others at 0 V (see the module docstring).
 
     *nets* defaults to :func:`tools.common.nets.extract_nets`; *eps_r* to the panels' area-weighted background εr.
     jaxFMM evaluates in float32 unless JAX runs with ``jax_enable_x64``: a *tolerance* much below ~1e-6 is then
@@ -85,12 +86,37 @@ def capacitance(
         (n, n),
         matvec=lambda q: np.array(fmm(jnp.asarray(q)), dtype=float) + diagonal * q,
     )
-    c = np.zeros((len(names), len(names)))
+    charges = np.zeros((n, len(names)))
     for k in range(len(names)):
         charge, info = gmres(
             operator, (owner == k).astype(float), rtol=tolerance, restart=200
         )
         if info:
             raise RuntimeError(f"GMRES did not converge for net {names[k]} ({info})")
-        c[:, k] = np.bincount(owner, weights=charge, minlength=len(names))
-    return names, c * eps_r * EPS0_F_PER_UM
+        charges[:, k] = charge
+    return names, triangles, owner, charges * eps_r * EPS0_F_PER_UM
+
+
+def capacitance(
+    component: gf.Component,
+    flavour: str,
+    *,
+    nets: Nets | None = None,
+    panel_size: float = 0.5,
+    eps_r: float | None = None,
+    tolerance: float = 1e-6,
+) -> tuple[list[str], np.ndarray]:
+    """(net names, Maxwell C matrix in F) of *component*: :func:`panel_charges` summed per net."""
+    names, _, owner, charges = panel_charges(
+        component,
+        flavour,
+        nets=nets,
+        panel_size=panel_size,
+        eps_r=eps_r,
+        tolerance=tolerance,
+    )
+    c = np.stack(
+        [np.bincount(owner, weights=q, minlength=len(names)) for q in charges.T],
+        axis=1,
+    )
+    return names, c
