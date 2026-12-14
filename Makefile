@@ -60,7 +60,7 @@ gmsh:
 	sudo apt-get install -y python3-gmsh gmsh libglu1-mesa libxi-dev libxmu-dev libglu1-mesa-dev libosmesa6 libegl1
 
 docs-clean:
-	rm -rf docs/_build docs/palace_demo_cpw.md docs/palace_demo_microstrip.md docs/examples/ docs/notebooks/*.md docs/notebooks/*_files/
+	rm -rf docs/_build docs/palace_demo_cpw.md docs/palace_demo_microstrip.md docs/palace_demo_*_files/ docs/examples/ docs/notebooks/*.md docs/notebooks/*_files/
 
 mask:
 	python ubcpdk/samples/test_masks.py

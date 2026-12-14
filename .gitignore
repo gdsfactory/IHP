@@ -199,3 +199,4 @@ cython_debug/
 # OSDI built by `make osdi`
 ihp/*/models/vacask/osdi/
 docs/kwasm/
+docs/palace_demo_*_files/
