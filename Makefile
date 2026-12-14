@@ -7,9 +7,6 @@ install:
 		sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa libegl1 libosmesa6; \
 	fi
 
-rm-samples:
-	rm -rf ihp/sg13g2/samples
-
 dev: install
 	uv run pre-commit clean
 	uv run pre-commit install
