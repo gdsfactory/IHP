@@ -1,5 +1,6 @@
 """Capacitor components for IHP PDK."""
 
+import functools
 import json
 import math
 import warnings
@@ -473,20 +474,30 @@ def cmomf(
     return c
 
 
-@gf.cell(tags=["IHP", "capacitor", "mom"])
+@gf.cell(schematic_function=cmomi_schematic, tags=["IHP", "capacitor", "mom"])
 def cmom(**kwargs) -> Component:
     """Deprecated alias of :func:`cmomi` (takes ``cmomi`` arguments).
 
     The old gdsfactory-only ``cmom`` had no upstream PyCell; use ``cmomi``
     (interdigitated) or ``cmomf`` (fringe) instead.
     """
-    warnings.warn(
-        "cmom is deprecated, use cmomi (or cmomf)", DeprecationWarning, stacklevel=2
-    )
     return cmomi(**kwargs)
 
 
-# Upstream sg13g2_tech.json design rules used by the MIM PyCells.
+def warn_deprecated(cell, message: str):
+    """``cell`` that warns ``message`` on every call, cached or not."""
+
+    @functools.wraps(cell)
+    def deprecated(*args, **kwargs):
+        warnings.warn(message, DeprecationWarning, stacklevel=2)
+        return cell(*args, **kwargs)
+
+    return deprecated
+
+
+cmom = warn_deprecated(cmom, "cmom is deprecated, use cmomi (or cmomf)")
+
+
 # MIM rules (um) from the vendored DRC rule values (upstream sg13g2_tech.json).
 DRC_RULES = json.loads(
     (PATH.module / "klayout/drc/rule_decks/sg13g2_tech_default.json").read_text()

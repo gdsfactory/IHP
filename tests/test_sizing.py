@@ -556,6 +556,12 @@ class TestDantenna:
         with pytest.raises(ValueError, match="dantenna length"):
             dantenna(length=TECH.dantenna_min_length - 0.01)
 
+    def test_guard_ring_type_checked(self):
+        from ihp.cells.antennas import dantenna
+
+        with pytest.raises(ValueError, match="dantenna guardRingType"):
+            dantenna(guardRingType="nwell")
+
 
 class TestDpantenna:
     def test_default_params(self):
@@ -574,3 +580,9 @@ class TestDpantenna:
 
         with pytest.raises(ValueError, match="dpantenna length"):
             dpantenna(length=TECH.dpantenna_min_length - 0.01)
+
+    def test_guard_ring_type_checked(self):
+        from ihp.cells.antennas import dpantenna
+
+        with pytest.raises(ValueError, match="dpantenna guardRingType"):
+            dpantenna(guardRingType="psub")

@@ -154,6 +154,10 @@ def dantenna(
         raise ValueError(
             f"dantenna length={length} out of range [{TECH.dantenna_min_length}, {TECH.dantenna_max_length}]"
         )
+    if guardRingType not in ("none", "psub"):
+        raise ValueError(
+            f"dantenna guardRingType={guardRingType!r} not in ('none', 'psub')"
+        )
 
     c = gf.Component()
 
@@ -275,6 +279,10 @@ def dpantenna(
     if length < TECH.dpantenna_min_length or length > TECH.dpantenna_max_length:
         raise ValueError(
             f"dpantenna length={length} out of range [{TECH.dpantenna_min_length}, {TECH.dpantenna_max_length}]"
+        )
+    if guardRingType not in ("none", "nwell"):
+        raise ValueError(
+            f"dpantenna guardRingType={guardRingType!r} not in ('none', 'nwell')"
         )
 
     c = gf.Component()

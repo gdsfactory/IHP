@@ -1106,6 +1106,7 @@ dependencies = [
 [package.optional-dependencies]
 dev = [
     { name = "jsondiff" },
+    { name = "packaging" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1158,6 +1159,7 @@ requires-dist = [
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.27.0" },
     { name = "nbconvert", marker = "extra == 'docs'" },
     { name = "oxymorph", specifier = ">=0.1.1" },
+    { name = "packaging", marker = "extra == 'dev'" },
     { name = "pdk-schema", specifier = "~=0.3.0" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'dev'" },
