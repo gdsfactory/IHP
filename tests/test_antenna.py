@@ -179,3 +179,32 @@ def test_dipole_end_to_end(tmp_path) -> None:
     assert 1.0 < pattern.directivity_dBi.max() < 10.0
     assert pattern.gain_dBi.max() <= pattern.directivity_dBi.max()
     assert abs(network.s[0, 0, 0]) <= 1.0
+
+
+@pytest.mark.skipif(not PALACE, reason="palace not found")
+def test_dipole_in_free_space(tmp_path) -> None:
+    """Every material set to air: a ~λ/2 wire dipole along x, null along x, omnidirectional in the yz plane,
+    directivity near 2.15 dBi."""
+    from tools.palace.run import solve
+
+    ihp.sg13g2.PDK.activate()
+    model, direction = antenna_model(
+        dipole(), "sg13g2", "feed", margin=20.0, airbox_margin=250.0
+    )
+    theta, phi = np.arange(0, 181, 10), np.arange(0, 360, 15)
+    config = antenna_config(
+        model, ihp.sg13g2.MATERIAL_CARDS, direction, 300e9, theta, phi, order=1
+    )
+    config["Domains"]["Materials"] = [
+        {"Attributes": m["Attributes"], "Permittivity": 1.0}
+        for m in config["Domains"]["Materials"]
+    ]
+    output = solve(model, config, tmp_path, max_size=60.0, min_size=1.0, processes=4)
+    d = pattern_from_farfield(output / "farfield-rE.csv").directivity_dBi
+    along_x, along_y = d[9, 0], d[9, 6]  # θ = 90°: φ = 0°, 90°
+    print(
+        f"free-space dipole: D {d.max():.2f} dBi, x {along_x:.1f} dBi, y {along_y:.1f} dBi"
+    )
+    assert d.max() == pytest.approx(2.15, abs=0.5)
+    assert along_x < -20.0
+    assert np.ptp(d[:, 6]) < 1.0  # yz plane

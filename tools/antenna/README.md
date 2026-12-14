@@ -19,7 +19,7 @@ Needs `uv sync --extra em` and Palace (see `tools/palace/README.md`).
   radiated / accepted power, which counts the substrate loss. The radiated power is the Poynting flux out of the
   airbox (`surface-F.csv`), because Palace 0.16 writes r·E off its SI scale (fixed in 0.18.1). The accepted power
   is V_inc I_inc (1 − |S11|²); Palace normalises the incident power to 1 W. With lossless materials the accepted
-  power and the flux agree: 0.386 W and 0.384 W.
+  power and the flux agree within the mesh error: 0.0442 W and 0.0414 W for the dipole below (order 1).
 - Matching: `with_matching` hands the Network to SAX as the component `"antenna"` (ports `o1`, ...) and builds the
   netlist with `ihp.sg13g2.models` (`capacitor`, `inductor`, `resistor`, `straight`, ...). It returns the
   circuit's S at the Network's frequencies as an skrf Network. Everything is referenced to 50 Ω.
@@ -49,7 +49,7 @@ pattern = radiation_pattern(
     dipole, "sg13g2", "dipole", feed_port="feed", frequency_Hz=300e9, airbox_margin=250.0,
     theta=np.arange(0, 181, 5), phi=np.arange(0, 360, 10), max_size=50.0, order=2, processes=4,
 )
-pattern.directivity_dBi.max(), pattern.gain_dBi.max()  # 3.34 dBi, 3.04 dBi (into the substrate, θ = 180°)
+pattern.directivity_dBi.max(), pattern.gain_dBi.max()  # 4.33 dBi, 3.92 dBi (into the substrate, θ = 180°)
 
 fig, ax = plt.subplots(subplot_kw={"projection": "polar"})
 for k, label in [(0, "φ = 0° (xz)"), (9, "φ = 90° (yz)")]:
@@ -57,7 +57,7 @@ for k, label in [(0, "φ = 0° (xz)"), (9, "φ = 90° (yz)")]:
 ax.legend()
 fig.savefig("dipole_pattern.png")  # headless (matplotlib Agg)
 
-antenna = s11("dipole/postpro")  # -2.24 dB
+antenna = s11("dipole/postpro")  # -0.75 dB
 series_l = {
     "instances": {"L": {"component": "inductor", "settings": {"inductance": 50e-12}}, "ant": "antenna"},
     "connections": {"L,o2": "ant,o1"},
@@ -66,5 +66,8 @@ series_l = {
 matched = with_matching(antenna, series_l)
 ```
 
-The run above takes about 5 min (order 2, 4 MPI ranks). Order 1 with `max_size=60` takes 5 s and gives 4.2 dBi,
-which is enough for a smoke test (`tests/test_antenna.py`) but is not converged.
+The run above takes about 5.5 min (order 2, 4 MPI ranks). Order 1 with `max_size=60` takes 4 s and gives
+5.0 dBi, which is enough for a smoke test (`tests/test_antenna.py`) but is not converged. On the chip the pattern
+is not a free-space dipole's: most of the power goes into the substrate (θ = 180°). The same dipole with every
+material set to air gives the free-space pattern: 2.4 dBi (λ/2 dipole: 2.15 dBi), a null along x and a flat yz
+plane (`test_dipole_in_free_space`).

@@ -246,7 +246,8 @@ def accepted_power(output: Path) -> float:
     """V_inc I_inc (1 - |S11|²) of lumped port 1 in W, from ``port-V/I/S.csv``.
 
     Palace normalises the incident power V_inc I_inc to 1 W; with lossless materials this equals the Poynting
-    flux out of the airbox (measured: 0.386 W accepted, 0.384 W flux, the TopMetal2 dipole at 300 GHz).
+    flux out of the airbox (with lossless materials, the TopMetal2 dipole at 300 GHz, order 1: 0.0442 W
+    accepted, 0.0414 W flux).
     """
     v = read_columns(output / "port-V.csv")
     i = read_columns(output / "port-I.csv")
