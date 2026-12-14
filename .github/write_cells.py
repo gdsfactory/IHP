@@ -1,5 +1,8 @@
 import base64
+import functools
+import importlib
 import inspect
+import pkgutil
 import warnings
 
 import kwasm.embed
@@ -88,6 +91,15 @@ def make_3d_glb(name, cell_dict, package, prefix=""):
         return None
 
 
+def reference(name, cell_dict, module_path) -> str:
+    """The mkdocstrings directive of a cell; a ``partial`` (griffe cannot resolve it) is described instead."""
+    cell = cell_dict[name]
+    if isinstance(cell, functools.partial):
+        settings = ", ".join(f"{k}={v!r}" for k, v in cell.keywords.items())
+        return f"`{name}` is `{cell.func.__module__}.{cell.func.__name__}({settings})`."
+    return f"::: {module_path}.{name}"
+
+
 def write_cell_entry(f, name, cell_dict, package, module_path, prefix=""):
     """Write a single cell's entry (autofunction + plot + 3D viewer); output files are named ``<prefix><name>``."""
     sig = inspect.signature(cell_dict[name])
@@ -106,7 +118,7 @@ def write_cell_entry(f, name, cell_dict, package, module_path, prefix=""):
 ## {name}
 
 
-::: {module_path}.{name}
+{reference(name, cell_dict, module_path)}
 
 """
         )
@@ -117,7 +129,7 @@ def write_cell_entry(f, name, cell_dict, package, module_path, prefix=""):
 ## {name}
 
 
-::: {module_path}.{name}
+{reference(name, cell_dict, module_path)}
 
 """
         )
@@ -177,9 +189,23 @@ PAGES = [
     (ihp.sg13g2, "cells.md", "SG13G2", ""),
     (ihp.sg13cmos5l, "cells_sg13cmos5l.md", "SG13CMOS5L", "sg13cmos5l_"),
 ]
+
+
+def defining_modules(package) -> dict[str, str]:
+    """Cell name -> the ``<package>.cells.<module>`` that defines it (mkdocstrings cannot follow every
+    re-export of the cells package, e.g. SG13CMOS5L's ``partial`` cells)."""
+    found = {}
+    for info in pkgutil.iter_modules(package.cells.__path__):
+        module = importlib.import_module(f"{package.cells.__name__}.{info.name}")
+        for name in get_cells(module):
+            found.setdefault(name, module.__name__)
+    return found
+
+
 for package, page, title, prefix in PAGES:
     package.PDK.activate()
     cells = package.PDK.cells
+    modules = defining_modules(package)
     with open(PATH.repo / "docs" / page, "w+") as f:
         f.write(
             f"""
@@ -195,5 +221,10 @@ Here are the parametric components available in the `{package.__name__}` PDK.
                 continue
             print(title, name)
             write_cell_entry(
-                f, name, cells, package, f"{package.__name__}.cells", prefix
+                f,
+                name,
+                cells,
+                package,
+                modules.get(name, f"{package.__name__}.cells"),
+                prefix,
             )
