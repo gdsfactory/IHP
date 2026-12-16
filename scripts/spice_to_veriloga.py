@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Convert a SPICE library to Verilog-A modules with oxymorph.
 
-python scripts/spice_to_veriloga.py IN.lib OUT.va
+Usage::
+
+    python scripts/spice_to_veriloga.py IN.lib OUT.va
 """
 
 from __future__ import annotations

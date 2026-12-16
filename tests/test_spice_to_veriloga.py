@@ -34,6 +34,7 @@ def test_raw_lib_converts() -> None:
     assert re.search(r"^\.MODEL\s+\S+\s+\S+\s*\(", text, re.I | re.M)
     va = load_script().spice_to_veriloga(text)
     assert "module diodevdd_2kv" in va
+    assert "parameter rs = 289.6;" in va
     assert "224.9559" in va
 
 
