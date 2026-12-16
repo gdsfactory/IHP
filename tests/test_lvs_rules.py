@@ -336,10 +336,7 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
 
 
 def fet_schematic(transistor: str, width: float) -> oxymorph.Circuit:
-    """One *transistor*, terminals left unconnected.
-
-    No top-level ports: the flattened layout draws no pins, and gflvs anchors every
-    reference port to a layout pin (an unpinned port is ``LVS/missing_pin``)."""
+    """One *transistor* with its four terminals D, G, S and B each on its own top-level pin."""
     module = oxymorph.module("fet_with_tap")
     module.add(
         oxymorph.module_reference(
@@ -348,6 +345,8 @@ def fet_schematic(transistor: str, width: float) -> oxymorph.Circuit:
             parameters=[("width", width), ("length", 0.13), ("nf", 1.0)],
         )
     )
+    for terminal in ("D", "G", "S", "B"):
+        module.connect(terminal, ("fet", terminal), ("", terminal))
     schematic = oxymorph.Circuit(name="fet_with_tap", top_module="fet_with_tap")
     schematic.add(module)
     return schematic
