@@ -26,7 +26,9 @@ SPICE = XSCHEM / "simulations" / "Mixer5GHz.spice"
 OUTPUTS = (
     XSCHEM / "Mixer5GHz.gsch",
     HERE.parents[1]
-    / "ihp-gdsfactory--sample-projects/ihp--public--project/myihp/Mixer5GHz.gsch",
+    / "ihp-gdsfactory--sample-projects/ihp--public--project/myihp"
+    / XSCHEM.relative_to(HERE.parent)
+    / "Mixer5GHz.gsch",
 )
 UM_PER_UNIT = 50.0  # pic.yml placement unit -> layout microns (GDSFactory+ grid)
 
