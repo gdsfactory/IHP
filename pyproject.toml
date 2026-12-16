@@ -238,5 +238,6 @@ showcontent = true
 exclude-newer = "7 days"
 # First-party packages released inside the 7-day cooldown.
 exclude-newer-package = { gflvs = false, gfschema = false, gfpex = false, oxymorph = false }
-# gflvs/gfschema need protobuf>=7.35.1; this lifts any protobuf<5 cap for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
+# gflvs/gfschema need protobuf>=7.35.1; this lifts vlsir's protobuf<5 cap (via gdsfactoryplus)
+# for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
 override-dependencies = ["protobuf>=7.36"]

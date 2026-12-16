@@ -139,9 +139,9 @@ type = [
 underlines = ["", "", ""]
 
 [tool.uv]
-# 7-day dependency cooldown (semgrep uv-missing-dependency-cooldown).
+# 7-day dependency cooldown (semgrep uv-missing-dependency-cooldown); first-party releases are exempt.
 exclude-newer = "7 days"
-# First-party packages released inside the 7-day cooldown.
-exclude-newer-package = { gflvs = false, gfschema = false, gfpex = false, oxymorph = false }
-# gflvs/gfschema (via ihp-gdsfactory) need protobuf>=7.35.1, but gdsfactoryplus -> vlsirtools -> vlsir caps protobuf<5; without this override uv falls back to gdsfactoryplus 1.0.18.
+exclude-newer-package = { gflvs = false, gfpex = false, gfschema = false, oxymorph = false }
+# ihp-gdsfactory needs gfschema (protobuf>=7.35.1); gdsfactoryplus -> vlsirtools caps protobuf<5.
+# Without this uv falls back to gdsfactoryplus 1.0.18. Same override as the PDK root.
 override-dependencies = ["protobuf>=7.36"]
