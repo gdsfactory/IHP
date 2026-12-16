@@ -100,7 +100,7 @@ def test_flags_toggle(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with monkeypatch.context() as m:
         m.setattr(rules, "ENABLE_DEVICE_EXTRACTION", False)
-        # gflvs 0.3 declares passthrough cells as templates: only they remain
+        # gflvs declares passthrough cells as templates: only they remain
         assert rules.build_lvs_config().device_templates == rules.PASSTHROUGH_TEMPLATES
 
     with monkeypatch.context() as m:
@@ -274,7 +274,7 @@ def extracted_devices(cell: gdstk.Cell) -> list[Any]:
     ],
 )
 def test_inductor2_extracts(params: dict[str, float], tmp_path: Any) -> None:
-    """inductor2's PCell arguments are measured on its geometry (gflvs 0.3 has no PCell fit)."""
+    """inductor2's PCell arguments are measured on its geometry (gflvs 0.4 has no PCell fit)."""
     component = cells.inductor2(**params)
     top = next(
         c

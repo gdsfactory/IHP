@@ -283,10 +283,12 @@ The local `L:pyproject.toml` pins `gsim~=0.7`, but 0.8.0 is installed. Fix the p
 
 ### B.8 gflvs 0.3.2: per-net polygons for conductor labelling
 
+Pre-refactor snapshot (gflvs 0.3.2); item 4 notes the gflvs 0.4 pin API.
+
 1. Extract: `extracted, l2n, report = gflvs.layout_to_netlist(gdstk_lib, config)` (`SP:gflvs/lvs.py:940-958`). `run_lvs` returns the same `l2n` (`lvs.py:1014-1028`).
 2. Get polygons per net: `gflvs.layout_to_netlist_net_polygons(l2n, dbu=1e-3, layer=(L, D) or None) -> dict[net_name, shapely geometry in µm]`. It covers the net's connected shapes plus any passthrough-cell polygons (`SP:gflvs/report.py:167-201`). Call it once per conductor layer to get per-layer z extrusion.
 3. Raw access: `l2n.nets[i].{name, connected_shapes (Shape.polygon.layer/points), connected_terminals, connected_passthrough_devices, net_type, tied_net_name}` (`SP:gfschema/layout_to_netlist_pb2.pyi:84-109`).
-4. **Net names.** Nets are auto-named `<cell>/<net_name_prefix><index>` (`SP:gflvs/tracer.py:734`). Top-level names come only from declared pin layers; since gflvs 0.4 these are `ElectricalConnectivityPolicies(pin_layers=(PdkLayer(layer, datatype, LayerPurpose.PIN), ...))`: a pin polygon on such a layer is named by a label inside it (any datatype of its layer number) and lands on the traced metal of that number. **`L:ihp/lvs/rules.py` declares no `pin_layers`**, so nets come out anonymous today.
+4. **Net names.** Nets are auto-named `<cell>/<net_name_prefix><index>` (`SP:gflvs/tracer.py:734`). Top-level names come only from declared pin layers; since gflvs 0.4 these are `ElectricalConnectivityPolicies(pin_layers=(PdkLayer(layer, datatype, LayerPurpose.PIN), ...))`: a pin polygon on such a layer is named by a label inside it (any datatype of its layer number) and lands on the traced metal of that number. At the snapshot **`L:ihp/lvs/rules.py` declared no `pin_layers`**, so nets came out anonymous; since PR 10, `PIN_NAMED_LVS_CONFIG` (`ihp/sg13g2/lvs/rules.py`) declares the metal pin layers as gflvs 0.4 `PdkLayer` PIN rows, so labelled pins name their nets.
 5. **Schematic names.** `netlist_cross_reference_from_isomorphism(mapping, ref, l2n)` maps layout nets to schematic net names for flat references only (`SP:gflvs/lvs.py:869-890`).
 6. Alternative without LVS: gsim `extract_nets` names nets by the ports on them (B.4).
 

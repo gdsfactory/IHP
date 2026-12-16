@@ -137,9 +137,9 @@ Every schematic carries an NgSpice and a VACASK model entry. The SG13CMOS5L-only
 
 Binaries are found on `PATH` or through `FASTERCAP_BIN`, `FASTHENRY_BIN`, `PALACE_BIN` (`tools/install_solvers.sh`). The *EM simulation* notebooks run the same geometries through every tool.
 
-## Open-source dependencies
+## Dependencies
 
-Everything the PDK needs is open source: `gdsfactoryplus` and `gsim` are no longer dependencies. `gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS, schematics, SPICE to Verilog-A, parasitic extraction) are mandatory core dependencies, installed from public PyPI.
+`gdsfactoryplus` and `gsim` are no longer dependencies, and no private package index is needed. `gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS, schematics, SPICE to Verilog-A, parasitic extraction) are mandatory core dependencies, installed from public PyPI. Licences: `gflvs` and `oxymorph` Apache-2.0, `gfpex` GPL-3.0-or-later; `gfschema` 0.2.0 declares none. `gflvs` and `gfpex` ship compiled wheels only, and their source repositories are not public.
 
 ## Upstream sync
 
@@ -154,8 +154,8 @@ python scripts/generate_xor_refs.py --flavour sg13g2      # and the XOR referenc
 
 ## Known limitations
 
-- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos` (the deck keys on a text layer): they extract as MOS (strict xfail in `tests/test_lvs_rules.py`, [doplaydo/gflvs#150](https://github.com/doplaydo/gflvs/issues/150)).
-- gfpex R and R+C extraction fails on top-level pins drawn on `Metal1pin`; C/CC modes work ([doplaydo/gfpex#140](https://github.com/doplaydo/gfpex/issues/140)).
+- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos` (the deck keys on a text layer): they extract as MOS (strict xfail in `tests/test_lvs_rules.py`, doplaydo/gflvs#150).
+- gfpex R and R+C extraction fails on top-level pins drawn on `Metal1pin`; C/CC modes work (doplaydo/gfpex#140).
 - Licensing: `gfpex` is GPL-3.0-or-later, while this PDK is Apache-2.0. It is a mandatory core dependency, so an install of `ihp-gdsfactory` pulls in GPL code.
 - The vendored `klayout/lvs/run_lvs.py` reads an upstream `versions.txt` that is not vendored; run the deck directly (see `tests/test_klayout_lvs.py`).
 - The upstream circle `bondpad` PyCell draws no `dfpad` layer; the port matches it.

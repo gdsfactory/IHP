@@ -76,8 +76,9 @@ APIs (listed under *Changed*), and a second flavour joins SG13G2.
 
 ### Removed
 
-- `gdsfactoryplus` and `gsim` dependencies: the PDK is fully open source. `gflvs`, `gfschema`, `oxymorph` and
-  `gfpex` are mandatory core dependencies.
+- `gdsfactoryplus` and `gsim` dependencies; no private package index is needed. `gflvs` (Apache-2.0), `gfpex`
+  (GPL-3.0-or-later), `oxymorph` (Apache-2.0) and `gfschema` (no declared licence) are mandatory core dependencies
+  from public PyPI; `gflvs` and `gfpex` ship compiled wheels only, and their source repositories are not public.
 - The `cmom` LVS template; stale `tools/` generators that read the removed `ihp/cells2` tree.
 
 ### Known limitations
