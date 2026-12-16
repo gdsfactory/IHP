@@ -70,8 +70,15 @@ def test_pdk_cards_round_trip_with_pinned_provenance():
         assert card.optical is None
         assert card.rf is not None
         provenance = card.rf.provenance
-        assert EM_REVISION in provenance.data_url
         assert IHP_REVISION in provenance.url
+        if provenance.data_url is None:  # no upstream source: no model either
+            assert name == "tin"
+            assert card.rf.permittivity is None and card.rf.conductivity is None
+        else:
+            assert EM_REVISION in provenance.data_url or (
+                IHP_REVISION in provenance.data_url
+                and provenance.data_url.endswith(".itf")
+            )
 
 
 def test_physical_identity_is_separate_from_effective_rf_properties():

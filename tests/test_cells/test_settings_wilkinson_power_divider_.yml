@@ -12,7 +12,7 @@ ports:
     width: 1.68
   e2:
     center:
-    - 731.163
+    - 730.059
     - 17.506
     layer: TopMetal2drawing
     name: e2
@@ -21,7 +21,7 @@ ports:
     width: 1.68
   e3:
     center:
-    - 731.163
+    - 730.059
     - -17.506
     layer: TopMetal2drawing
     name: e3

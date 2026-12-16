@@ -1,0 +1,8 @@
+* via_stack_BLMetal1_TLMetal3_S4_4_VC1_VR1_VC1_VR1_VC1_VR_d61f8309 on ihp.sg13g2; coordinates in metres
+C via_stack_1.txt 4.1 0 0 0
+D via_stack_2.txt 11.9 1 0 0 0 0 0 -0.00018287
+D via_stack_3.txt 3.95 11.9 0 0 0 0 0 1e-06
+D via_stack_4.txt 6.5 3.95 0 0 0 0 0 1.4e-06
+D via_stack_5.txt 4.1 6.5 0 0 0 0 0 1.45e-06
+D via_stack_6.txt 6.6 4.1 0 0 0 0 0 1.673e-05
+D via_stack_7.txt 1 6.6 0 0 0 0 0 1.713e-05

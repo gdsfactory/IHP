@@ -23,10 +23,10 @@ dependencies = [
   "gplugins[sax]~=2.1.0",
   "pdk-schema~=0.3.0",
   "scikit-rf>=1.0.0",
-  "gdsfactoryplus",
   "gflvs>=0.4.1",
   "gfschema>=0.2.0",
-  "oxymorph>=0.1.1"
+  "oxymorph>=0.1.1",
+  "gfpex>=0.5.0"
 ]
 description = "IHP pdk"
 keywords = ["bicmos", "eda", "gdsfactory", "ihp", "pdk", "python", "sg13g2"]
@@ -54,13 +54,18 @@ docs = [
   "mkdocstrings[python]>=0.27.0",
   "zensical>=0.0.40,<0.2.0"
 ]
-simulation = [
-  "gsim~=0.7; python_version>='3.12'"
+em = [
+  "gmsh>=4.13",
+  "meshio>=5.3",
+  "pyvista>=0.44",
+  "scikit-rf>=1.0.0",
+  "jaxfmm>=0.6"
 ]
+gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"
-skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/models/ngspice/va/*"
+skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/*/klayout/*,ihp/*/models/spice/*,ihp/*/models/vacask/*,ihp/*/lef/*,ihp/*/parasitics/*,ihp/*/em_stack/*,ihp/refs/*"
 
 [tool.gdsfactoryplus]
 ignore = ["refs/*.py"]
@@ -101,16 +106,21 @@ live_mode = true
 strict = true
 
 [tool.pytest.ini_options]
+# Expected: the default wilkinson/quarter-wave 70.71 ohm arm uses the 0.2 um
+# fallback width (asserted in tests/test_layer_stack.py).
+filterwarnings = ["ignore:Closed-form width:UserWarning"]
 # testpaths = ["IHP/samples", "tests"]
 # addopts = --tb=no
 # addopts = '--tb=short'
 # python_files = ["IHP/samples*.py", "tests/*.py"]
 markers = ["slow: long-running tests (deselect with -m 'not slow')"]
 python_files = ["tests/*.py"]
+# tests import the repo-root `tools/` scripts (outside the wheel)
+pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
-exclude = ["cni/", "ihp/refs/"]
+exclude = ["cni/", "ihp/refs/", "ihp/*/klayout/", "ihp/*/models/spice/", "ihp/*/models/vacask/"]
 fix = true
 force-exclude = true
 
@@ -133,8 +143,10 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"ihp/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
-"ihp/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13cmos5l/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13cmos5l/cells/sram.py" = ["F403"]  # re-exports the SG13G2 SRAM macros
+"ihp/sg13g2/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13g2/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 
 [tool.setuptools]
 include-package-data = true
@@ -225,7 +237,6 @@ showcontent = true
 # 7-day dependency cooldown (semgrep uv-missing-dependency-cooldown).
 exclude-newer = "7 days"
 # First-party packages released inside the 7-day cooldown.
-exclude-newer-package = { gflvs = false, gfschema = false, oxymorph = false }
-# gflvs/gfschema need protobuf>=7.35.1; this lifts vlsir's protobuf<5 cap (via gdsfactoryplus)
-# for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
+exclude-newer-package = { gflvs = false, gfschema = false, gfpex = false, oxymorph = false }
+# gflvs/gfschema need protobuf>=7.35.1; this lifts any protobuf<5 cap for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
 override-dependencies = ["protobuf>=7.36"]

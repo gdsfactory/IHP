@@ -1,0 +1,49 @@
+info: {}
+name: sg13cmos5l_and2_1
+ports:
+  A:
+    center:
+    - 0.442
+    - 0.682
+    layer: Metal1pin
+    name: A
+    orientation: 270
+    port_type: electrical
+    width: 0.676
+  B:
+    center:
+    - 0.976
+    - 1.652
+    layer: Metal1pin
+    name: B
+    orientation: 180
+    port_type: electrical
+    width: 0.436
+  VDD:
+    center:
+    - 1.2
+    - 3.78
+    layer: Metal1pin
+    name: VDD
+    orientation: 90
+    port_type: electrical
+    width: 2.4
+  VSS:
+    center:
+    - 1.2
+    - 0
+    layer: Metal1pin
+    name: VSS
+    orientation: 270
+    port_type: electrical
+    width: 2.4
+  X:
+    center:
+    - 2.024
+    - 2.65
+    layer: Metal1pin
+    name: X
+    orientation: 0
+    port_type: electrical
+    width: 1.02
+settings: {}

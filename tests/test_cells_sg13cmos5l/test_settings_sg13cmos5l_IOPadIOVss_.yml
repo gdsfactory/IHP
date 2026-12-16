@@ -1,0 +1,94 @@
+info: {}
+name: sg13cmos5l_IOPadIOVss
+ports:
+  iovdd:
+    center:
+    - 40
+    - 78.75
+    layer: TopMetal1pin
+    name: iovdd
+    orientation: 270
+    port_type: electrical
+    width: 80
+  iovdd_2:
+    center:
+    - 40
+    - 106.25
+    layer: TopMetal1pin
+    name: iovdd_2
+    orientation: 90
+    port_type: electrical
+    width: 80
+  iovss:
+    center:
+    - 40
+    - 1.5
+    layer: TopMetal1pin
+    name: iovss
+    orientation: 270
+    port_type: electrical
+    width: 70
+  iovss_2:
+    center:
+    - 40
+    - 19.75
+    layer: TopMetal1pin
+    name: iovss_2
+    orientation: 270
+    port_type: electrical
+    width: 80
+  iovss_3:
+    center:
+    - 40
+    - 47.25
+    layer: TopMetal1pin
+    name: iovss_3
+    orientation: 270
+    port_type: electrical
+    width: 80
+  iovss_4:
+    center:
+    - 40
+    - 130
+    layer: TopMetal1pin
+    name: iovss_4
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vdd:
+    center:
+    - 40
+    - 169
+    layer: Metal3pin
+    name: vdd
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vdd_2:
+    center:
+    - 40
+    - 147.9
+    layer: Metal4pin
+    name: vdd_2
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vss:
+    center:
+    - 40
+    - 149
+    layer: Metal3pin
+    name: vss
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vss_2:
+    center:
+    - 40
+    - 170.1
+    layer: Metal4pin
+    name: vss_2
+    orientation: 90
+    port_type: electrical
+    width: 80
+settings: {}

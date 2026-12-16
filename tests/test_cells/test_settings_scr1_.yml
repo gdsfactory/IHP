@@ -1,3 +1,22 @@
 info: {}
 name: scr1
+ports:
+  A:
+    center:
+    - -5.18
+    - 22.33
+    layer: Metal3pin
+    name: A
+    orientation: 180
+    port_type: electrical
+    width: 4.96
+  B:
+    center:
+    - 5.18
+    - 2.67
+    layer: Metal3pin
+    name: B
+    orientation: 0
+    port_type: electrical
+    width: 4.96
 settings: {}

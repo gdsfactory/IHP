@@ -5,7 +5,7 @@ ports:
     center:
     - 2.328
     - 1.66
-    layer: Metal1drawing
+    layer: Metal1pin
     name: A0
     orientation: 270
     port_type: electrical
@@ -14,7 +14,7 @@ ports:
     center:
     - 2.864
     - 1.476
-    layer: Metal1drawing
+    layer: Metal1pin
     name: A1
     orientation: 270
     port_type: electrical
@@ -23,7 +23,7 @@ ports:
     center:
     - 0.87
     - 1.684
-    layer: Metal1drawing
+    layer: Metal1pin
     name: S
     orientation: 270
     port_type: electrical
@@ -32,7 +32,7 @@ ports:
     center:
     - 2.4
     - 3.78
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VDD
     orientation: 90
     port_type: electrical
@@ -41,7 +41,7 @@ ports:
     center:
     - 2.4
     - 0
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VSS
     orientation: 270
     port_type: electrical
@@ -50,9 +50,9 @@ ports:
     center:
     - 4.362
     - 2.62
-    layer: Metal1drawing
+    layer: Metal1pin
     name: X
     orientation: 0
     port_type: electrical
-    width: 0.456
+    width: 1.16
 settings: {}

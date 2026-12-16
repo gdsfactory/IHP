@@ -27,7 +27,7 @@ Upstream pycells: 41 `*_code.py` files for sg13g2 (38 cells plus the bases `devi
 
 | Upstream pycell (sg13g2) | in cmos5l? | Local status | Action |
 |---|---|---|---|
-| nmos, pmos, nmosHV, pmosHV | yes | present (`nmos`, `pmos`, `nmos_hv`, `pmos_hv`); XOR test exists (`L:tests/test_xor_transistors.py`) | keep |
+| nmos, pmos, nmosHV, pmosHV | yes | present (`nmos`, `pmos`, `nmos_hv`, `pmos_hv`); XOR test exists (`L:tests/test_xor_pcells.py`) | keep |
 | rfnmos, rfpmos, rfnmosHV, rfpmosHV | yes | present | add XOR versus pycell |
 | npn13G2, npn13G2L, npn13G2V | no | present | add XOR |
 | pnpMPA | yes | present | add XOR |
@@ -106,7 +106,7 @@ Upstream pycells: 41 `*_code.py` files for sg13g2 (38 cells plus the bases `devi
 
 ### A.4 Models
 
-| Simulator | Upstream sg13g2 (`U:ihp-sg13g2/libs.tech/…`) | Upstream cmos5l | Local (`L:ihp/models/…`) | Action |
+| Simulator | Upstream sg13g2 (`U:ihp-sg13g2/libs.tech/…`) | Upstream cmos5l | Local (`L:ihp/<flavour>/models/…`) | Action |
 |---|---|---|---|---|
 | ngspice | 38 `.lib` in `ngspice/models` | 33 (adds `cornerPNP`, `sg13cmos5l_pnpMPA_{mod,stat}`; no HBT/schottky/capacitors_mod) | 33: missing **`cap_cmomf.lib`, `cap_cmomi.lib`, `cornerMOSCAP.lib`, `sg13g2_moscap_mod.lib`, `sg13g2_moscap_mismatch.lib`, `sg13g2_moscap_mod_mismatch.lib`, `sg13g2_moscap_parm.lib`, `sg13g2_moscap_stat.lib`**; local-only `ihp_inductor_rl.lib`, `resistors_mod_mismatch.lib`, `sg13g2_hbt_mod_mismatch.lib` | sync from `U`; check the 3 local-only files are intentional |
 | Xyce | 30 `.lib` | 25 | 25: missing **`cornerMOSCAP.lib`, `sg13g2_moscap_*` (5)**; local-only `resistors.lib` | sync |

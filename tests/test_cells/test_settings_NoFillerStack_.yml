@@ -1,3 +1,15 @@
 info: {}
-name: NoFillerStack
-settings: {}
+name: NoFillerStack_W10_L10_NTrue_NTrue_NTrue_NTrue_NTrue_NTr_30276b92
+ports: {}
+settings:
+  length: 10
+  noAct: true
+  noGP: true
+  noM1: true
+  noM2: true
+  noM3: true
+  noM4: true
+  noM5: true
+  noTM1: true
+  noTM2: true
+  width: 10
