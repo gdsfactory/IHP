@@ -665,6 +665,7 @@ def test_bondpad_shapes_extract(flavour: str, shape: str, tmp_path: Path) -> Non
 @pytest.mark.parametrize("pcell", ["moscap_n", "moscap_p"])
 @pytest.mark.xfail(
     strict=True,
+    raises=AssertionError,
     reason="moscap_n/p differ from nmos/pmos only by a 63/0 text (the deck's nmoscap_text); gflvs can't key on text",
 )
 def test_moscap_extracts(flavour: str, pcell: str, tmp_path: Path) -> None:

@@ -113,7 +113,7 @@ def add_entity(
     pieces outside every volume (inside a conductor hole) are dropped.
 
     Raises:
-        ValueError: nothing of *entity* is left.
+        ValueError: nothing of *entity* is left, or a face group lost all its faces.
     """
     gmsh.model.setCurrent(model.name)
     occ = gmsh.model.occ
@@ -130,6 +130,7 @@ def add_entity(
     pieces = dict(zip([*objects, entity], children))
     copy_tags = {t for tags in copies.values() for _, t in tags}
     members: dict[str, list[int]] = {owner: [] for owner in faces}
+    # ponytail: every face against every group face (bbox prefilter in within); an R-tree if models grow large
     for _, tag in gmsh.model.getEntities(2):
         if tag in copy_tags:
             continue
@@ -146,6 +147,9 @@ def add_entity(
             members[owner].append(tag)
     occ.remove([t for tags in copies.values() for t in tags], recursive=True)
     occ.synchronize()
+    lost = [o for o, tags in faces.items() if o != name and tags and not members[o]]
+    if lost:
+        raise ValueError(f"adding {name} left no face in the groups {lost}")
     new = members.pop(name) if entity[0] == 2 else [t for _, t in pieces[entity]]
     keep, loose = [], []
     for tag in (

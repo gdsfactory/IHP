@@ -55,14 +55,14 @@ gap = [(-1.05, -1, z0), (1.05, -1, z0), (1.05, -1, z1), (-1.05, -1, z1)]
 ports, l = inductance(ihp.sg13g2.cells.inductor2(), "sg13g2", "ind2_palace", ports={"P1": (gap, "+X")})
 ```
 
-IR drop of inductor2, coloured on its mesh (headless PNG):
+IR drop of inductor2, each mesh triangle coloured by its potential (headless PNG):
 
 ```python
 from tools.palace.ir_drop import ir_drop
-from tools.viz.field import plot_point_scalar
+from tools.viz.field import plot_cell_scalar
 
 result = ir_drop(ihp.sg13g2.cells.inductor2(), "sg13g2", "ind2_ir", source_port="P1", sink_ports=["P2"],
                  current_A=1e-3, max_size=5.0, min_size=0.5)
 result.drop, result.resistance  # 0.629 mV, 0.629 Ω
-plot_point_scalar(result.mesh, result.potential * 1e3, name="V (mV)", screenshot="ind2_ir.png")
+plot_cell_scalar(result.mesh, result.cell_potential * 1e3, name="V (mV)", screenshot="ind2_ir.png")
 ```

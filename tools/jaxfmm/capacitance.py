@@ -59,6 +59,8 @@ def capacitance(
     """(net names, Maxwell C matrix in F) of *component* (see the module docstring).
 
     *nets* defaults to :func:`tools.common.nets.extract_nets`; *eps_r* to the panels' area-weighted background εr.
+    jaxFMM evaluates in float32 unless JAX runs with ``jax_enable_x64``: a *tolerance* much below ~1e-6 is then
+    below the operator's own precision.
 
     Raises:
         RuntimeError: GMRES did not reach *tolerance*.

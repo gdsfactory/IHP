@@ -4,12 +4,12 @@ Example::
 
     import ihp.sg13g2
     from tools.palace.ir_drop import ir_drop
-    from tools.viz.field import plot_point_scalar
+    from tools.viz.field import plot_cell_scalar
 
     ihp.sg13g2.PDK.activate()
     result = ir_drop(ihp.sg13g2.cells.inductor2(), "sg13g2", "ind2_ir", source_port="P1", sink_ports=["P2"],
                      current_A=1e-3)
-    plot_point_scalar(result.mesh, result.potential, name="V", screenshot="ind2_ir.png")
+    plot_cell_scalar(result.mesh, result.cell_potential, name="V", screenshot="ind2_ir.png")
 
 DC conduction, ∇·(σ∇φ) = 0 in the metals with no current through their outer faces, is Laplace's equation of
 electrostatics, ∇·(ε∇φ) = 0 with zero charge on the boundary, under ε → σ. Palace has no DC conduction mode, so the
@@ -178,8 +178,9 @@ def ir_drop(
 ) -> IRDrop:
     """IR drop of *current_A* flowing from the port *source_port* to the ports *sink_ports* (held at 0 V).
 
-    Mesh, config and Palace output go to *directory*; sizes are µm. Metal not connected to the contacts floats
-    (it is meshed and solved too).
+    Mesh, config and Palace output go to *directory*; sizes are µm. Metal not connected to the contacts floats:
+    it is meshed and solved too, but no current reaches it, so its potential is arbitrary (whatever the solver
+    leaves there) and means nothing. Read the potential only on the metal connected to the contacts.
     """
     package = flavour_package(flavour)
     model = conduction_model(

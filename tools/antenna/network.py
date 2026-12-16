@@ -39,7 +39,10 @@ def s11(output: str | Path) -> skrf.Network:
 
 
 def sax_model(network: skrf.Network):
-    """A SAX model of *network*: ports ``o1``, ``o2``, ...; S interpolated (real and imaginary parts) at ``f``."""
+    """A SAX model of *network*: ports ``o1``, ``o2``, ...; S interpolated (real and imaginary parts) at ``f``.
+
+    Outside *network*'s band ``jnp.interp`` holds the end values (no extrapolation).
+    """
     known = jnp.asarray(network.f)
     ports = [f"o{k}" for k in range(1, network.nports + 1)]
 
@@ -60,10 +63,10 @@ def with_matching(
 ) -> skrf.Network:
     """The Network of the SAX *netlist* with *network* as its ``"antenna"`` component, at *network*'s frequencies.
 
-    *models* defaults to ``ihp.sg13g2.models``; the result's ports are the netlist's, in SAX's order.
+    *models* defaults to ``ihp.sg13g2.models``; the result's ports are the netlist's ``ports``, in that order.
     """
     if models is None:
         from ihp.sg13g2.models import models
     circuit, _ = sax.circuit(netlist, {**models, "antenna": sax_model(network)})
-    matrix, _ = sax.sdense(circuit(f=jnp.asarray(network.f)))
+    matrix, _ = sax.sdense(circuit(f=jnp.asarray(network.f)))  # in netlist port order
     return skrf.Network(frequency=network.frequency, s=np.asarray(matrix), z0=50.0)
