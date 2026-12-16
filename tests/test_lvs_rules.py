@@ -215,37 +215,9 @@ EXTRACT_CASES: list[Any] = [
         {"dx": 1.5, "dy": 7.0},
     ),
     # cmim w/l are the MIM extents, as the IHP deck measures them (w = x, l = y); the PCell
-    # draws MIM 0.72 um larger than its width (y) / length (x) arguments
-    ("cmim", {}, "cmim", 2, {"width": 6.72, "length": 6.72}),
-    ("cmim", {"width": 8.0, "length": 5.0}, "cmim", 2, {"width": 5.72, "length": 8.72}),
-    # cmom parameters are the PCell arguments, metals numbered 1-5
-    (
-        "cmom",
-        {},
-        "cmom",
-        2,
-        {"nfingers": 1, "length": 4.0, "spacing": 0.26, "botmetal": 1, "topmetal": 3},
-    ),
-    (
-        "cmom",
-        {"nfingers": 4, "length": 39.0, "botmetal": "Metal1", "topmetal": "Metal5"},
-        "cmom",
-        2,
-        {"nfingers": 4, "length": 39.0, "spacing": 0.26, "botmetal": 1, "topmetal": 5},
-    ),
-    (
-        "cmom",
-        {
-            "nfingers": 7,
-            "length": 12.5,
-            "spacing": 0.3,
-            "botmetal": "Metal2",
-            "topmetal": "Metal4",
-        },
-        "cmom",
-        2,
-        {"nfingers": 7, "length": 12.5, "spacing": 0.3, "botmetal": 2, "topmetal": 4},
-    ),
+    # draws the MIM as (0, 0)-(width, length), like the upstream PyCell
+    ("cmim", {}, "cmim", 2, {"width": 6.0, "length": 6.0}),
+    ("cmim", {"width": 8.0, "length": 5.0}, "cmim", 2, {"width": 8.0, "length": 5.0}),
 ]
 
 
@@ -345,24 +317,10 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
     fet = layout.add_ref(getattr(cells, transistor)(width=width, length=0.13))
     fet.dmove((-fet.ports["G"].dcenter[0], 0))
     tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
-    tap_ref = layout.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4))
-    tap_ref.dmovey(tap_y)
-    # top-level pins D/G/S/B: the PCell pin boxes carry no text, so name them; B gets a box on the tap's Metal1
-    for port in fet.ports:
-        layout.add_label(
-            port.name, position=port.dcenter, layer=(port.layer_info.layer, 1)
-        )
-    x, y = tap_ref.ports["TAP"].dcenter
-    layout.add_polygon(
-        [
-            (x - 0.1, y - 0.1),
-            (x + 0.1, y - 0.1),
-            (x + 0.1, y + 0.1),
-            (x - 0.1, y + 0.1),
-        ],
-        layer=LAYER.Metal1pin,
+    # 1.78 um (x) by 0.78 um (y) tap centred on (0, tap_y); the tap's origin is its lower-left corner
+    layout.add_ref(getattr(cells, tap)(width=1.78, length=0.78)).dmove(
+        (-0.89, tap_y - 0.39)
     )
-    layout.add_label("B", position=(x, y), layer=LAYER.Metal1label)
     if tap == "ntap1":  # the n-well holding the pmos and its tap
         layout.add_polygon(
             [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],

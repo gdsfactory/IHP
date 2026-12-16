@@ -64,7 +64,8 @@ class Path(Shape):
         self.__internalInit(arg3)
 
     def __internalInit(self, layer: Layer):
-        super().__init__(layer, self._path.bbox())
+        bbox = self._path.bbox()
+        super().__init__(layer, Box(bbox.left, bbox.bottom, bbox.right, bbox.top))
         self.set_shape(Shape.getCell().shapes(layer.number).insert(self._path))
 
     def addToRegion(self, region: pya.Region, filter: ShapeFilter):

@@ -33,9 +33,6 @@ skip_test = {
     "pack_doe_grid",
     "import_gds",
     "subckt",  # requires mocking with model and ports
-    "svaricap",
-    "SVaricap",
-    "guard_ring",  # Requires bbox or path argument
     "via_stack_with_pads",  # GDS geometry mismatch - pre-existing issue
 }
 

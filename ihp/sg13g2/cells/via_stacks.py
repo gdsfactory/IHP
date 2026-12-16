@@ -50,6 +50,172 @@ VIA_RULES = {
 }
 
 
+def upstream_spacing(space: float, space_big: float, big_nr: float):
+    """Upstream via spacing: wider in x when both counts exceed ``big_nr``."""
+    return (
+        lambda nx, ny: (space_big, space)
+        if nx > big_nr and ny > big_nr
+        else (space, space)
+    )
+
+
+# Upstream sg13_tech_info vias (bottom, cut, top) -> (bottom min w/h, top min
+# w/h, bottom enclosure, bottom endcap, top enclosure, top endcap, cut size,
+# spacing(nx, ny)); values from sg13g2_tech.json.
+UPSTREAM_VIAS = {
+    ("Activ", "Cont", "Metal1"): (
+        0.16,
+        0.16,
+        0.07,
+        0.07,
+        0.0,
+        0.05,
+        0.16,
+        upstream_spacing(0.18, 0.2, 4),
+    ),
+    ("GatPoly", "Cont", "Metal1"): (
+        0.16,
+        0.16,
+        0.07,
+        0.07,
+        0.0,
+        0.05,
+        0.16,
+        upstream_spacing(0.18, 0.2, 4),
+    ),
+    ("Metal1", "Via1", "Metal2"): (
+        0.16,
+        0.2,
+        0.01,
+        0.05,
+        0.005,
+        0.05,
+        0.19,
+        upstream_spacing(0.22, 0.29, 3),
+    ),
+    ("Metal2", "Via2", "Metal3"): (
+        0.2,
+        0.2,
+        0.005,
+        0.05,
+        0.005,
+        0.05,
+        0.19,
+        upstream_spacing(0.22, 0.29, 3),
+    ),
+    ("Metal3", "Via3", "Metal4"): (
+        0.2,
+        0.2,
+        0.005,
+        0.05,
+        0.005,
+        0.05,
+        0.19,
+        upstream_spacing(0.22, 0.29, 3),
+    ),
+    ("Metal4", "Via4", "Metal5"): (
+        0.2,
+        0.2,
+        0.005,
+        0.05,
+        0.005,
+        0.05,
+        0.19,
+        upstream_spacing(0.22, 0.29, 3),
+    ),
+    ("Metal5", "TopVia1", "TopMetal1"): (
+        0.2,
+        1.64,
+        0.1,
+        0.1,
+        0.42,
+        0.42,
+        0.42,
+        upstream_spacing(0.42, 0.42, 0),
+    ),
+    ("TopMetal1", "TopVia2", "TopMetal2"): (
+        1.64,
+        2.0,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.9,
+        upstream_spacing(1.06, 1.06, 0),
+    ),
+}
+
+
+def upstream_via_stack(
+    c: Component,
+    layer_order: list[str],
+    counts: dict[str, tuple[int, int]],
+    layer_map: dict[str, LayerSpec],
+    cut_map: dict[str, LayerSpec],
+) -> dict[str, gf.kdb.DBox]:
+    """Draw the upstream ``via_stack`` PyCell, centred on the origin.
+
+    Each metal is sized from its via arrays plus enclosures (endcap on the
+    short side), grown to cover the via array below and to the minimum width.
+    Returns the metal box per layer name.
+    """
+
+    def min_size(box: gf.kdb.DBox, w_min: float, h_min: float) -> gf.kdb.DBox:
+        w, h = max(box.width(), w_min), max(box.height(), h_min)
+        cx, cy = box.left + box.width() / 2, box.bottom + box.height() / 2
+        return gf.kdb.DBox(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+
+    def enclosure(nx: int, ny: int, enc: float, endcap: float) -> tuple[float, float]:
+        return (enc, endcap) if nx < ny else (endcap, enc)
+
+    if len(layer_order) < 2:
+        raise ValueError(f"upstream via stack needs two layers, got {layer_order}")
+    boxes: dict[str, gf.kdb.DBox] = {}
+    previous_top = None
+    for bottom, top in zip(layer_order, layer_order[1:]):
+        (cut,) = [k[1] for k in UPSTREAM_VIAS if k[0] == bottom and k[2] == top]
+        bmin, tmin, enc_b, cap_b, enc_t, cap_t, size, spacing = UPSTREAM_VIAS[
+            (bottom, cut, top)
+        ]
+        nx, ny = counts[cut]
+        space_x, space_y = spacing(nx, ny)
+        array_w = nx * size + (nx - 1) * space_x
+        array_h = ny * size + (ny - 1) * space_y
+        for i in range(nx):
+            x0 = i * space_x + i * size - array_w / 2
+            for j in range(ny):
+                y0 = j * space_y + j * size - array_h / 2
+                c.add_polygon(
+                    gf.kdb.DPolygon(gf.kdb.DBox(x0, y0, x0 + size, y0 + size)),
+                    layer=cut_map[cut],
+                )
+        ex, ey = enclosure(nx, ny, enc_b, cap_b)
+        box = gf.kdb.DBox(
+            -(array_w + 2 * ex) / 2,
+            -(array_h + 2 * ey) / 2,
+            (array_w + 2 * ex) / 2,
+            (array_h + 2 * ey) / 2,
+        )
+        if previous_top is not None:
+            box = box + previous_top
+        boxes[bottom] = min_size(box, bmin, bmin)
+        ex, ey = enclosure(nx, ny, enc_t, cap_t)
+        previous_top = min_size(
+            gf.kdb.DBox(
+                -(array_w + 2 * ex) / 2,
+                -(array_h + 2 * ey) / 2,
+                (array_w + 2 * ex) / 2,
+                (array_h + 2 * ey) / 2,
+            ),
+            tmin,
+            tmin,
+        )
+    boxes[layer_order[-1]] = previous_top
+    for name, box in boxes.items():
+        c.add_polygon(gf.kdb.DPolygon(box), layer=layer_map[name])
+    return boxes
+
+
 def get_via_name(bottom_metal: str, top_metal: str) -> str | None:
     """Get the via layer name between two metal layers.
 
@@ -173,7 +339,7 @@ def via_array(
 def via_stack(
     bottom_layer: str = "Metal1",
     top_layer: str = "Metal2",
-    size: tuple[float, float] = (10.0, 10.0),
+    size: tuple[float, float] | None = (10.0, 10.0),
     vn_columns: int = 2,
     vn_rows: int = 2,
     vt1_columns: int = 1,
@@ -215,7 +381,9 @@ def via_stack(
     Args:
         bottom_layer: Bottom layer name (Activ, GatPoly, or Metal1-TopMetal2).
         top_layer: Top metal layer name (Metal1-TopMetal2).
-        size: Size of the metal stack (width, height) in micrometers.
+        size: Size of the metal stack (width, height) in micrometers. ``None``
+            draws the upstream ``via_stack`` PyCell instead: every metal is
+            sized from its via arrays and the design-rule enclosures.
         vn_columns: Number of columns for normal vias (Cont, Via1-Via4).
         vn_rows: Number of rows for normal vias.
         vt1_columns: Number of columns for TopVia1.
@@ -299,87 +467,113 @@ def via_stack(
             )
         layer_order = _beol_order[bottom_idx : top_idx + 1]
 
-    width, height = size
-
-    # Add conductor layers
-    for name in layer_order:
-        metal = gf.components.rectangle(
-            size=(width, height),
-            layer=layer_map[name],
-            centered=True,
+    if size is None:
+        boxes = upstream_via_stack(
+            c,
+            layer_order,
+            {
+                "TopVia1": (vt1_columns, vt1_rows),
+                "TopVia2": (vt2_columns, vt2_rows),
+            }
+            | dict.fromkeys(
+                ("Cont", "Via1", "Via2", "Via3", "Via4"), (vn_columns, vn_rows)
+            ),
+            layer_map,
+            {
+                "Cont": layer_cont,
+                "Via1": layer_via1,
+                "Via2": layer_via2,
+                "Via3": layer_via3,
+                "Via4": layer_via4,
+                "TopVia1": layer_topvia1,
+                "TopVia2": layer_topvia2,
+            },
         )
-        c.add_ref(metal)
+        width, height = boxes[layer_order[-1]].width(), boxes[layer_order[-1]].height()
+    else:
+        boxes = {}
+        width, height = size
 
-    # Add vias between adjacent layers
-    for i in range(len(layer_order) - 1):
-        bot = layer_order[i]
-        top = layer_order[i + 1]
-        via_name = get_via_name(bot, top)
-
-        if via_name is None:
-            continue
-
-        rules = VIA_RULES[via_name]
-        via_size = rules["size"]
-        via_spacing = rules["spacing"]
-        via_enclosure = rules["enclosure"]
-
-        # Determine number of vias based on type
-        if via_name == "TopVia1":
-            columns = vt1_columns
-            rows = vt1_rows
-        elif via_name == "TopVia2":
-            columns = vt2_columns
-            rows = vt2_rows
-        else:
-            columns = vn_columns
-            rows = vn_rows
-
-        # Calculate maximum number of vias that fit
-        max_columns = int((width - 2 * via_enclosure - via_size) / via_spacing) + 1
-        max_rows = int((height - 2 * via_enclosure - via_size) / via_spacing) + 1
-
-        # Use minimum of requested and maximum
-        actual_columns = min(columns, max_columns)
-        actual_rows = min(rows, max_rows)
-
-        if actual_columns > 0 and actual_rows > 0:
-            via_array_comp = via_array(
-                via_type=via_name,
-                columns=actual_columns,
-                rows=actual_rows,
-                via_size=via_size,
-                via_spacing=via_spacing,
-                via_enclosure=via_enclosure,
-                layer_cont=layer_cont,
-                layer_via1=layer_via1,
-                layer_via2=layer_via2,
-                layer_via3=layer_via3,
-                layer_via4=layer_via4,
-                layer_topvia1=layer_topvia1,
-                layer_topvia2=layer_topvia2,
+        # Add conductor layers
+        for name in layer_order:
+            metal = gf.components.rectangle(
+                size=(width, height),
+                layer=layer_map[name],
+                centered=True,
             )
+            c.add_ref(metal)
 
-            # Center the via array
-            array_width = via_array_comp.info["array_width"]
-            array_height = via_array_comp.info["array_height"]
+        # Add vias between adjacent layers
+        for i in range(len(layer_order) - 1):
+            bot = layer_order[i]
+            top = layer_order[i + 1]
+            via_name = get_via_name(bot, top)
 
-            via_ref = c.add_ref(via_array_comp)
-            via_ref.move((-array_width / 2, -array_height / 2))
+            if via_name is None:
+                continue
+
+            rules = VIA_RULES[via_name]
+            via_size = rules["size"]
+            via_spacing = rules["spacing"]
+            via_enclosure = rules["enclosure"]
+
+            # Determine number of vias based on type
+            if via_name == "TopVia1":
+                columns = vt1_columns
+                rows = vt1_rows
+            elif via_name == "TopVia2":
+                columns = vt2_columns
+                rows = vt2_rows
+            else:
+                columns = vn_columns
+                rows = vn_rows
+
+            # Calculate maximum number of vias that fit
+            max_columns = int((width - 2 * via_enclosure - via_size) / via_spacing) + 1
+            max_rows = int((height - 2 * via_enclosure - via_size) / via_spacing) + 1
+
+            # Use minimum of requested and maximum
+            actual_columns = min(columns, max_columns)
+            actual_rows = min(rows, max_rows)
+
+            if actual_columns > 0 and actual_rows > 0:
+                via_array_comp = via_array(
+                    via_type=via_name,
+                    columns=actual_columns,
+                    rows=actual_rows,
+                    via_size=via_size,
+                    via_spacing=via_spacing,
+                    via_enclosure=via_enclosure,
+                    layer_cont=layer_cont,
+                    layer_via1=layer_via1,
+                    layer_via2=layer_via2,
+                    layer_via3=layer_via3,
+                    layer_via4=layer_via4,
+                    layer_topvia1=layer_topvia1,
+                    layer_topvia2=layer_topvia2,
+                )
+
+                # Center the via array
+                array_width = via_array_comp.info["array_width"]
+                array_height = via_array_comp.info["array_height"]
+
+                via_ref = c.add_ref(via_array_comp)
+                via_ref.move((-array_width / 2, -array_height / 2))
 
     # Add directional ports per layer (N/S/E/W at bbox edges)
-    hx = width / 2
-    hy = height / 2
-    _port_specs = {
-        "N": ((0, hy), 90, width),
-        "S": ((0, -hy), 270, width),
-        "E": ((hx, 0), 0, height),
-        "W": ((-hx, 0), 180, height),
-    }
     _port_layers = [(bottom_layer, bottom_port_label)]
     if top_layer != bottom_layer or top_port_label != bottom_port_label:
         _port_layers.append((top_layer, top_port_label))
     for layer_name, port_label in _port_layers:
+        box = boxes.get(layer_name)
+        pw, ph = (box.width(), box.height()) if box else (width, height)
+        hx, hy = pw / 2, ph / 2
+        _port_specs = {
+            "N": ((0, hy), 90, pw),
+            "S": ((0, -hy), 270, pw),
+            "E": ((hx, 0), 0, ph),
+            "W": ((-hx, 0), 180, ph),
+        }
         pin_layer = pin_layer_map[layer_name]
         for direction, (center, orientation, port_width) in _port_specs.items():
             c.add_port(

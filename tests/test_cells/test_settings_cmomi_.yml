@@ -1,0 +1,29 @@
+info:
+  model: cap_cmomi
+name: cmomi_W5_L5_M1_M5_Fdouble_SFalse
+ports:
+  MINUS:
+    center:
+    - 2.7
+    - 0.105
+    layer: Metal5pin
+    name: MINUS
+    orientation: 90
+    port_type: electrical
+    width: 0.2
+  PLUS:
+    center:
+    - -2.7
+    - 0.105
+    layer: Metal5pin
+    name: PLUS
+    orientation: 90
+    port_type: electrical
+    width: 0.2
+settings:
+  feed: double
+  length: 5
+  mmax: 5
+  mmin: 1
+  subblock: false
+  width: 5
