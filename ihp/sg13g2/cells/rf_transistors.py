@@ -14,7 +14,7 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
-from ihp.models.circulax import with_circulax_models
+from ihp.common.circulax import with_circulax_models
 
 from ..tech import TECH
 from .fet_transistors import _add_rect, _even_dbu, _fix, _grid_fix

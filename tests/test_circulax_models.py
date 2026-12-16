@@ -2,7 +2,7 @@
 
 import pytest
 
-from ihp.models.circulax import with_circulax_models
+from ihp.common.circulax import with_circulax_models
 from ihp.sg13g2.cells.bjt_transistors import npn13G2_schematic
 from ihp.sg13g2.cells.capacitors import cmim_schematic, rfcmim_schematic
 from ihp.sg13g2.cells.fet_transistors import nmos_schematic, pmos_schematic

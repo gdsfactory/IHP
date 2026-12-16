@@ -10,7 +10,7 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
-from ihp.models.circulax import with_circulax_models
+from ihp.common.circulax import with_circulax_models
 from ihp.sg13g2 import tech
 from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
 from ihp.sg13g2.cells.bjt_transistors import contactArray

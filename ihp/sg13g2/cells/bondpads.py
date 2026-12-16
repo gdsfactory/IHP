@@ -9,7 +9,7 @@ from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from kfactory.schematic import DSchematic
 
-from ihp.models.circulax import with_circulax_models
+from ihp.common.circulax import with_circulax_models
 
 from ..config import PATH
 from .antennas import GridFix as tog

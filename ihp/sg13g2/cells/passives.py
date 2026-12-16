@@ -8,6 +8,7 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
+from ihp.common.circulax import with_circulax_models
 from ihp.sg13g2 import tech
 from ihp.sg13g2.cells.antennas import (
     DrawContArray,
@@ -542,8 +543,8 @@ def ptap1_schematic(
         },
     ]
     s.info["models"] = with_circulax_models(s.info["models"])
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
+    s.create_port(name="TIE", cross_section=_XS, x=0, y=1, orientation=90)
+    s.create_port(name="SUB", cross_section=_XS, x=0, y=-1, orientation=270)
     return s
 
 
@@ -635,8 +636,8 @@ def ntap1_schematic(
         },
     ]
     s.info["models"] = with_circulax_models(s.info["models"])
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
+    s.create_port(name="TIE", cross_section=_XS, x=0, y=1, orientation=90)
+    s.create_port(name="WELL", cross_section=_XS, x=0, y=-1, orientation=270)
     return s
 
 
