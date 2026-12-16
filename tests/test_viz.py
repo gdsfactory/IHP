@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -17,6 +20,39 @@ from tools.viz.field import (  # noqa: E402
     plot_point_scalar,
 )
 from tools.viz.mesh import plot_mesh  # noqa: E402
+
+PROBE = (
+    "import pyvista as pv; pv.OFF_SCREEN = True; p = pv.Plotter(off_screen=True); "
+    "p.add_mesh(pv.Sphere()); p.screenshot('probe.png')"
+)
+
+
+def offscreen_render_error(directory) -> str | None:
+    """Render a sphere off-screen in a child process; return why it failed, if it did.
+
+    Without a display, EGL or OSMesa, VTK can segfault instead of raising; the
+    child process takes the crash so pytest survives and skips.
+    """
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", PROBE],
+            cwd=directory,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+    except subprocess.TimeoutExpired:
+        return "probe render timed out"
+    if result.returncode == 0:
+        return None
+    return f"probe render exited {result.returncode}: {result.stderr[-500:]}"
+
+
+@pytest.fixture(scope="module")
+def offscreen(tmp_path_factory) -> None:
+    error = offscreen_render_error(tmp_path_factory.mktemp("probe"))
+    if error:
+        pytest.skip(f"off-screen rendering unavailable: {error}")
 
 
 @pytest.fixture
@@ -34,7 +70,7 @@ def render(plot, path) -> None:
 
 
 @pytest.mark.parametrize("color_by", ["group", "material", "net"])
-def test_plot_mesh_png(triangles, tmp_path, color_by) -> None:
+def test_plot_mesh_png(offscreen, triangles, tmp_path, color_by) -> None:
     render(
         lambda **kw: plot_mesh(triangles, color_by=color_by, **kw),
         tmp_path / "mesh.png",
@@ -47,7 +83,7 @@ def test_cell_values_from_group_dict(triangles) -> None:
     assert set(np.unique(values)) == {1.0, 2.0}
 
 
-def test_plot_cell_and_point_scalar_png(triangles, tmp_path) -> None:
+def test_plot_cell_and_point_scalar_png(offscreen, triangles, tmp_path) -> None:
     values = {"metal4/surface": 0.0, "metal5/surface": 1.0}
     render(
         lambda **kw: plot_cell_scalar(triangles, values, name="V", **kw),
