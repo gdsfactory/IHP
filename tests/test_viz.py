@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 
@@ -51,6 +52,9 @@ def offscreen_render_error(directory) -> str | None:
 @pytest.fixture(scope="module")
 def offscreen(tmp_path_factory) -> None:
     error = offscreen_render_error(tmp_path_factory.mktemp("probe"))
+    if error and os.environ.get("GITHUB_ACTIONS") == "true":
+        # `make install` provides EGL/OSMesa on the runners: losing these tests there must not be silent
+        pytest.fail(f"off-screen rendering unavailable in CI: {error}")
     if error:
         pytest.skip(f"off-screen rendering unavailable: {error}")
 
@@ -62,10 +66,7 @@ def triangles():
 
 
 def render(plot, path) -> None:
-    try:
-        plot(screenshot=path)
-    except RuntimeError as error:  # no OpenGL context on this machine
-        pytest.skip(f"off-screen rendering unavailable: {error}")
+    plot(screenshot=path)
     assert path.stat().st_size > 0
 
 
