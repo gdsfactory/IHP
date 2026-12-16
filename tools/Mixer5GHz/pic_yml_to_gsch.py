@@ -283,7 +283,9 @@ def convert(schem: str = "Mixer5GHz") -> dict:
         }
 
     for i, ((x, y), text) in enumerate(TEXT.items(), 1):
-        docs[f"{schem}:T{i}"] = {"type": "text", "x": x, "y": y, "template": text}
+        docs[f"{schem}:T{i}"] = {
+            "type": "text", "name": f"T{i}", "x": x, "y": y, "template": text,
+        }  # fmt: skip
     return docs
 
 

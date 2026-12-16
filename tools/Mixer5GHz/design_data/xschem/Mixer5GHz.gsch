@@ -2665,66 +2665,77 @@
   },
   "Mixer5GHz:T1": {
     "type": "text",
+    "name": "T1",
     "x": 1,
     "y": -4,
     "template": "LO oscillator"
   },
   "Mixer5GHz:T2": {
     "type": "text",
+    "name": "T2",
     "x": 30,
     "y": -4,
     "template": "Gilbert mixer"
   },
   "Mixer5GHz:T3": {
     "type": "text",
+    "name": "T3",
     "x": 60,
     "y": -4,
     "template": "Oscillator"
   },
   "Mixer5GHz:T4": {
     "type": "text",
+    "name": "T4",
     "x": 10,
     "y": 5,
     "template": "LOP"
   },
   "Mixer5GHz:T5": {
     "type": "text",
+    "name": "T5",
     "x": 24,
     "y": 5,
     "template": "LON"
   },
   "Mixer5GHz:T6": {
     "type": "text",
+    "name": "T6",
     "x": 1,
     "y": 13,
     "template": "IDC"
   },
   "Mixer5GHz:T7": {
     "type": "text",
+    "name": "T7",
     "x": 1,
     "y": 17,
     "template": "GND"
   },
   "Mixer5GHz:T8": {
     "type": "text",
+    "name": "T8",
     "x": 27,
     "y": 9,
     "template": "LOP"
   },
   "Mixer5GHz:T9": {
     "type": "text",
+    "name": "T9",
     "x": 52,
     "y": 9,
     "template": "LOP"
   },
   "Mixer5GHz:T10": {
     "type": "text",
+    "name": "T10",
     "x": 39,
     "y": 11,
     "template": "LON"
   },
   "Mixer5GHz:T11": {
     "type": "text",
+    "name": "T11",
     "x": 61,
     "y": 17,
     "template": "GND"

@@ -41,6 +41,15 @@ def test_gsch_is_regenerated(gsch: Path) -> None:
     )
 
 
+def test_gsch_meets_the_editor_schema() -> None:
+    """Required keys of the editor's document spec (Mosaic common/device-spec)."""
+    for key, doc in json.loads(CONVERTER["OUTPUTS"][0].read_text()).items():
+        required = {"type", "x", "y"} | (
+            {"rx", "ry"} if doc["type"] == "wire" else {"name"}
+        )
+        assert required <= doc.keys(), (key, sorted(required - doc.keys()))
+
+
 def test_gdsfactoryplus_builds_the_spice_netlist(tmp_path: Path) -> None:
     gsch = CONVERTER["OUTPUTS"][0]
     dschematic = tmp_path / "Mixer5GHz.json"
