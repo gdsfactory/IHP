@@ -62,6 +62,8 @@ em = [
   "jaxfmm>=0.6"
 ]
 gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
+# inverter design tutorial (notebooks/inverter_design_tutorial.ipynb): schematic, simulation, DRC, LVS, PEX
+tutorial = ["pandas", "matplotlib", "pytest", "jupyter", "nbconvert[webpdf]"]
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"
