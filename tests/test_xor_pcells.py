@@ -13,10 +13,10 @@ from pathlib import Path
 
 import klayout.db as kdb
 import pytest
+from xor_sweeps import KNOWN_DIFFERENCES, XOR_SWEEPS
 
 from ihp import PDK
 from ihp.sg13g2 import cells
-from tests.xor_sweeps import KNOWN_DIFFERENCES, XOR_SWEEPS
 
 REF_DIR = Path(__file__).parent / "xor_ref" / "sg13g2"
 PARAMS = json.loads((REF_DIR / "params.json").read_text())
