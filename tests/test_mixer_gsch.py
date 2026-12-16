@@ -78,8 +78,8 @@ def test_gdsfactoryplus_builds_the_spice_netlist(tmp_path: Path) -> None:
         assert (ref["instance"], ref["port"]) in spice[port]
 
 
-def test_sample_project_builds_the_layout(tmp_path: Path) -> None:
+def test_sample_project_cell_builds_the_layout() -> None:
     script = CONVERTER["OUTPUTS"][1].with_suffix(".py")
-    gds, unrouted = runpy.run_path(str(script))["build"](tmp_path / "Mixer5GHz.gds")
-    assert gds.stat().st_size
-    assert all(w.startswith("Unrouted connection") for w in unrouted)
+    c = runpy.run_path(str(script))["mixer5ghz"]()
+    assert len(c.insts[0].cell.insts) == len(CONVERTER["PLACEMENTS"])
+    assert {p.name for p in c.ports} == set(CONVERTER["PORTS"])
