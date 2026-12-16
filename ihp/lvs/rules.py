@@ -13,7 +13,7 @@ An empty topcell picks gdsfactory's ``$$$CONTEXT_INFO$$$`` cell (doplaydo/gflvs#
 
 Flip the flags below and call ``build_lvs_config()`` for a variant config.
 
-Targets gflvs 0.3 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
+Targets gflvs 0.4 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
 ``ElectricalDeviceExtractionConfig``) with templates built from ``gfschema`` protos. Verbosity is
 global: ``gflvs.set_verbosity("info")``.
 
