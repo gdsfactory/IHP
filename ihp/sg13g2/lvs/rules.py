@@ -13,7 +13,7 @@ An empty topcell picks gdsfactory's ``$$$CONTEXT_INFO$$$`` cell (doplaydo/gflvs#
 
 Flip the flags below and call ``build_lvs_config()`` for a variant config.
 
-Targets gflvs 0.3 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
+Targets gflvs 0.4 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
 ``ElectricalDeviceExtractionConfig``) with templates built from ``gfschema`` protos. Verbosity is
 global: ``gflvs.set_verbosity("info")``.
 
@@ -33,9 +33,11 @@ from gflvs import (
     DEVICE_TEMPLATE_BLACKBOX_PROPERTY,
     ElectricalConnectivityPolicies,
     ElectricalDeviceExtractionConfig,
+    LayerPurpose,
     LvsConfig,
     LvsRunMode,
     NetlistTracerConfig,
+    PdkLayer,
     passthrough_template_from_name,
 )
 from gfschema import (
@@ -342,6 +344,24 @@ LAYER_CONNECTIVITY: dict[LayerKey, list[LayerKey]] = connectivity(
     # ponytail: 2-tuple (direct conductor-conductor) specs are skipped; ihp declares none
     for chain in pdk_connectivity
     if len(chain) == 3 and "Activdrawing" not in chain
+)
+
+# Logical pins: a `<metal>pin (n,2)` box in the top cell, named by a text inside it on any datatype of
+# layer n (foundry std cells use `<metal>text (n,25)`, the gdsfactory PCells `<metal>label (n,1)`), lands
+# on the traced `<metal>drawing (n,0)` net. `Metal1pin` and `INDpin` also mark device templates, which
+# read them from `galvanic_drawing_layers`.
+PIN_LAYERS = tuple(
+    PdkLayer(*_key(getattr(LAYER, f"{name}pin")), LayerPurpose.PIN)
+    for name in (
+        "GatPoly",
+        "Metal1",
+        "Metal2",
+        "Metal3",
+        "Metal4",
+        "Metal5",
+        "TopMetal1",
+        "TopMetal2",
+    )
 )
 
 # ── Templates ───────────────────────────────────────────────────────
@@ -970,7 +990,10 @@ def build_lvs_config() -> LvsConfig:
             layer_connectivity=LAYER_CONNECTIVITY
         ),
         electrical_connectivity_policies=ElectricalConnectivityPolicies(
-            galvanic_layers=galvanic_layers, layer_connectivity=LAYER_CONNECTIVITY
+            galvanic_layers=galvanic_layers,
+            layer_connectivity=LAYER_CONNECTIVITY,
+            # a pin row needs a traced layer of its number
+            pin_layers=PIN_LAYERS if ENABLE_ELECTRICAL_TRACING else (),
         ),
         electrical_device_extraction_config=ElectricalDeviceExtractionConfig(
             galvanic_drawing_layers=template_layers(templates),
