@@ -26,6 +26,9 @@ APIs (listed under *Changed*), and a second flavour joins SG13G2.
 
 ### Changed
 
+- Dependencies: `gflvs>=0.4.1`, `gfpex>=0.5.0`, `gfschema>=0.2.0` and `oxymorph>=0.1.1` come from public PyPI; the
+  private package index is removed. The LVS rules use gflvs 0.4 `PdkLayer` pin rows, and `label_ports` writes
+  labels on `<Metal>text` (datatype 25).
 - **Moved import paths** (the old paths still import and return the same module objects): `ihp.lvs` →
   `ihp.sg13g2.lvs`, `ihp.pex` → `ihp.sg13g2.pex`, `ihp.samples` → `ihp.sg13g2.samples`, `ihp.import_pdk` →
   `ihp.sg13g2.import_pdk`, `ihp.models.sax` → `ihp.sg13g2.models.sax`; the layer map now lives in
@@ -74,14 +77,15 @@ APIs (listed under *Changed*), and a second flavour joins SG13G2.
 ### Removed
 
 - `gdsfactoryplus` and `gsim` dependencies: the PDK is fully open source. `gflvs`, `gfschema`, `oxymorph` and
-  `gfpex` are mandatory core dependencies (from the temporary `gfp-private` index until they are on PyPI).
+  `gfpex` are mandatory core dependencies.
 - The `cmom` LVS template; stale `tools/` generators that read the removed `ihp/cells2` tree.
 
 ### Known limitations
 
-- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos`; gfpex R modes fail on `Metal1pin` pins; the vendored
-  `run_lvs.py` needs an upstream `versions.txt`; the upstream circle bondpad draws no `dfpad`; the SG13CMOS5L-only
-  model libs have no VACASK conversion.
+- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos` (doplaydo/gflvs#150); gfpex R modes fail on
+  `Metal1pin` pins (doplaydo/gfpex#140); the vendored `run_lvs.py` needs an upstream `versions.txt`; the upstream
+  circle bondpad draws no `dfpad`; the SG13CMOS5L-only model libs have no VACASK conversion.
+- `gfpex` is GPL-3.0-or-later while this PDK is Apache-2.0; it is a core dependency.
 
 
 <!-- towncrier release notes start -->

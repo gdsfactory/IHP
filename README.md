@@ -139,7 +139,7 @@ Binaries are found on `PATH` or through `FASTERCAP_BIN`, `FASTHENRY_BIN`, `PALAC
 
 ## Open-source dependencies
 
-Everything the PDK needs is open source: `gdsfactoryplus` and `gsim` are no longer dependencies. `gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS, schematics, SPICE to Verilog-A, parasitic extraction) are mandatory core dependencies; until they are published on public PyPI they resolve from the `gfp-private` index declared in `pyproject.toml` (marked `TODO(pypi)`), which is temporary.
+Everything the PDK needs is open source: `gdsfactoryplus` and `gsim` are no longer dependencies. `gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS, schematics, SPICE to Verilog-A, parasitic extraction) are mandatory core dependencies, installed from public PyPI.
 
 ## Upstream sync
 
@@ -154,8 +154,9 @@ python scripts/generate_xor_refs.py --flavour sg13g2      # and the XOR referenc
 
 ## Known limitations
 
-- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos` (the deck keys on a text layer): they extract as MOS (strict xfail in `tests/test_lvs_rules.py`).
-- gfpex R and R+C extraction fails on top-level pins drawn on `Metal1pin`; C/CC modes work.
+- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos` (the deck keys on a text layer): they extract as MOS (strict xfail in `tests/test_lvs_rules.py`, [doplaydo/gflvs#150](https://github.com/doplaydo/gflvs/issues/150)).
+- gfpex R and R+C extraction fails on top-level pins drawn on `Metal1pin`; C/CC modes work ([doplaydo/gfpex#140](https://github.com/doplaydo/gfpex/issues/140)).
+- Licensing: `gfpex` is GPL-3.0-or-later, while this PDK is Apache-2.0. It is a mandatory core dependency, so an install of `ihp-gdsfactory` pulls in GPL code.
 - The vendored `klayout/lvs/run_lvs.py` reads an upstream `versions.txt` that is not vendored; run the deck directly (see `tests/test_klayout_lvs.py`).
 - The upstream circle `bondpad` PyCell draws no `dfpad` layer; the port matches it.
 - Palace's PEC loop inductance of `inductor2` is about 15 % below FastHenry at 100 GHz (30.6 pH vs 35.9 pH): FastHenry staircases its 45° sides.
