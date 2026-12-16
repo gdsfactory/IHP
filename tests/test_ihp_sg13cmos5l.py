@@ -5,13 +5,13 @@ from __future__ import annotations
 import gdsfactory as gf
 import pytest
 from gdsfactory.routing import route_single
+from test_fixed_cells import cell_functions, lef_pins
 
 import ihp
 import ihp.sg13cmos5l
 import ihp.sg13g2
 from ihp.sg13cmos5l.cells import io, stdcells
 from ihp.sg13cmos5l.config import PATH
-from tests.test_fixed_cells import cell_functions, lef_pins
 
 PDK = ihp.sg13cmos5l.PDK
 

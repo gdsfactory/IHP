@@ -13,10 +13,10 @@ import pytest
 from gdsfactory.difftest import difftest
 from gdsfactory.get_factories import get_cells
 from pytest_regressions.data_regression import DataRegressionFixture
+from test_cells import get_minimal_netlist, instances_without_info
 
 from ihp.sg13cmos5l import PDK
 from ihp.sg13cmos5l.cells import io, sram
-from tests.test_cells import get_minimal_netlist, instances_without_info
 
 
 @pytest.fixture(autouse=True)
