@@ -8,7 +8,8 @@ import pytest
 pytest.importorskip("gmsh")
 pv = pytest.importorskip("pyvista")
 
-from tests.test_em_common import gmsh_session, parallel_plate  # noqa: E402, F401
+from test_em_common import gmsh_session, parallel_plate  # noqa: E402, F401
+
 from tools.common.geometry import build_model, mesh  # noqa: E402
 from tools.viz.field import (  # noqa: E402
     cell_values,
