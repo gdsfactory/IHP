@@ -1,6 +1,10 @@
+# gmsh's Linux wheel dlopens the system GLU library; GitHub's ubuntu runners lack it.
 install:
 	uv venv --python 3.12
 	uv sync --extra docs --extra dev --extra em
+	@if [ "$$GITHUB_ACTIONS" = "true" ] && command -v apt-get >/dev/null 2>&1; then \
+		sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa; \
+	fi
 
 rm-samples:
 	rm -rf ihp/sg13g2/samples
