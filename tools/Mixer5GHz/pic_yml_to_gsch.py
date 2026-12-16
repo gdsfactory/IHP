@@ -135,7 +135,7 @@ PORTS = {
 VARIANTS = {"GND": "ground", "VDC": "supply", "VCC": "supply"}
 TEXT = {
     (1, -4): "LO oscillator", (30, -4): "Gilbert mixer", (60, -4): "Oscillator",
-    (10, 5): "LOP", (24, 5): "LON", (1, 13): "IDC", (1, 17): "GND",
+    (10, 5): "LOP", (24, 5): "LON", (4, 14): "IDC", (1, 17): "GND",
     (27, 9): "LOP", (52, 9): "LOP", (39, 11): "LON", (61, 17): "GND",
 }  # fmt: skip
 

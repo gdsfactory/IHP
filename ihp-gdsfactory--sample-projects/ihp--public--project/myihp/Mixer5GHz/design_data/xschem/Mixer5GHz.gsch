@@ -2701,8 +2701,8 @@
   "Mixer5GHz:T6": {
     "type": "text",
     "name": "T6",
-    "x": 1,
-    "y": 13,
+    "x": 4,
+    "y": 14,
     "template": "IDC"
   },
   "Mixer5GHz:T7": {
