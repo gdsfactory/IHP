@@ -1,0 +1,17 @@
+Running fastcap 2.0 (12Nov2014)
+  Input: plate.lst
+Title: `plate'
+Total number of panels: 1872
+  Number of conductor panels: 1872
+  Number of dielectric interface panels: 0
+  Number of thin conductor on dielectric interface panels: 0
+  Number of extra evaluation points: 0
+Number of conductors: 2
+Percentage of multiplies done by multipole: 61.2%
+Iter 0: 1.000000e+00 0.2318 0.04573 0.004821 0.0005117
+Iter 1: 1.000000e+00 0.2269 0.04332 0.004501 0.0004682
+
+CAPACITANCE MATRIX, femtofarads
+                     1          2
+top%GROUP1 1       6.6      -6.35
+bottom%GROUP1 2    -6.35        9.6
