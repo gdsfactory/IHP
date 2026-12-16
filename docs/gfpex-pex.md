@@ -12,22 +12,16 @@ so stack names are unique.
 
 ## Installation
 
-gfpex is an optional dependency, the `pex` extra (gf-pex `dev/diogo-main`):
+gfpex and gfschema are core dependencies from public PyPI:
 
 ```bash
-uv sync --extra dev --extra pex
+pip install ihp-gdsfactory
 ```
-
-gfpex is private: installing it needs read access to `doplaydo/gf-pex`, git authenticated for github.com
-(for example `gh auth login && gh auth setup-git`) and a Rust toolchain to build it.
-
-The `pex` and `simulation` extras are mutually exclusive: gfpex needs protobuf >= 7 (git kfnetlist) and gsim needs
-protobuf < 5 (vlsir).
 
 ## Usage
 
 ```python
-from ihp.pex.rules import DEFAULT_PEX_RULES_CONFIG  # a gfpex.gfpex.Techfile
+from ihp.pex.rules import DEFAULT_PEX_RULES_CONFIG  # a gfschema.Technology
 ```
 
 ## Provenance tags
@@ -50,5 +44,4 @@ Palace-fit values (fringe, sidewall, side-overlap) are pending.
 make test-pex
 ```
 
-The tests skip when gfpex is not installed (`pytest.importorskip("gfpex.gfpex")`). The `Test PEX rules with gfpex`
-workflow runs them on demand and needs the `GFPEX_TOKEN` secret.
+They run with the rest of the suite in `Test code`.
