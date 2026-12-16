@@ -19,27 +19,33 @@ from pathlib import Path
 
 import pytest
 
-from ihp.cells.antennas import dantenna_schematic
-from ihp.cells.bjt_transistors import npn13G2_schematic
-from ihp.cells.bondpads import bondpad_schematic
-from ihp.cells.capacitors import cmim_schematic
-from ihp.cells.fet_transistors import nmos_schematic
-from ihp.cells.inductors import inductor2_schematic
-from ihp.cells.passives import svaricap_schematic
-from ihp.cells.resistors import rsil_schematic
-from ihp.cells.rf_transistors import rfnmos_schematic
+from ihp.sg13g2.cells.antennas import dantenna_schematic
+from ihp.sg13g2.cells.bjt_transistors import npn13G2_schematic
+from ihp.sg13g2.cells.bondpads import bondpad_schematic
+from ihp.sg13g2.cells.capacitors import cmim_schematic
+from ihp.sg13g2.cells.fet_transistors import nmos_schematic
+from ihp.sg13g2.cells.inductors import inductor2_schematic
+from ihp.sg13g2.cells.passives import svaricap_schematic
+from ihp.sg13g2.cells.resistors import rsil_schematic
+from ihp.sg13g2.cells.rf_transistors import rfnmos_schematic
 
 ROOT = Path(__file__).resolve().parents[1]
-VACASK_MODELS = ROOT / "ihp" / "models" / "vacask" / "models"
+FLAVOURS = ["sg13g2", "sg13cmos5l"]
+VACASK_MODELS = ROOT / "ihp" / "sg13g2" / "models" / "vacask"
 COMMON_LIB = VACASK_MODELS / "sg13g2_vacask_common.lib"
+
+
+def vacask_dir(flavour: str) -> Path:
+    return ROOT / "ihp" / flavour / "models" / "vacask"
+
 
 # Verilog-A sources the common file compiles on the fly (relative to the
 # converted-lib directory), per scripts/convert_vacask_models.py.
 VA_LOADS = [
-    "../../ngspice/va/psp103/psp103.va",
-    "../../ngspice/va/psp103/psp103_nqs.va",
-    "../../ngspice/va/r3_cmc/r3_cmc.va",
-    "../../ngspice/va/mosvar/mosvar.va",
+    "va/psp103/psp103.va",
+    "va/psp103/psp103_nqs.va",
+    "va/r3_cmc/r3_cmc.va",
+    "va/mosvar/mosvar.va",
 ]
 
 REPRESENTATIVE_FACTORIES = [
@@ -76,22 +82,22 @@ def test_schematic_has_matching_ngspice_and_vacask_entries(schematic_factory) ->
     for key in ("name", "spice_type", "port_order", "params", "sections"):
         assert vc[key] == ng[key], f"{key} differs between NgSpice and VACASK"
 
-    assert ng["library"].startswith("ihp/models/ngspice/models/")
-    assert vc["library"] == ng["library"].replace(
-        "ihp/models/ngspice/models/", "ihp/models/vacask/models/", 1
-    )
+    assert ng["library"].startswith("ihp/sg13g2/models/spice/ngspice/")
+    assert vc["library"] == "ihp/sg13g2/models/vacask/" + Path(ng["library"]).name
 
     # The VACASK library file must actually be shipped.
     assert (ROOT / vc["library"]).is_file(), f"missing {vc['library']}"
 
 
-def test_common_lib_loads_existing_verilog_a_sources() -> None:
-    common = COMMON_LIB.read_text()
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_common_lib_loads_existing_verilog_a_sources(flavour: str) -> None:
+    directory = vacask_dir(flavour)
+    common = (directory / "sg13g2_vacask_common.lib").read_text()
     for name in ("sg13g2_moslv_mod.lib", "sg13g2_moshv_mod.lib"):
-        assert "parameters swsoa=0" in (VACASK_MODELS / name).read_text()
+        assert "parameters swsoa=0" in (directory / name).read_text()
     for rel in VA_LOADS:
         assert f'load "{rel}"' in common, f"common file missing load of {rel}"
-        assert (VACASK_MODELS / rel).resolve().is_file(), f"missing VA source {rel}"
+        assert (directory / rel).resolve().is_file(), f"missing VA source {rel}"
 
 
 def test_common_lib_is_safe_to_include_repeatedly() -> None:
@@ -105,7 +111,9 @@ def test_common_lib_is_safe_to_include_repeatedly() -> None:
 
 
 @pytest.mark.parametrize(
-    "lib", sorted(VACASK_MODELS.glob("*.lib")), ids=lambda p: p.name
+    "lib",
+    [p for f in FLAVOURS for p in sorted(vacask_dir(f).glob("*.lib"))],
+    ids=lambda p: f"{p.parents[2].name}/{p.name}",
 )
 def test_lib_defines_the_default_models_it_uses(lib: Path) -> None:
     text = lib.read_text()
@@ -119,7 +127,15 @@ def test_lib_defines_the_default_models_it_uses(lib: Path) -> None:
 
 def test_no_committed_osdi_under_vacask() -> None:
     # .osdi are compiled at runtime and must never be committed.
-    assert not list((ROOT / "ihp" / "models" / "vacask").rglob("*.osdi"))
+    # (the gitignored osdi/ build dir does not count: only tracked files do)
+    tracked = subprocess.run(
+        ["git", "ls-files", "ihp/*/models/vacask"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert not [f for f in tracked if f.endswith(".osdi")]
 
 
 def _working_openvaf() -> str | None:
@@ -149,17 +165,18 @@ def _working_openvaf() -> str | None:
     return None
 
 
-def test_converted_lib_compiles_and_solves_via_vacask() -> None:
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_converted_lib_compiles_and_solves_via_vacask(flavour: str) -> None:
     """Selector-independent end-to-end proof.
 
     Builds a tiny VACASK deck that includes a converted corner ``.lib`` section
     and runs an operating-point analysis. This exercises the whole shipped
     chain: section -> ``include "..._mod.lib"`` -> ``include common`` ->
-    ``load "../../ngspice/va/..."`` (Verilog-A compiled on the fly to ``.osdi``)
+    ``load "va/..."`` (Verilog-A compiled on the fly to ``.osdi``)
     -> solve. It does NOT go through the Mosaic netlister, so it is unaffected
     by the selector bug.
     """
-    corner = VACASK_MODELS / "cornerRES.lib"
+    corner = vacask_dir(flavour) / "cornerRES.lib"
     assert corner.is_file()
 
     _run_vacask_op(

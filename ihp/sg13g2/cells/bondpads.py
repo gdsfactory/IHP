@@ -44,7 +44,7 @@ def bondpad_schematic(
             "implementation": "NgSpice",
             "name": "bondpad",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/sg13g2_bondpad.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/sg13g2_bondpad.lib",
             "sections": [],
             "port_order": ["PAD"],
             "params": {
@@ -58,7 +58,7 @@ def bondpad_schematic(
             "implementation": "VACASK",
             "name": "bondpad",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/sg13g2_bondpad.lib",
+            "library": "ihp/sg13g2/models/vacask/sg13g2_bondpad.lib",
             "sections": [],
             "port_order": ["PAD"],
             "params": {

@@ -13,8 +13,12 @@
 # gitignored in the PDK repos anyway, so there is nothing to carry back in the
 # usual case. A hook setting that has to hold in CI belongs here, centrally.
 
-# Repo-local addition (merged into the canonical exclude by CI): the byte-exact
-# vendored IHP-Open-PDK assets written by scripts/sync_upstream.py.
+# Repo-local addition (merged into the canonical exclude by CI): ONLY the byte-exact
+# vendored IHP-Open-PDK assets written by scripts/sync_upstream.py (every
+# scripts/upstream_manifest.json dest; tests/test_upstream_manifest.py checks it).
+# gf-owned files next to them (gds/*.gds, klayout/tech/{tech.lyt,layers.lyp,...},
+# models/spice/ngspice/{gf.spiceinit,local/}, generated models/vacask/*.lib) stay
+# checked by the hooks.
 #
 # Paths pre-commit must leave alone:
 #
@@ -27,7 +31,7 @@
 # Keep this a single-line regex: test_code.yml unions it with a repo-local
 # exclude as `(?:canonical)|(?:local)`, and an inline `(?x)` flag would then
 # no longer sit at the start of the combined pattern.
-exclude: ^(references/|[^/]+--sample-projects/[^/]+/build/)|^ihp/(sg13g2|sg13cmos5l)/(gds|lef|models/spice|models/vacask/va|parasitics|klayout/(tech|drc|lvs)|em_stack)/|^ihp/refs/(sg13g2|sg13cmos5l)_pycell_lib/|^scripts/upstream_manifest\.json$
+exclude: ^(references/|[^/]+--sample-projects/[^/]+/build/)|^ihp/(sg13g2|sg13cmos5l)/(gds/[^/]+\.oas$|gds/sram/|lef/|klayout/tech/(sg13g2|sg13cmos5l)\.(lyt|lyp|map)$|klayout/tech/d25/|klayout/(drc|lvs)/|models/spice/(ngspice|xyce)/([^/]+\.lib|\.spiceinit)$|models/vacask/va/|parasitics/|em_stack/)|^ihp/refs/(sg13g2|sg13cmos5l)_pycell_lib/|^scripts/upstream_manifest\.json$
 
 repos:
   - repo: https://github.com/doplaydo/pdk-ci-workflow-public

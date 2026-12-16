@@ -62,7 +62,7 @@ def npn13G2_schematic(
             "implementation": "NgSpice",
             "name": "npn13G2",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E", "BN"],
             "params": {
@@ -77,7 +77,7 @@ def npn13G2_schematic(
             "implementation": "VACASK",
             "name": "npn13G2",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E", "BN"],
             "params": {
@@ -810,7 +810,7 @@ def npn13G2L_schematic(
             "implementation": "NgSpice",
             "name": "npn13G2l",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E", "BN"],
             "params": {
@@ -823,7 +823,7 @@ def npn13G2L_schematic(
             "implementation": "VACASK",
             "name": "npn13G2l",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E", "BN"],
             "params": {
@@ -1418,7 +1418,7 @@ def npn13G2V_schematic(
             "implementation": "NgSpice",
             "name": "npn13G2v",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E", "BN"],
             "params": {
@@ -1431,7 +1431,7 @@ def npn13G2V_schematic(
             "implementation": "VACASK",
             "name": "npn13G2v",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E", "BN"],
             "params": {
@@ -2134,7 +2134,7 @@ def pnpMPA_schematic(length: float = 2, width: float = 0.7) -> DSchematic:
             "implementation": "NgSpice",
             "name": "pnpMPA",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/ngspice/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E"],
             "params": {},
@@ -2144,7 +2144,7 @@ def pnpMPA_schematic(length: float = 2, width: float = 0.7) -> DSchematic:
             "implementation": "VACASK",
             "name": "pnpMPA",
             "spice_type": "SUBCKT",
-            "library": "ihp/models/vacask/models/cornerHBT.lib",
+            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
             "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
             "port_order": ["C", "B", "E"],
             "params": {},

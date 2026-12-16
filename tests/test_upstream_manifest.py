@@ -70,3 +70,22 @@ def test_sync_check_passes() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_precommit_exclude_matches_only_vendored() -> None:
+    import re
+
+    import yaml
+
+    config = yaml.safe_load((ROOT / ".pre-commit-config.yaml").read_text())
+    pattern = re.compile(config["exclude"])
+    unmatched = [d for d in DESTS if not pattern.search(d)]
+    assert not unmatched, unmatched
+    for owned in (
+        "ihp/sg13g2/gds/nmos.gds",
+        "ihp/sg13g2/cells/fet_transistors.py",
+        "ihp/sg13g2/klayout/tech/tech.lyt",
+        "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
+        "ihp/sg13g2/models/spice/ngspice/local/ihp_inductor_rl.lib",
+    ):
+        assert not pattern.search(owned), owned
