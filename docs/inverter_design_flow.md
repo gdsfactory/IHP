@@ -499,14 +499,25 @@ def inverter_layout() -> gf.Component:
     input_tab = (-CELL_HALF_WIDTH, input_y - tab, input_x + tab, input_y + tab)
     rectangle(component, input_tab, "Metal1drawing")
 
-    # pins: label + port on metal1 for each terminal
+    # the transistors' own pin boxes are not the cell's pins: gflvs would read them as unnamed top-level pins
+    component.flatten()
+    component.remove_layers(["GatPolypin", "Metal1pin"])
+
+    # pins: a metal-1 pin box, its label and a port for each terminal
     pins = {
         "vdd": (0, vdd_y),
         "gnd": (0, gnd_y),
         "in": (-CELL_HALF_WIDTH + METAL1_PAD / 2, input_y),
         "out": (drain_x, input_y),
     }
-    for name, center in pins.items():
+    # each pin box as large as its metal allows (Pin.e: the metal encloses it), so gfpex prices the
+    # wire next to it: the rails, the input tab, the 0.16 um output strap
+    pin_half_sizes = {"vdd": 0.2, "gnd": 0.2, "in": 0.12, "out": 0.07}
+    for name, (x, y) in pins.items():
+        pin_half = pin_half_sizes[name]
+        pin_box = (x - pin_half, y - pin_half, x + pin_half, y + pin_half)
+        rectangle(component, pin_box, "Metal1pin")
+        center = (x, y)
         component.add_label(name, position=center, layer="Metal1text")
         component.add_port(
             name,
@@ -516,7 +527,6 @@ def inverter_layout() -> gf.Component:
             layer="Metal1drawing",
             port_type="electrical",
         )
-    component.flatten()
     return component
 
 
@@ -675,30 +685,14 @@ The bulk is the P+ tap (`ptap1`) outside the n-well for the NMOS and the N+ tap 
 within a "reach" of the gate that ties the tap under the rail to its transistor.
 The size parameters have the pcell's names (`width`, `length`, `nf`); drain and source are interchangeable.
 
-gflvs 0.3 builds the circuit's top-level pins from `NetlistTracerConfig.pin_layers`, not from the component's ports, so we declare them here: each metal-1 shape that holds a metal-1 label is a pin named by that label.
+gflvs builds the circuit's top-level pins from the layout, not from the component's ports: each `Metal1pin` box that holds a metal-1 label is a pin named by that label, on the metal-1 net under it. Every schematic port needs such a pin, and every pin a schematic port.
 
 
 ```python
-from dataclasses import replace
-
 import gflvs
 import gfschema
 from gflvs.gflvs_schema import LvsErrorSeverity, ReportDatabase
 from ihp.lvs.rules import DEFAULT_LVS_CONFIG
-
-# the pins are the metal-1 shapes named by a metal-1 label in the top cell
-PIN_LAYERS = (
-    gflvs.PinLayerDeclaration(
-        pin_layer=tuple(LAYER.Metal1drawing),
-        label_layer=tuple(LAYER.Metal1text),
-    ),
-)
-LVS_CONFIG = replace(
-    DEFAULT_LVS_CONFIG,
-    netlist_tracer_config=replace(
-        DEFAULT_LVS_CONFIG.netlist_tracer_config, pin_layers=PIN_LAYERS
-    ),
-)
 
 
 def lvs_errors(report: ReportDatabase) -> pd.DataFrame:
@@ -719,7 +713,7 @@ def run_inverter_lvs(
     reference: oxymorph.Circuit, layout_component: gf.Component
 ) -> tuple[bool, oxymorph.Circuit, gfschema.LayoutToNetlist, ReportDatabase]:
     library = gflvs.layout_component_to_gdstk_library(layout_component, BUILD)
-    return gflvs.run_lvs(reference, library, LVS_CONFIG)
+    return gflvs.run_lvs(reference, library, DEFAULT_LVS_CONFIG)
 
 
 lvs_clean, extracted_netlist, layout_to_netlist, lvs_report = run_inverter_lvs(
@@ -728,6 +722,7 @@ lvs_clean, extracted_netlist, layout_to_netlist, lvs_report = run_inverter_lvs(
 signoff["LVS clean"] = lvs_clean
 print("LVS:", "the netlists match" if lvs_clean else "MISMATCH")
 display(lvs_errors(lvs_report))
+assert lvs_clean
 ```
 
     LVS: the netlists match
@@ -908,12 +903,16 @@ The contacts are 0.16 um squares; we raster the contact layer at that size so ea
 ```python
 signoff["PEX done"] = False  # until the extraction below succeeds
 contact_layer = tuple(LAYER.Contdrawing)
+# the LVS pins are Metal1pin boxes: price them as the metal-1 they sit on
+layer_map = gfpex.techfile_build_layer_map(DEFAULT_PEX_RULES_CONFIG)
+layer_map[tuple(LAYER.Metal1pin)] = layer_map[tuple(LAYER.Metal1drawing)]
 extracted_inverter, pex_report = gfpex.ParasiticExtractor().extract(
     schematic,
     layout_to_netlist,
     DEFAULT_PEX_RULES_CONFIG,
     gfpex.PexConfig(
         mode=gfpex.PexExtractionMode.R_C_CC,
+        layer_map=layer_map,
         # one raster box per contact, so it counts as one cut
         minimum_feature_width_by_layer={contact_layer: CONTACT_SIZE},
     ),
@@ -935,19 +934,39 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
 
     * inverter
     .subckt inverter in out vdd gnd
-    XN1 N1/D N1/G N1/S N1/B nmos width=0.3 length=0.13 nf=1
-    XP1 P1/D N1/G P1/S P1/B pmos width=0.6 length=0.13 nf=1
-    Rgnd_0 gnd N1/B 4.26203
-    Rgnd_1 gnd N1/S 17.0222
-    Rin_0 in N1/G 15.8989
-    Rout_0 out N1/D 17.0214
-    Rout_1 out P1/D 17.0275
-    Rvdd_0 vdd P1/B 4.26203
-    Rvdd_1 vdd P1/S 17.0285
-    C0 gnd 0 1.94722e-16
+    XN1 N1/D N1/G N1/S gnd nmos width=0.3 length=0.13 nf=1
+    XP1 P1/D N1/G P1/S vdd pmos width=0.6 length=0.13 nf=1
+    Rgnd_0 gnd N1/S 17.4721970800479
+    Rin_0 in N1/G 16.140366070752506
+    Rout_0 out N1/D 17.262886084527864
+    Rout_1 out P1/D 17.38495565816476
+    Rvdd_0 vdd P1/S 17.502403922508233
+    C0 gnd 0 1.783563050386158e-16
+    C1 gnd in 1.2873574809957701e-17
+    C2 gnd N1/G 1.0681646541208497e-17
     ...
     gfpex warnings:
       none
+
+
+    .venv/lib/python3.12/site-packages/gfpex/pex.py:857: ChainedAssignmentError: A value is being set on a copy of a DataFrame or Series through chained assignment.
+    Such chained assignment never works to update the original DataFrame or Series, because the intermediate object on which we are setting values always behaves as a copy (due to Copy-on-Write).
+
+    Try using '.loc[row_indexer, col_indexer] = value' instead, to perform the assignment in a single step.
+
+    See the documentation for a more detailed explanation: https://pandas.pydata.org/pandas-docs/stable/user_guide/copy_on_write.html#chained-assignment
+    .venv/lib/python3.12/site-packages/gfpex/pex.py:858: ChainedAssignmentError: A value is being set on a copy of a DataFrame or Series through chained assignment.
+    Such chained assignment never works to update the original DataFrame or Series, because the intermediate object on which we are setting values always behaves as a copy (due to Copy-on-Write).
+
+    Try using '.loc[row_indexer, col_indexer] = value' instead, to perform the assignment in a single step.
+
+    See the documentation for a more detailed explanation: https://pandas.pydata.org/pandas-docs/stable/user_guide/copy_on_write.html#chained-assignment
+    .venv/lib/python3.12/site-packages/gfpex/profiling.py:118: ChainedAssignmentError: A value is being set on a copy of a DataFrame or Series through chained assignment.
+    Such chained assignment never works to update the original DataFrame or Series, because the intermediate object on which we are setting values always behaves as a copy (due to Copy-on-Write).
+
+    Try using '.loc[row_indexer, col_indexer] = value' instead, to perform the assignment in a single step.
+
+    See the documentation for a more detailed explanation: https://pandas.pydata.org/pandas-docs/stable/user_guide/copy_on_write.html#chained-assignment
 
 
 
@@ -980,71 +999,43 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
       <th>0</th>
       <td>gnd</td>
       <td>gnd</td>
-      <td>N1/B</td>
-      <td>4.26</td>
+      <td>N1/S</td>
+      <td>17.47</td>
     </tr>
     <tr>
       <th>1</th>
-      <td>gnd</td>
-      <td>gnd</td>
-      <td>N1/S</td>
-      <td>17.02</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>gnd</td>
-      <td>N1/B</td>
-      <td>N1/S</td>
-      <td>21.28</td>
-    </tr>
-    <tr>
-      <th>3</th>
       <td>in</td>
       <td>in</td>
       <td>N1/G</td>
-      <td>15.90</td>
+      <td>16.14</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>out</td>
+      <td>out</td>
+      <td>N1/D</td>
+      <td>17.26</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>out</td>
+      <td>out</td>
+      <td>P1/D</td>
+      <td>17.38</td>
     </tr>
     <tr>
       <th>4</th>
       <td>out</td>
-      <td>out</td>
       <td>N1/D</td>
-      <td>17.02</td>
+      <td>P1/D</td>
+      <td>34.65</td>
     </tr>
     <tr>
       <th>5</th>
-      <td>out</td>
-      <td>out</td>
-      <td>P1/D</td>
-      <td>17.03</td>
-    </tr>
-    <tr>
-      <th>6</th>
-      <td>out</td>
-      <td>N1/D</td>
-      <td>P1/D</td>
-      <td>34.05</td>
-    </tr>
-    <tr>
-      <th>7</th>
-      <td>vdd</td>
-      <td>vdd</td>
-      <td>P1/B</td>
-      <td>4.26</td>
-    </tr>
-    <tr>
-      <th>8</th>
       <td>vdd</td>
       <td>vdd</td>
       <td>P1/S</td>
-      <td>17.03</td>
-    </tr>
-    <tr>
-      <th>9</th>
-      <td>vdd</td>
-      <td>P1/B</td>
-      <td>P1/S</td>
-      <td>21.29</td>
+      <td>17.50</td>
     </tr>
   </tbody>
 </table>
@@ -1168,20 +1159,20 @@ comparison.round(3)
     <tr>
       <th>bandwidth_mhz</th>
       <td>102.029</td>
-      <td>99.300</td>
-      <td>-2.675</td>
+      <td>99.295</td>
+      <td>-2.680</td>
     </tr>
     <tr>
       <th>fall_delay_ps</th>
       <td>92.015</td>
-      <td>94.823</td>
-      <td>3.052</td>
+      <td>94.834</td>
+      <td>3.064</td>
     </tr>
     <tr>
       <th>rise_delay_ps</th>
       <td>86.083</td>
-      <td>88.794</td>
-      <td>3.149</td>
+      <td>88.806</td>
+      <td>3.164</td>
     </tr>
   </tbody>
 </table>
