@@ -1,9 +1,10 @@
-# gmsh's Linux wheel dlopens the system GLU library; GitHub's ubuntu runners lack it.
+# gmsh's Linux wheel dlopens the system GLU library, and VTK (pyvista) needs EGL or
+# OSMesa to render off-screen without a display; GitHub's ubuntu runners lack them.
 install:
 	uv venv --python 3.12
 	uv sync --extra docs --extra dev --extra em
 	@if [ "$$GITHUB_ACTIONS" = "true" ] && command -v apt-get >/dev/null 2>&1; then \
-		sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa; \
+		sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa libegl1 libosmesa6; \
 	fi
 
 rm-samples:
