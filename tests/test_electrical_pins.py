@@ -33,13 +33,13 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     "moscap_n": {"G", "SUB"},
     "moscap_p": {"G", "NW"},
     "cmim": {"PLUS", "MINUS"},
-    "rfcmim": {"PLUS", "MINUS", "TIE_LOW"},
+    "rfcmim": {"PLUS", "MINUS", "BN"},
     # Resistors
     "rsil": {"P1", "P2"},
     "rppd": {"P1", "P2"},
     "rhigh": {"P1", "P2"},
     # Bondpads (fixed single pad)
-    "bondpad": {"pad"},
+    "bondpad": {"PAD"},
     # Via stacks
     "via_stack_with_pads": {"pad1", "pad2"},
     # Passives
@@ -51,8 +51,8 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     "inductor2": {"P1", "P2"},
     "inductor3": {"P1", "P2", "P3"},
     "esd_nmos": {"PAD", "GND"},
-    "ptap1": {"TAP"},
-    "ntap1": {"TAP"},
+    "ptap1": {"TIE"},
+    "ntap1": {"TIE"},
     # RF devices (singleton ports)
     "branch_line_coupler": {"e1", "e2", "e3", "e4"},
     "wilkinson_power_divider": {"e1", "e2", "e3"},
@@ -104,3 +104,25 @@ def test_port_type_is_electrical(cell_name):
     c = getattr(cells, cell_name)()
     electrical = [p for p in c.ports if p.port_type == "electrical"]
     assert len(electrical) > 0, f"{cell_name} has no electrical ports."
+
+
+# Schematic pins the layout leaves to the substrate or well (the model subckt's last pins); every other
+# schematic pin is a layout port of the same name.
+SCHEMATIC_ONLY_PINS: dict[str, set[str]] = {
+    "bondpad": set(),
+    "rfcmim": set(),
+    "ptap1": {"SUB"},
+    "ntap1": {"WELL"},
+    "svaricap": {"BN"},
+}
+
+
+@pytest.mark.parametrize("cell_name,extra", SCHEMATIC_ONLY_PINS.items())
+def test_schematic_pins_match_ports(cell_name, extra):
+    """Layout ports and schematic pins share names, and the model port_order lists the schematic pins."""
+    schematic = getattr(cells, f"{cell_name}_schematic")()
+    pins = {port["name"] for port in schematic.info["ports"]}
+    ports = {p.name for p in getattr(cells, cell_name)().ports}
+    assert pins == ports | extra
+    for model in schematic.info["models"]:
+        assert set(model["port_order"]) == pins, model["implementation"]

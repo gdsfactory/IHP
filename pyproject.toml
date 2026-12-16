@@ -108,6 +108,8 @@ filterwarnings = ["ignore:Closed-form width:UserWarning"]
 # python_files = ["IHP/samples*.py", "tests/*.py"]
 markers = ["slow: long-running tests (deselect with -m 'not slow')"]
 python_files = ["tests/*.py"]
+# tests import the repo-root `tools/` scripts (outside the wheel)
+pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]

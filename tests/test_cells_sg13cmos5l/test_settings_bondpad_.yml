@@ -4,12 +4,12 @@ info:
   top_metal: TM1
 name: sg13cmos5l_bondpad_Soctagon_D80_STrue_FCFalse_H1_TMTM1__893ce6b5
 ports:
-  pad:
+  PAD:
     center:
     - 0
     - 0
     layer: TopMetal1pin
-    name: pad
+    name: PAD
     orientation: 0
     port_type: electrical
     width: 80

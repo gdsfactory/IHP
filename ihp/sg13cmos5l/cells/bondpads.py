@@ -82,6 +82,6 @@ def bondpad(
     c.info["shape"] = shape
     c.info["diameter"] = diameter
     c.info["top_metal"] = top_metal
-    add_electrical_pins(c, port_pin_mapping={"pad": ["pad"]})
+    add_electrical_pins(c, port_pin_mapping={"PAD": ["PAD"]})
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c

@@ -4,12 +4,12 @@ info:
   width: 1
 name: sg13cmos5l_ntap1_W1_L1
 ports:
-  TAP:
+  TIE:
     center:
     - 0.5
     - 0.5
     layer: Metal1pin
-    name: TAP
+    name: TIE
     orientation: 90
     port_type: electrical
     width: 0.84

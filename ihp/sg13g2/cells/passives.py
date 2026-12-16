@@ -484,7 +484,7 @@ def tap_metal1(
     layer_metal1: LayerSpec,
     layer_metal1_pin: LayerSpec,
 ) -> None:
-    """Draw the tap contact array, its Metal1 (+ Metal1pin) and the ``TAP`` port."""
+    """Draw the tap contact array, its Metal1 (+ Metal1pin) and the ``TIE`` port (the upstream PyCell pin)."""
     x1, y1, x2, y2 = DrawContArray(
         c,
         layer_cont,
@@ -500,7 +500,7 @@ def tap_metal1(
     add_box(c, layer_metal1, x1, y1 - endcap, x2, y2 + endcap)
     add_box(c, layer_metal1_pin, x1, y1 - endcap, x2, y2 + endcap)
     c.add_port(
-        name="TAP",
+        name="TIE",
         center=((x1 + x2) / 2, (y1 + y2) / 2),
         width=round((x2 - x1) / 2, 3) * 2,
         orientation=90,
@@ -516,8 +516,8 @@ def ptap1_schematic(
     s = DSchematic()
     s.info["symbol"] = "tap"
     s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
+        {"name": "TIE", "side": "top", "type": "electric"},
+        {"name": "SUB", "side": "bottom", "type": "electric"},
     ]
     s.info["models"] = [
         {
@@ -527,7 +527,7 @@ def ptap1_schematic(
             "spice_type": "SUBCKT",
             "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
             "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["1", "2"],
+            "port_order": ["TIE", "SUB"],
             "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
         },
         {
@@ -537,7 +537,7 @@ def ptap1_schematic(
             "spice_type": "SUBCKT",
             "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
             "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["1", "2"],
+            "port_order": ["TIE", "SUB"],
             "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
         },
     ]
@@ -598,7 +598,7 @@ def ptap1(
     c.info["type"] = "ptap"
     c.info["width"] = width
     c.info["length"] = length
-    add_electrical_pins(c, port_pin_mapping={"TAP": ["TAP"]})
+    add_electrical_pins(c, port_pin_mapping={"TIE": ["TIE"]})
     return c
 
 
@@ -609,8 +609,8 @@ def ntap1_schematic(
     s = DSchematic()
     s.info["symbol"] = "tap"
     s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
+        {"name": "TIE", "side": "top", "type": "electric"},
+        {"name": "WELL", "side": "bottom", "type": "electric"},
     ]
     s.info["models"] = [
         {
@@ -620,7 +620,7 @@ def ntap1_schematic(
             "spice_type": "SUBCKT",
             "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
             "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["1", "2"],
+            "port_order": ["TIE", "WELL"],
             "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
         },
         {
@@ -630,7 +630,7 @@ def ntap1_schematic(
             "spice_type": "SUBCKT",
             "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
             "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["1", "2"],
+            "port_order": ["TIE", "WELL"],
             "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
         },
     ]
@@ -691,7 +691,7 @@ def ntap1(
     c.info["type"] = "ntap"
     c.info["width"] = width
     c.info["length"] = length
-    add_electrical_pins(c, port_pin_mapping={"TAP": ["TAP"]})
+    add_electrical_pins(c, port_pin_mapping={"TIE": ["TIE"]})
     return c
 
 
