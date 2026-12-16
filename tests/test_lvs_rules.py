@@ -345,7 +345,24 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
     fet = layout.add_ref(getattr(cells, transistor)(width=width, length=0.13))
     fet.dmove((-fet.ports["G"].dcenter[0], 0))
     tap_y = width + 0.3 + 0.39 if tap == "ntap1" else -0.3 - 0.39
-    layout.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4)).dmovey(tap_y)
+    tap_ref = layout.add_ref(getattr(cells, tap)(width=0.78, length=1.78, cols=4))
+    tap_ref.dmovey(tap_y)
+    # top-level pins D/G/S/B: the PCell pin boxes carry no text, so name them; B gets a box on the tap's Metal1
+    for port in fet.ports:
+        layout.add_label(
+            port.name, position=port.dcenter, layer=(port.layer_info.layer, 1)
+        )
+    x, y = tap_ref.ports["TAP"].dcenter
+    layout.add_polygon(
+        [
+            (x - 0.1, y - 0.1),
+            (x + 0.1, y - 0.1),
+            (x + 0.1, y + 0.1),
+            (x - 0.1, y + 0.1),
+        ],
+        layer=LAYER.Metal1pin,
+    )
+    layout.add_label("B", position=(x, y), layer=LAYER.Metal1label)
     if tap == "ntap1":  # the n-well holding the pmos and its tap
         layout.add_polygon(
             [(-1.2, -0.31), (1.2, -0.31), (1.2, tap_y + 0.7), (-1.2, tap_y + 0.7)],
@@ -356,10 +373,7 @@ def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
 
 
 def fet_schematic(transistor: str, width: float) -> oxymorph.Circuit:
-    """One *transistor*, terminals left unconnected.
-
-    No top-level ports: the flattened layout draws no pins, and gflvs anchors every
-    reference port to a layout pin (an unpinned port is ``LVS/missing_pin``)."""
+    """One *transistor* with its four terminals D, G, S and B each on its own top-level pin."""
     module = oxymorph.module("fet_with_tap")
     module.add(
         oxymorph.module_reference(
@@ -368,6 +382,8 @@ def fet_schematic(transistor: str, width: float) -> oxymorph.Circuit:
             parameters=[("width", width), ("length", 0.13), ("nf", 1.0)],
         )
     )
+    for terminal in ("D", "G", "S", "B"):
+        module.connect(terminal, ("fet", terminal), ("", terminal))
     schematic = oxymorph.Circuit(name="fet_with_tap", top_module="fet_with_tap")
     schematic.add(module)
     return schematic
