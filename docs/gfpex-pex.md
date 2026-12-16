@@ -12,12 +12,10 @@ so stack names are unique.
 
 ## Installation
 
-gfpex is an optional dependency, the `pex` extra, installed with gfschema from the GDSFactory+ private package
-index (`gfp-private` in `pyproject.toml`). Credentials come from the environment:
+gfpex and gfschema are core dependencies from public PyPI:
 
 ```bash
-export UV_INDEX_GFP_PRIVATE_USERNAME=user UV_INDEX_GFP_PRIVATE_PASSWORD=<GF+ API key>
-uv sync --extra dev --extra pex
+pip install ihp-gdsfactory
 ```
 
 ## Usage
@@ -46,6 +44,4 @@ Palace-fit values (fringe, sidewall, side-overlap) are pending.
 make test-pex
 ```
 
-The tests skip when gfpex is not installed (`pytest.importorskip("gfpex.technology")`). The `Test PEX rules with gfpex`
-workflow runs them on demand; the repo needs the `UV_INDEX_GFP_PRIVATE_USERNAME` and `UV_INDEX_GFP_PRIVATE_PASSWORD`
-secrets for the private index.
+They run with the rest of the suite in `Test code`.
