@@ -141,7 +141,7 @@ pip install "ihp-gdsfactory[gdsfactoryplus]"  # opt-in: GDSFactory+ integration 
 git clone https://github.com/gdsfactory/ihp.git
 cd ihp
 uv venv --python 3.12
-uv sync --extra docs --extra dev
+uv sync --extra docs --extra dev --extra em
 python install_tech.py
 ```
 

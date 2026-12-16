@@ -54,6 +54,13 @@ docs = [
   "mkdocstrings[python]>=0.27.0",
   "zensical>=0.0.40,<0.2.0"
 ]
+em = [
+  "gmsh>=4.13",
+  "meshio>=5.3",
+  "pyvista>=0.44",
+  "scikit-rf>=1.0.0",
+  "jaxfmm>=0.6"
+]
 gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
 
 [tool.codespell]

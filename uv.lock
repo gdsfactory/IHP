@@ -1121,6 +1121,13 @@ docs = [
     { name = "nbconvert" },
     { name = "zensical" },
 ]
+em = [
+    { name = "gmsh" },
+    { name = "jaxfmm" },
+    { name = "meshio" },
+    { name = "pyvista" },
+    { name = "scikit-rf" },
+]
 gdsfactoryplus = [
     { name = "gdsfactoryplus" },
 ]
@@ -1140,10 +1147,13 @@ requires-dist = [
     { name = "gflvs", specifier = ">=0.4.1" },
     { name = "gfpex", specifier = ">=0.5.0" },
     { name = "gfschema", specifier = ">=0.2.0" },
+    { name = "gmsh", marker = "extra == 'em'", specifier = ">=4.13" },
     { name = "gplugins", extras = ["sax"], specifier = "~=2.1.0" },
+    { name = "jaxfmm", marker = "extra == 'em'", specifier = ">=0.6" },
     { name = "jsondiff", marker = "extra == 'dev'" },
     { name = "jupyter", marker = "extra == 'docs'" },
     { name = "kwasm", marker = "extra == 'docs'" },
+    { name = "meshio", marker = "extra == 'em'", specifier = ">=5.3" },
     { name = "mkdocs-material", marker = "extra == 'docs'" },
     { name = "mkdocs-with-pdf", marker = "extra == 'docs'" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.27.0" },
@@ -1155,10 +1165,12 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "pytest-github-actions-annotate-failures", marker = "extra == 'dev'" },
     { name = "pytest-regressions", marker = "extra == 'dev'" },
+    { name = "pyvista", marker = "extra == 'em'", specifier = ">=0.44" },
     { name = "scikit-rf", specifier = ">=1.0.0" },
+    { name = "scikit-rf", marker = "extra == 'em'", specifier = ">=1.0.0" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.0.40,<0.2.0" },
 ]
-provides-extras = ["dev", "docs", "gdsfactoryplus"]
+provides-extras = ["dev", "docs", "em", "gdsfactoryplus"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -1343,6 +1355,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ae/83/a13a459ac06e7cab4cca8571fa4b1d22074b18fb35e60fab962203c09cc3/jaxellip-0.0.1.tar.gz", hash = "sha256:e3d1ef022a8a7bec2d39c8112c9e8d4c4c56aaac498022e81fd635705664e3f8", size = 8518, upload-time = "2025-04-17T04:39:34.47Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/a6/5365930d96cdd716a89a9fd1705970f2ced662d95fff736db135d776a8f2/jaxellip-0.0.1-py3-none-any.whl", hash = "sha256:2d6c3b50f16acf9d6a9f9d09f4d9a16379ff31e5548bd7e05646d7df0a5c66ed", size = 4783, upload-time = "2025-04-17T04:39:33.094Z" },
+]
+
+[[package]]
+name = "jaxfmm"
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jax" },
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/19/fe/bc9676d0642ddf5e737be00dab29c45ad717bb77617e508a4822318c7cab/jaxfmm-0.6.0.tar.gz", hash = "sha256:f220b5da8b4e0cec4927fffc095d29bccb2e52c1a4c3ca6ba32fa4c14bcb13d7", size = 698631, upload-time = "2026-10-22T16:36:13.378Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2f/b7/7720c7a7a9db13503744231b3d558035cff92299ceafa8040d60f8b8c7fb/jaxfmm-0.6.0-py3-none-any.whl", hash = "sha256:8562ab06855cf2b65ebc83a98f74d8cbfb00315b5318a9ba8d2c68b0955c38bd", size = 509252, upload-time = "2026-10-22T16:36:11.803Z" },
 ]
 
 [[package]]
