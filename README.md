@@ -139,7 +139,7 @@ Binaries are found on `PATH` or through `FASTERCAP_BIN`, `FASTHENRY_BIN`, `PALAC
 
 ## Dependencies
 
-`gdsfactoryplus` and `gsim` are no longer dependencies, and no private package index is needed. `gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS, schematics, SPICE to Verilog-A, parasitic extraction) are mandatory core dependencies, installed from public PyPI. Licences: `gflvs` and `oxymorph` Apache-2.0, `gfpex` GPL-3.0-or-later; `gfschema` 0.2.0 declares none. `gflvs` and `gfpex` ship compiled wheels only, and their source repositories are not public.
+`gdsfactoryplus` is an opt-in extra (`pip install ihp-gdsfactory[gdsfactoryplus]`); GDSFactory+ CI opts in explicitly (`uv sync --extra gdsfactoryplus` runs `gfp` locally), and a plain install never pulls it or `gsim`; no private index is needed. `gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS, schematics, SPICE to Verilog-A, parasitic extraction) are mandatory core dependencies, installed from public PyPI. Licences: `gflvs` and `oxymorph` Apache-2.0, `gfpex` GPL-3.0-or-later; `gfschema` 0.2.0 declares none. `gflvs` and `gfpex` ship compiled wheels only, and their source repositories are not public.
 
 ## Upstream sync
 

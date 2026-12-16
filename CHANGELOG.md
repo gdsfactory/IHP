@@ -76,7 +76,7 @@ APIs (listed under *Changed*), and a second flavour joins SG13G2.
 
 ### Removed
 
-- `gdsfactoryplus` and `gsim` dependencies; no private package index is needed. `gflvs` (Apache-2.0), `gfpex`
+- `gdsfactoryplus` and `gsim` as core dependencies: `gdsfactoryplus` is an opt-in extra (`pip install ihp-gdsfactory[gdsfactoryplus]`); GDSFactory+ CI opts in explicitly (`uv sync --extra gdsfactoryplus` runs `gfp` locally), and a plain install never pulls it or `gsim`; no private index is needed. `gflvs` (Apache-2.0), `gfpex`
   (GPL-3.0-or-later), `oxymorph` (Apache-2.0) and `gfschema` (no declared licence) are mandatory core dependencies
   from public PyPI; `gflvs` and `gfpex` ship compiled wheels only, and their source repositories are not public.
 - The `cmom` LVS template; stale `tools/` generators that read the removed `ihp/cells2` tree.
