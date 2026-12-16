@@ -39,3 +39,31 @@ def test_import_ihp_pulls_no_proprietary_modules() -> None:
         "assert 'gdsfactoryplus' not in sys.modules and 'gsim' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_no_private_index() -> None:
+    uv = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["uv"]
+    assert "gfp-private" not in {i.get("name") for i in uv.get("index", [])}
+    assert not set(uv.get("sources", {})) & set(CORE)
+
+
+def test_core_floor_versions() -> None:
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    specs = {
+        r.name.lower(): str(r.specifier)
+        for r in map(Requirement, data["project"]["dependencies"])
+    }
+    assert {pkg: specs[pkg] for pkg in CORE} == {
+        "gflvs": ">=0.4.1",
+        "gfpex": ">=0.5.0",
+        "gfschema": ">=0.2.0",
+        "oxymorph": ">=0.1.1",
+    }
+
+
+def test_lock_from_pypi() -> None:
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    sources = {p["name"]: p["source"] for p in lock["package"] if p["name"] in CORE}
+    assert set(sources) == set(CORE)
+    for source in sources.values():
+        assert source == {"registry": "https://pypi.org/simple"}

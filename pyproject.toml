@@ -23,10 +23,10 @@ dependencies = [
   "gplugins[sax]~=2.1.0",
   "pdk-schema~=0.3.0",
   "scikit-rf>=1.0.0",
-  "gflvs>=0.3.2",
+  "gflvs>=0.4.1",
   "gfschema>=0.2.0",
-  "oxymorph>=0.1.0",
-  "gfpex>=0.4.1"
+  "oxymorph>=0.1.1",
+  "gfpex>=0.5.0"
 ]
 description = "IHP pdk"
 keywords = ["bicmos", "eda", "gdsfactory", "ihp", "pdk", "python", "sg13g2"]
@@ -205,21 +205,7 @@ showcontent = true
 [tool.uv]
 # 7-day dependency cooldown (semgrep uv-missing-dependency-cooldown).
 exclude-newer = "7 days"
-# First-party GF+ packages from the private index carry no upload date, so the cooldown cannot apply to them.
+# First-party packages released inside the 7-day cooldown.
 exclude-newer-package = { gflvs = false, gfschema = false, gfpex = false, oxymorph = false }
 # gflvs/gfschema need protobuf>=7.35.1; this lifts any protobuf<5 cap for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
 override-dependencies = ["protobuf>=7.36"]
-
-# TODO(pypi): drop this index and these sources once gflvs, gfschema, oxymorph and gfpex are on public PyPI.
-# GDSFactory+ private registry. Credentials come from the environment:
-# UV_INDEX_GFP_PRIVATE_USERNAME=user, UV_INDEX_GFP_PRIVATE_PASSWORD=<GF+ API key>.
-[[tool.uv.index]]
-explicit = true
-name = "gfp-private"
-url = "https://api.gdsfactory.com/api/portal/v1/packages/pypi/01660aaf-92f9-42a7-bd2d-0df7de79ce8b/simple"
-
-[tool.uv.sources]
-gflvs = { index = "gfp-private" }
-gfpex = { index = "gfp-private" }
-gfschema = { index = "gfp-private" }
-oxymorph = { index = "gfp-private" }
