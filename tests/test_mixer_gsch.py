@@ -48,13 +48,13 @@ def test_gdsfactoryplus_builds_the_spice_netlist(tmp_path: Path) -> None:
         str(gsch), str(tmp_path / "Mixer5GHz.gds"), "ihp.PDK", str(dschematic)
     )
     assert (tmp_path / "Mixer5GHz.gds").stat().st_size
-    # No wires are drawn: every net is a connection the layout leaves open.
+    # Schematic wires are not layout routes: the layout leaves every net open.
     assert all(w.startswith("Unrouted connection") for w in result["warnings"])
 
     cells = {
         doc["name"]: doc["model"].rpartition(".")[2]
         for doc in json.loads(gsch.read_text()).values()
-        if doc["type"] == "ckt"
+        if "model" in doc
     }
     spice = defaultdict(set)
     for name, nodes in CONVERTER["spice_nets"](CONVERTER["SPICE"]).items():
