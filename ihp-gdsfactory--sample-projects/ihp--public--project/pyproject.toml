@@ -12,6 +12,7 @@ classifiers = [
 ]
 dependencies = [
   "gdsfactory~=9.51.0",
+  "gdsfactoryplus",
   "gplugins[sax]~=2.1.0",
   "ihp-gdsfactory==2.0.1"
 ]
@@ -38,6 +39,9 @@ reportUnusedCallResult = false
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem"
+
+[tool.gdsfactoryplus]
+pdk.name = "ihp"
 
 [tool.mypy]
 python_version = "3.12"
@@ -133,3 +137,11 @@ type = [
   { directory = "fixed", name = "Fixed", showcontent = true }
 ]
 underlines = ["", "", ""]
+
+[tool.uv]
+# 7-day dependency cooldown (semgrep uv-missing-dependency-cooldown).
+exclude-newer = "7 days"
+# First-party packages released inside the 7-day cooldown.
+exclude-newer-package = { gflvs = false, gfschema = false, gfpex = false, oxymorph = false }
+# gflvs/gfschema (via ihp-gdsfactory) need protobuf>=7.35.1, but gdsfactoryplus -> vlsirtools -> vlsir caps protobuf<5; without this override uv falls back to gdsfactoryplus 1.0.18.
+override-dependencies = ["protobuf>=7.36"]

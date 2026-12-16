@@ -54,10 +54,27 @@ docs = [
   "mkdocstrings[python]>=0.27.0",
   "zensical>=0.0.40,<0.2.0"
 ]
+gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"
 skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/models/ngspice/va/*"
+
+[tool.gdsfactoryplus]
+ignore = ["refs/*.py"]
+name = "ihp"
+
+[tool.gdsfactoryplus.livewire]
+schematic_scale = 0.1
+
+[tool.gdsfactoryplus.pdk]
+name = "ihp"
+
+[tool.gdsfactoryplus.sim.x]
+max = 15  # 15GHz
+min = 1  # 1GHz
+name = "f"
+num = 4001
 
 [tool.hatch.build.targets.wheel]
 exclude = ["ihp/refs"]
