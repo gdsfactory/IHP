@@ -55,6 +55,9 @@ docs = [
   "zensical>=0.0.40,<0.2.0"
 ]
 gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
+simulation = [
+  "gsim~=0.7; python_version>='3.12'"
+]
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"
@@ -223,6 +226,7 @@ showcontent = true
 # 7-day dependency cooldown (semgrep uv-missing-dependency-cooldown).
 exclude-newer = "7 days"
 # First-party packages released inside the 7-day cooldown.
-exclude-newer-package = { gflvs = false, gfschema = false, gfpex = false, oxymorph = false }
-# gflvs/gfschema need protobuf>=7.35.1; this lifts any protobuf<5 cap for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
+exclude-newer-package = { gflvs = false, gfschema = false, oxymorph = false }
+# gflvs/gfschema need protobuf>=7.35.1; this lifts vlsir's protobuf<5 cap (via gdsfactoryplus)
+# for the whole project. protobuf>=7.36 also covers CVE-2026-0994.
 override-dependencies = ["protobuf>=7.36"]

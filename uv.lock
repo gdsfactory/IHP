@@ -1123,6 +1123,8 @@ docs = [
 ]
 gdsfactoryplus = [
     { name = "gdsfactoryplus" },
+simulation = [
+    { name = "gsim" },
 ]
 
 [package.dev-dependencies]
@@ -1158,7 +1160,7 @@ requires-dist = [
     { name = "scikit-rf", specifier = ">=1.0.0" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.0.40,<0.2.0" },
 ]
-provides-extras = ["dev", "docs", "gdsfactoryplus"]
+provides-extras = ["dev", "docs", "gdsfactoryplus", "simulaiton"]
 
 [package.metadata.requires-dev]
 dev = [
