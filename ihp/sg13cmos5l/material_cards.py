@@ -1,17 +1,13 @@
-"""RF material cards of the SG13CMOS5L stack.
+"""SG13CMOS5L RF material cards.
 
-The subset of the SG13G2 cards (:mod:`ihp.sg13g2.material_cards`) whose layers
-SG13CMOS5L has: no Metal5, Via4, MIM, Vmim, TopVia2 or TopMetal2.
+Read from the vendored ``parasitics/sg13cmos5l_typ.itf`` (permittivity, sheet
+resistance) and ``em_stack/SG13CMOS5L_200um.xml`` (conductivity, EPI and
+substrate); see :mod:`ihp.common.material_cards`.
 """
 
-from ihp.sg13g2.material_cards import MATERIAL_CARDS as SG13G2_MATERIAL_CARDS
+from ihp.common.material_cards import get_material_cards
+from ihp.sg13cmos5l.layer_stack import EM_STACK, ITF
 
-ABSENT_LAYERS = ("metal5", "via4", "mim", "vmim", "topvia2", "topmetal2")
-
-MATERIAL_CARDS = {
-    name: card
-    for name, card in SG13G2_MATERIAL_CARDS.items()
-    if not name.endswith(ABSENT_LAYERS)
-}
+MATERIAL_CARDS = get_material_cards("sg13cmos5l", ITF, EM_STACK)
 
 __all__ = ["MATERIAL_CARDS"]

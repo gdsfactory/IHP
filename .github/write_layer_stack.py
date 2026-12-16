@@ -9,17 +9,20 @@ from pathlib import Path
 
 import gdsfactory as gf
 
+import ihp.sg13cmos5l
 from ihp import PDK
 from ihp.sg13g2.config import PATH
 
-BANDS = [("", PDK)]
+BANDS = [("SG13G2", PDK), ("SG13CMOS5L", ihp.sg13cmos5l.PDK)]
 ASSET_DIRECTORY = Path(__file__).with_name("layer_stack_assets")
 MATERIAL_COLORS = {
     "si": "#a0a0a0",
     "silicon": "#a0a0a0",
     "poly_si": "#76889a",
+    "polysilicon": "#76889a",
     "sio2": "#fff8dc",
     "sin": "#8fbc8f",
+    "si3n4": "#8fbc8f",
     "tin": "#dda0dd",
     "alcu": "#c7b07b",
     "al": "#4caf50",
@@ -66,7 +69,9 @@ def _layer_type(name, material):
         or material.startswith(("alcu_", "tungsten_"))
     ):
         return "conductor"
-    if material in {"si", "silicon", "poly_si"}:
+    if material in {"si", "silicon", "poly_si"} or material.startswith(
+        ("silicon_", "polysilicon_")
+    ):
         return "semiconductor"
     return "dielectric"
 
