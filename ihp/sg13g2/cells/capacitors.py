@@ -7,6 +7,7 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 from numpy import floor
 
+from ihp.models.circulax import with_circulax_models
 from ihp.sg13g2 import tech
 from ihp.sg13g2.cells.passives import guard_ring
 from ihp.sg13g2.cells.via_stacks import via_array, via_stack
@@ -349,6 +350,7 @@ def cmim_schematic(
             "params": {"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
         },
     ]
+    s.info["models"] = with_circulax_models(s.info["models"])
     s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
     s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
     return s
@@ -607,6 +609,7 @@ def rfcmim_schematic(
             "params": {"l": "length * 1e-6", "w": "width * 1e-6"},
         },
     ]
+    s.info["models"] = with_circulax_models(s.info["models"])
     s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
     s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
     s.create_port(name="BN", cross_section=_XS, x=0, y=-1, orientation=270)
