@@ -54,6 +54,13 @@ def test_install_closure_has_no_proprietary_packages() -> None:
     assert not any(line.startswith(PROPRIETARY) for line in lines)
 
 
+def test_default_environment_has_no_proprietary_packages() -> None:
+    # `uv sync` / `uv export` (default groups, no extras) never pull gdsfactoryplus.
+    lines = export_lines()
+    assert any(line.startswith("gflvs") for line in lines)
+    assert not any(line.startswith(PROPRIETARY) for line in lines)
+
+
 def test_import_ihp_pulls_no_proprietary_modules() -> None:
     code = (
         "import sys, ihp; "
