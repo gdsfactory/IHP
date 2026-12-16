@@ -18,13 +18,6 @@ from pytest_regressions.ndarrays_regression import NDArraysRegressionFixture
 from ihp import PDK
 from ihp.sg13g2.cells import io, sram
 
-
-@pytest.fixture(autouse=True)
-def activate_pdk() -> None:
-    """Activate PDK."""
-    PDK.activate()
-
-
 cells = PDK.cells
 skip_test = {
     "wire_corner",
@@ -52,13 +45,13 @@ def get_minimal_netlist(comp: gf.Component):
     """Get minimal netlist from a component."""
     net = comp.get_netlist()
 
-    def _get_instance(inst):
+    def get_instance(inst):
         return {
             "component": inst["component"],
             "settings": inst["settings"],
         }
 
-    return {"instances": {i: _get_instance(c) for i, c in net["instances"].items()}}
+    return {"instances": {i: get_instance(c) for i, c in net["instances"].items()}}
 
 
 def instances_without_info(net):

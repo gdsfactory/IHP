@@ -9,17 +9,17 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2 import tech
-from ihp.sg13g2.cells.antennas import (
-    DrawContArray,
+from ihp.sg13g2.cells.antennas import DrawContArray
+from ihp.sg13g2.cells.geometry import (
     GridFix,
     add_box,
     add_device_guard_ring,
     add_guard_ring,
-    add_metal1_port,
+    add_pin_port,
+    add_polygon,
+    metal_cont,
+    schematic_for_device,
 )
-from ihp.sg13g2.cells.geometry import add_polygon, metal_cont
-
-_XS = "metal1_routing"
 
 
 def svaricap_schematic(
@@ -29,41 +29,14 @@ def svaricap_schematic(
     guardRingType: Literal["none", "nwell"] = "none",
     guardRingDistance: float = 1.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "varicap"
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "G2", "side": "bottom", "type": "electric"},
-        {"name": "G1", "side": "left", "type": "electric"},
-        {"name": "W", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_hv_svaricap",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["G1", "W", "G2", "BN"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "Nx": "nf"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_hv_svaricap",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["G1", "W", "G2", "BN"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "Nx": "nf"},
-        },
-    ]
-    s.create_port(name="G1", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="W", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="G2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+    return schematic_for_device(
+        model="sg13_hv_svaricap",
+        library="cornerMOShv.lib",
+        ports={"G1": "left", "W": "right", "G2": "bottom", "BN": "top"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "Nx": "nf"},
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="varicap",
+    )
 
 
 def add_svaricap(
@@ -174,12 +147,10 @@ def add_svaricap(
         y1 + (w - gate_s) / 2 + 0.48,
         cont_w + 2 * 0.02,
     )
-    add_metal1_port(
-        c, "G1", x1 + 0.02, y1 - gate_s - 0.38, xr - 0.02, y1 - gate_s - 0.12
-    )
-    add_metal1_port(c, "G2", x1 + 0.02, y1 + w + 0.12, xr - 0.02, y1 + w + 0.38)
+    add_pin_port(c, "G1", x1 + 0.02, y1 - gate_s - 0.38, xr - 0.02, y1 - gate_s - 0.12)
+    add_pin_port(c, "G2", x1 + 0.02, y1 + w + 0.12, xr - 0.02, y1 + w + 0.38)
     ym = y1 + GridFix((w - gate_s) / 2)
-    add_metal1_port(c, "W", x1 - 0.44, ym - 0.47, x1 - 0.24, ym + 0.47)
+    add_pin_port(c, "W", x1 - 0.44, ym - 0.47, x1 - 0.24, ym + 0.47)
 
     add_box(
         c,
@@ -268,36 +239,13 @@ def esd_nmos_schematic(
     length: float = 0.5,
     nf: int = 10,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "VDD", "side": "top", "type": "electric"},
-        {"name": "VSS", "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "nmoscl_2",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["VDD", "VSS"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "nmoscl_2",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["VDD", "VSS"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf"},
-        },
-    ]
-    s.create_port(name="VDD", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="VSS", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="nmoscl_2",
+        library="cornerMOSlv.lib",
+        ports={"VDD": "top", "VSS": "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf"},
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+    )
 
 
 @gf.cell(schematic_function=esd_nmos_schematic, tags=["IHP", "esd", "lv"])
@@ -511,37 +459,14 @@ def ptap1_schematic(
     width: float = 1.0,
     length: float = 1.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "tap"
-    s.info["ports"] = [
-        {"name": "TIE", "side": "top", "type": "electric"},
-        {"name": "SUB", "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "ptap1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["TIE", "SUB"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "ptap1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["TIE", "SUB"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-    ]
-    s.create_port(name="TIE", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="SUB", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="ptap1",
+        library="cornerRES.lib",
+        ports={"TIE": "top", "SUB": "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+        symbol="tap",
+    )
 
 
 @gf.cell(schematic_function=ptap1_schematic, tags=["IHP", "tap", "p-type"])
@@ -603,37 +528,14 @@ def ntap1_schematic(
     width: float = 1.0,
     length: float = 1.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "tap"
-    s.info["ports"] = [
-        {"name": "TIE", "side": "top", "type": "electric"},
-        {"name": "WELL", "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "ntap1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["TIE", "WELL"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "ntap1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["TIE", "WELL"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-    ]
-    s.create_port(name="TIE", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="WELL", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="ntap1",
+        library="cornerRES.lib",
+        ports={"TIE": "top", "WELL": "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+        symbol="tap",
+    )
 
 
 @gf.cell(schematic_function=ntap1_schematic, tags=["IHP", "tap", "n-type"])
@@ -894,7 +796,7 @@ def guard_ring(
     """
     c = Component()
     x1, y1, x2, y2 = add_guard_ring(c, guardRingType, width, height)
-    add_metal1_port(c, "B", x1, y1, x2, y2)
+    add_pin_port(c, "B", x1, y1, x2, y2)
     c.info["type"] = f"{guardRingType}-guard-ring"
     return c
 
@@ -983,9 +885,7 @@ def isolbox(
             (-a, -nw_oact),
         ],
     )
-    add_metal1_port(
-        c, "I", -a, -a, -nw_oact, w - nw_a - nw_oact2, layer_metal1_pin="Activpin"
-    )
+    add_pin_port(c, "I", -a, -a, -nw_oact, w - nw_a - nw_oact2, pin_layer="Activpin")
     c.add_label("isolbox", position=(0, -nw_a / 2), layer="TEXTdrawing")
 
     if cont_ring != "nil":

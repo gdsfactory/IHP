@@ -283,10 +283,12 @@ The local `L:pyproject.toml` pins `gsim~=0.7`, but 0.8.0 is installed. Fix the p
 
 ### B.8 gflvs 0.3.2: per-net polygons for conductor labelling
 
+Pre-refactor snapshot (gflvs 0.3.2); item 4 notes the gflvs 0.4 pin API.
+
 1. Extract: `extracted, l2n, report = gflvs.layout_to_netlist(gdstk_lib, config)` (`SP:gflvs/lvs.py:940-958`). `run_lvs` returns the same `l2n` (`lvs.py:1014-1028`).
 2. Get polygons per net: `gflvs.layout_to_netlist_net_polygons(l2n, dbu=1e-3, layer=(L, D) or None) -> dict[net_name, shapely geometry in µm]`. It covers the net's connected shapes plus any passthrough-cell polygons (`SP:gflvs/report.py:167-201`). Call it once per conductor layer to get per-layer z extrusion.
 3. Raw access: `l2n.nets[i].{name, connected_shapes (Shape.polygon.layer/points), connected_terminals, connected_passthrough_devices, net_type, tied_net_name}` (`SP:gfschema/layout_to_netlist_pb2.pyi:84-109`).
-4. **Net names.** Nets are auto-named `<cell>/<net_name_prefix><index>` (`SP:gflvs/tracer.py:734`). Top-level names come only from `NetlistTracerConfig.pin_layers=(PinLayerDeclaration(pin_layer, label_layer),)`: a pin polygon on `pin_layer` named by a label inside it (`tracer.py:77-92,1139-1185`). **`L:ihp/lvs/rules.py` declares no `pin_layers`**, so nets come out anonymous today.
+4. **Net names.** Nets are auto-named `<cell>/<net_name_prefix><index>` (`SP:gflvs/tracer.py:734`). Top-level names come only from declared pin layers; since gflvs 0.4 these are `ElectricalConnectivityPolicies(pin_layers=(PdkLayer(layer, datatype, LayerPurpose.PIN), ...))`: a pin polygon on such a layer is named by a label inside it (any datatype of its layer number) and lands on the traced metal of that number. At the snapshot **`L:ihp/lvs/rules.py` declared no `pin_layers`**, so nets came out anonymous; since PR 10, `PIN_NAMED_LVS_CONFIG` (`ihp/sg13g2/lvs/rules.py`) declares the metal pin layers as gflvs 0.4 `PdkLayer` PIN rows, so labelled pins name their nets.
 5. **Schematic names.** `netlist_cross_reference_from_isomorphism(mapping, ref, l2n)` maps layout nets to schematic net names for flat references only (`SP:gflvs/lvs.py:869-890`).
 6. Alternative without LVS: gsim `extract_nets` names nets by the ports on them (B.4).
 
@@ -328,3 +330,47 @@ The local `L:pyproject.toml` pins `gsim~=0.7`, but 0.8.0 is installed. Fix the p
 5. For IR drop, is Elmer an acceptable dependency, or do you want a pure-Python/JAX solver?
 6. Should top-level net names come from GDS pin labels (add `pin_layers` to `ihp/lvs/rules.py`) or from schematic cross-reference?
 7. Bump the `gsim` pin in `pyproject.toml` to `~=0.8`?
+
+---
+
+## Status after the refactor (2026-12-14)
+
+The sections above are the snapshot of 2026-12-13, before the 14-PR refactor; they are kept as written. This
+section records what the refactor closed and what is still open.
+
+**Paths since moved.** The snapshot's `L:` paths name the pre-refactor tree. The SG13G2 code now lives under
+`ihp/sg13g2/` (`L:ihp/cells/…` → `ihp/sg13g2/cells/…`, `L:ihp/lvs/rules.py` → `ihp/sg13g2/lvs/rules.py`,
+`L:ihp/tech.py` → `ihp/sg13g2/tech.py`, the layer map in `ihp/sg13g2/layers.py`, `L:ihp/gds` → `ihp/sg13g2/gds`,
+`L:ihp/models/{ngspice,xyce,vacask}` → `ihp/sg13g2/models/{spice/ngspice,spice/xyce,vacask}`); `L:ihp/klayout/tech/drc`
+is replaced by the vendored `ihp/sg13g2/klayout/drc`. `import ihp` still resolves the old module names.
+
+**Closed.**
+
+| Snapshot item | Now |
+|---|---|
+| A.1 missing PCells (cmomi, cmomf, moscap_n/p, schottky, isolbox, chipText, NoFillerStack) | ported from the upstream PyCells; every PCell is XOR-checked against its PyCell over a parameter sweep (`tests/test_xor_pcells.py`, XOR = 0, both flavours) |
+| A.1 no SG13CMOS5L flavour | `ihp.sg13cmos5l`: 181 cells (derived from SG13G2 without nBuLay/Metal5/TopMetal2 where upstream does the same), its own stack, models, LVS |
+| A.2 stdcell/IO/SRAM/pr fixed cells | vendored as OASIS from upstream `libs.ref` for both flavours, wrapped by `scripts/generate_fixed_cells.py` (ports from pin labels), LEF vendored |
+| A.3 layer stack | built from the vendored ITF, lyd25 and Palace XML (`ihp/common/stack.py`), z checked against them in `tests/test_layer_stack.py`; material cards for every material |
+| A.4 models | ngspice/Xyce libs and Verilog-A synced from upstream `e73adb40` (PSP103 103.6 → 103.8.2), moscap and cmom libs included; VACASK libs converted; `make osdi` |
+| A.5 DRC deck drift | DRC/LVS decks vendored at the pinned SHA with a SHA-256 manifest (`scripts/upstream_manifest.json`, `scripts/sync_upstream.py --check`) |
+| B / C EM plan | FasterCap/FastCap2, FastHenry, Palace (capacitance, loop inductance, IR drop, S-parameters, antenna far field) and jaxFMM (capacitance, PEEC inductance) in `tools/`, on gflvs nets; gsim dropped |
+| C open questions 1–7 | cmos5l in scope (done); ITF/lyd25 for z, XML for σ; both FastCap2 and FasterCap supported; Magnetostatic and far field local in `tools/palace`; IR drop on Palace (no Elmer); net names from pin labels (`PIN_NAMED_LVS_CONFIG`); gsim removed |
+| Public PyPI | `gflvs` 0.4.1, `gfschema` 0.2.0, `gfpex` 0.5.0 and `oxymorph` 0.1.1 resolve from public PyPI; the private index is gone; oxymorph keeps `.model` parameters since 0.1.1 |
+
+**Still open.**
+
+- gflvs cannot tell `moscap_n`/`moscap_p` from `nmos`/`pmos`: the deck keys on a text layer gflvs cannot read
+  (strict xfail `test_moscap_extracts`, doplaydo/gflvs#150).
+- gfpex R and R+C modes fail on top-level pins drawn on `Metal1pin` (not a techfile drawing layer); C/CC work
+  (doplaydo/gfpex#140).
+- `gfpex` is GPL-3.0-or-later and this PDK Apache-2.0; it stays a core dependency.
+- The vendored `run_lvs.py` reads an upstream `versions.txt` that is not vendored; the deck runs directly.
+- The upstream circle `bondpad` PyCell draws no `dfpad`.
+- The SG13CMOS5L-only libs (`cornerMOSCAP`, `cornerPNP`, moscap, pnpMPA) have no VACASK conversion
+  (`ng2vclib` tech file list); `make vacask-models` needs an external VACASK checkout (`VACASK_DIR`).
+- EM: Palace's PEC loop L of `inductor2` is 15 % below FastHenry at 100 GHz (30.6 vs 35.9 pH; FastHenry
+  staircases the 45° sides); Palace 0.16 writes the far field off the SI scale, so `tools/antenna` takes the gain
+  from the Poynting flux; FastHenry multi-port row names are not parsed.
+- Not ported on purpose: magic/netgen/OpenROAD/librelane configs, Liberty, Gnucap and Qucs-S models; the
+  gdsfactory-only RF extras (`tline`, couplers, filters) have no SG13CMOS5L version (TopMetal2).

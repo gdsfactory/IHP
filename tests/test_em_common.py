@@ -20,7 +20,7 @@ from tools.common.geometry import (  # noqa: E402
     mesh,
     reset,
 )
-from tools.common.nets import extract_nets, nets_for_ports  # noqa: E402
+from tools.common.nets import extract_nets  # noqa: E402
 
 LAYER = ihp.sg13g2.LAYER
 STACK = ihp.sg13g2.LAYER_STACK.layers
@@ -91,7 +91,11 @@ def test_groups_named_by_net() -> None:
     model = build_model(component, "sg13g2", nets=nets)
     names = {g.name for g in model.groups if g.kind == "conductor" and g.dim == 3}
     assert names == {"bottom", "top"}
-    assert nets_for_ports(component, "sg13g2") == {"bottom": "bottom", "top": "top"}
+    terminals = extract_nets(component, "sg13g2").terminals
+    assert {port: t.net for port, t in terminals.items()} == {
+        "bottom": "bottom",
+        "top": "top",
+    }
 
 
 def test_mesh_2d_triangles_all_grouped() -> None:

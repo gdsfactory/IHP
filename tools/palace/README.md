@@ -6,9 +6,9 @@ surface group, the stack's dielectrics are meshed with tetrahedra). Needs `uv sy
 
 | module | public API |
 | --- | --- |
-| `config.py` | `palace_config(model, problem, *, materials, terminals, mesh="model.msh", boundaries=None, order=2, output="postpro", frequencies_Hz=()) -> dict`, `add_air(model, height)`, `add_airbox(model, margin)`, `add_outer_boundary(model)`, `add_entity(model, entity, name, kind)`, `material_properties(card)` |
+| `config.py` | `palace_config(model, problem, *, materials, terminals, mesh="model.msh", order=2, frequencies_Hz=()) -> dict`, `add_air(model, height)`, `add_airbox(model, margin)`, `add_outer_boundary(model)`, `add_entity(model, entity, name, kind)`, `add_port_face(model, name, corners)`, `on_face(tag, point, tol)`, `material_properties(card)` |
 | `capacitance.py` | `capacitance(component, flavour, directory, *, nets=None, max_size=4.0, min_size=0.2, margin=10.0, air=10.0, order=2, processes=1) -> (names, C in F)` |
-| `inductance.py` | `inductance(component, flavour, directory, *, ports, nets=None, max_size=8.0, min_size=0.5, margin=40.0, air=40.0, ...) -> (ports, L in H)`, `add_port_face(model, name, corners)` |
+| `inductance.py` | `inductance(component, flavour, directory, *, ports, nets=None, max_size=8.0, min_size=0.5, margin=40.0, air=40.0, ...) -> (ports, L in H)` |
 | `run.py` | `run(config_path, *, processes=1) -> output dir`, `solve(model, config, directory, *, max_size, min_size, processes=1)`, `write_mesh(model, path, *, max_size, min_size)` |
 | `ir_drop.py` | `ir_drop(component, flavour, directory, *, source_port, sink_ports, current_A, max_size=2.0, min_size=0.1, ...) -> IRDrop` (mesh, potential per point and per cell, drop in V, resistance in Ω), `conduction_model`, `conduction_config` |
 | `parse.py` | `read_terminal_matrix(path)` (`terminal-C.csv`, `terminal-M.csv`, ...), `read_s_parameters(path) -> skrf.Network` (`port-S.csv`), `read_columns(path)` (any Palace CSV by column name) |
@@ -42,6 +42,9 @@ surface group, the stack's dielectrics are meshed with tetrahedra). Needs `uv sy
 `docker run $PALACE_DOCKER_IMAGE palace` with the config's directory mounted. Install with Spack
 (`spack install palace`) and put its prefix's `bin/` and OpenMPI's on `PATH`, or activate an existing install
 (`source …/env.sh`).
+An Apptainer/Singularity image has no built-in path: use `PALACE_BIN` pointing at an apptainer wrapper script
+(e.g. `exec apptainer exec palace.sif palace "$@"`). A failed run raises `CalledProcessError` with Palace's
+stderr in its note.
 
 ```python
 import ihp.sg13g2
@@ -55,14 +58,14 @@ gap = [(-1.05, -1, z0), (1.05, -1, z0), (1.05, -1, z1), (-1.05, -1, z1)]
 ports, l = inductance(ihp.sg13g2.cells.inductor2(), "sg13g2", "ind2_palace", ports={"P1": (gap, "+X")})
 ```
 
-IR drop of inductor2, coloured on its mesh (headless PNG):
+IR drop of inductor2, each mesh triangle coloured by its potential (headless PNG):
 
 ```python
 from tools.palace.ir_drop import ir_drop
-from tools.viz.field import plot_point_scalar
+from tools.viz.field import plot_cell_scalar
 
 result = ir_drop(ihp.sg13g2.cells.inductor2(), "sg13g2", "ind2_ir", source_port="P1", sink_ports=["P2"],
                  current_A=1e-3, max_size=5.0, min_size=0.5)
 result.drop, result.resistance  # 0.629 mV, 0.629 Ω
-plot_point_scalar(result.mesh, result.potential * 1e3, name="V (mV)", screenshot="ind2_ir.png")
+plot_cell_scalar(result.mesh, result.cell_potential * 1e3, name="V (mV)", screenshot="ind2_ir.png")
 ```

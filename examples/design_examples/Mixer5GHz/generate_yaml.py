@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""Convert an xschem schematic (and its SPICE netlist) to a .pic.yml.
+
+Wrote design_data/xschem/Mixer5GHz.pic.yml:
+
+    python generate_yaml.py design_data/xschem/Mixer5GHz.sch \\
+        design_data/xschem/simulations/Mixer5GHz.spice
+"""
 
 import re
 import sys

@@ -1090,7 +1090,7 @@ wheels = [
 
 [[package]]
 name = "ihp-gdsfactory"
-version = "2.0.1"
+version = "3.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "gdsfactory" },
@@ -1106,6 +1106,7 @@ dependencies = [
 [package.optional-dependencies]
 dev = [
     { name = "jsondiff" },
+    { name = "packaging" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -1126,7 +1127,6 @@ em = [
     { name = "jaxfmm" },
     { name = "meshio" },
     { name = "pyvista" },
-    { name = "scikit-rf" },
 ]
 gdsfactoryplus = [
     { name = "gdsfactoryplus" },
@@ -1159,6 +1159,7 @@ requires-dist = [
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.27.0" },
     { name = "nbconvert", marker = "extra == 'docs'" },
     { name = "oxymorph", specifier = ">=0.1.1" },
+    { name = "packaging", marker = "extra == 'dev'" },
     { name = "pdk-schema", specifier = "~=0.3.0" },
     { name = "pre-commit", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'dev'" },
@@ -1167,7 +1168,6 @@ requires-dist = [
     { name = "pytest-regressions", marker = "extra == 'dev'" },
     { name = "pyvista", marker = "extra == 'em'", specifier = ">=0.44" },
     { name = "scikit-rf", specifier = ">=1.0.0" },
-    { name = "scikit-rf", marker = "extra == 'em'", specifier = ">=1.0.0" },
     { name = "zensical", marker = "extra == 'docs'", specifier = ">=0.0.40,<0.2.0" },
 ]
 provides-extras = ["dev", "docs", "em", "gdsfactoryplus"]

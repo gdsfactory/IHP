@@ -17,27 +17,16 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
-from ..tech import TECH
+from ihp.sg13g2.cells.geometry import schematic_for_device
 
-_XS = "metal1_routing"
+from ..tech import TECH
+from .geometry import GridFix
 
 
 # ---------------------------------------------------------------------------
 # Helper functions matching PyCell utility_functions.py
 # ---------------------------------------------------------------------------
-def _fix(value):
-    """Floor for floats (matches PyCell fix())."""
-    if isinstance(value, float):
-        return int(math.floor(value))
-    return value
-
-
-def _grid_fix(x: float) -> float:
-    """Snap to manufacturing grid (matches PyCell GridFix/tog/Snap)."""
-    return _fix(x * (1.0 / TECH.grid) + TECH.epsilon) * TECH.grid
-
-
-def _add_rect(
+def add_rect(
     c: Component, layer: LayerSpec, x1: float, y1: float, x2: float, y2: float
 ):
     """Add a rectangle directly as a polygon (no sub-cell hierarchy).
@@ -54,7 +43,7 @@ def _add_rect(
     c.add_polygon([(x1, y1), (x2, y1), (x2, y2), (x1, y2)], layer=layer)
 
 
-def _place_contacts(
+def place_contacts(
     c: Component,
     layer_cont: LayerSpec,
     xl: float,
@@ -83,7 +72,7 @@ def _place_contacts(
     w = xh - xl
     h = yh - yl
 
-    nx = _fix((w - ox * 2 + ds) / (ws + ds) + TECH.epsilon)
+    nx = math.floor((w - ox * 2 + ds) / (ws + ds) + TECH.epsilon)
     if nx <= 0:
         return
 
@@ -92,7 +81,7 @@ def _place_contacts(
     else:
         dsx = (w - ox * 2 - ws * nx) / (nx - 1)
 
-    ny = _fix((h - oy * 2 + ds) / (ws + ds) + TECH.epsilon)
+    ny = math.floor((h - oy * 2 + ds) / (ws + ds) + TECH.epsilon)
     if ny <= 0:
         return
 
@@ -113,22 +102,22 @@ def _place_contacts(
             y = oy
 
         for _j in range(int(ny)):
-            cx = _grid_fix(xl + x_start)
-            cy = _grid_fix(yl + y)
-            _add_rect(
+            cx = GridFix(xl + x_start)
+            cy = GridFix(yl + y)
+            add_rect(
                 c,
                 layer_cont,
                 cx,
                 cy,
-                _grid_fix(xl + x_start + ws),
-                _grid_fix(yl + y + ws),
+                GridFix(xl + x_start + ws),
+                GridFix(yl + y + ws),
             )
             y += ws + dsy
 
         x_start += ws + dsx
 
 
-def _even_dbu(w):
+def even_dbu(w):
     """Round width to even multiples of dbu (0.002 um) per kfactory."""
     dbu_w = round(w / 0.001)
     return (dbu_w + dbu_w % 2) * 0.001
@@ -137,7 +126,7 @@ def _even_dbu(w):
 # ---------------------------------------------------------------------------
 # Core MOS layout engine
 # ---------------------------------------------------------------------------
-def _mos_core(
+def mos_core(
     width: float,
     length: float,
     nf: int,
@@ -153,7 +142,7 @@ def _mos_core(
     layer_heattrans: LayerSpec = "HeatTransdrawing",
     layer_metal1_pin: LayerSpec = "Metal1pin",
     layer_gatpoly_pin: LayerSpec = "GatPolypin",
-) -> Component:
+):  # not annotated -> Component: a helper, not a cell
     """Core MOS transistor layout matching IHP PyCell geometry.
 
     Constructs layout left-to-right: source contacts -> gate poly -> drain contacts.
@@ -188,10 +177,10 @@ def _mos_core(
         endcap = cont_metall_over
 
     # Process dimensions
-    ng = _fix(nf + epsilon)
+    ng = math.floor(nf + epsilon)
     w = width / ng
-    w = _grid_fix(w)
-    gate_length = _grid_fix(length)
+    w = GridFix(w)
+    gate_length = GridFix(length)
 
     # Narrow-width gate-contact spacing adjustment
     if w < contActMin - epsilon:
@@ -204,24 +193,24 @@ def _mos_core(
     diffoffset = 0.0
     if w < contActMin:
         diffoffset = (contActMin - w) / 2
-        diffoffset = _grid_fix(diffoffset)
+        diffoffset = GridFix(diffoffset)
 
     # Number of contacts (differs between nmos and pmos)
     distc = cont_size + cont_dist
     if is_pmos:
         # pmos formula: subtracts 2*endcap from lcon
         lcon = w - 2 * cont_Activ_overRec
-        ncont = _fix((lcon + cont_dist - 2 * endcap) / distc + epsilon)
+        ncont = math.floor((lcon + cont_dist - 2 * endcap) / distc + epsilon)
     else:
         # nmos formula
-        ncont = _fix(
+        ncont = math.floor(
             (w - 2 * cont_Activ_overRec + cont_dist) / (cont_size + cont_dist) + epsilon
         )
 
     if ncont == 0:
         ncont = 1
 
-    diff_cont_offset = _grid_fix(
+    diff_cont_offset = GridFix(
         (w - 2 * cont_Activ_overRec - ncont * cont_size - (ncont - 1) * cont_dist) / 2
     )
 
@@ -240,7 +229,7 @@ def _mos_core(
     yMet2 = max(yMet2, ydiff_end + diffoffset)
 
     # Source Metal1
-    _add_rect(
+    add_rect(
         c,
         layer_metal1,
         xcont_beg - cont_metall_over,
@@ -250,7 +239,7 @@ def _mos_core(
     )
 
     # Source contacts
-    _place_contacts(
+    place_contacts(
         c,
         layer_cont,
         xcont_beg,
@@ -268,7 +257,7 @@ def _mos_core(
     pin_layer_poly = layer_gatpoly_pin
 
     # Source pin marker
-    _add_rect(
+    add_rect(
         c,
         pin_layer_m1,
         xcont_beg - cont_metall_over,
@@ -283,7 +272,7 @@ def _mos_core(
     port_height = yMet2 - yMet1
 
     # Source diffusion (Activ)
-    _add_rect(
+    add_rect(
         c,
         layer_activ,
         xcont_beg - cont_Activ_overRec,
@@ -303,7 +292,7 @@ def _mos_core(
         xpoly_end = xpoly_beg + gate_length
         ypoly_end = ydiff_end + gatpoly_Activ_over
 
-        _add_rect(
+        add_rect(
             c,
             layer_gatpoly,
             xpoly_beg,
@@ -313,7 +302,7 @@ def _mos_core(
         )
 
         # HeatTrans layer (thermal marker)
-        _add_rect(
+        add_rect(
             c,
             layer_heattrans,
             xpoly_beg,
@@ -324,7 +313,7 @@ def _mos_core(
 
         # Gate pin (first finger only, matching onep(i) check)
         if i == 1:
-            _add_rect(
+            add_rect(
                 c,
                 pin_layer_poly,
                 xpoly_beg,
@@ -343,7 +332,7 @@ def _mos_core(
         xcont_end = xcont_beg + cont_size
 
         # Metal1 for this S/D column
-        _add_rect(
+        add_rect(
             c,
             layer_metal1,
             xcont_beg - cont_metall_over,
@@ -353,7 +342,7 @@ def _mos_core(
         )
 
         # Contacts for this S/D column
-        _place_contacts(
+        place_contacts(
             c,
             layer_cont,
             xcont_beg,
@@ -368,7 +357,7 @@ def _mos_core(
 
         # Drain pin (first finger only)
         if i == 1:
-            _add_rect(
+            add_rect(
                 c,
                 pin_layer_m1,
                 xcont_beg - cont_metall_over,
@@ -380,7 +369,7 @@ def _mos_core(
             drain_y = src_y
 
         # Drain/source diffusion (Activ)
-        _add_rect(
+        add_rect(
             c,
             layer_activ,
             xcont_beg - cont_Activ_overRec,
@@ -393,7 +382,7 @@ def _mos_core(
     # Spanning diffusion rectangle
     # -----------------------------------------------------------------------
     xdiff_end = xcont_end + cont_Activ_overRec
-    _add_rect(
+    add_rect(
         c,
         layer_activ,
         xdiff_beg,
@@ -407,7 +396,7 @@ def _mos_core(
     # -----------------------------------------------------------------------
     if is_pmos:
         # pSD layer
-        _add_rect(
+        add_rect(
             c,
             layer_psd,
             xdiff_beg - psd_pActiv_over,
@@ -419,8 +408,8 @@ def _mos_core(
         # NWell layer with minimum-width offset
         # PyCell uses self.grid = tech.getGridResolution() which is 0.0 for SG13
         _grid_res = 0.0  # tech.getGridResolution()
-        nwell_offset = max(0, _grid_fix((contActMin - w) / 2 + 0.5 * _grid_res))
-        _add_rect(
+        nwell_offset = max(0, GridFix((contActMin - w) / 2 + 0.5 * _grid_res))
+        add_rect(
             c,
             layer_nwell,
             xdiff_beg - nwell_pActiv_over,
@@ -440,7 +429,7 @@ def _mos_core(
             y1 = ydiff_beg - gatpoly_Activ_over - thGateOxGat
             y2 = ydiff_end + gatpoly_Activ_over + thGateOxGat
 
-            nwell_offset_tgo = max(0, _grid_fix((contActMin - w) / 2 + 0.5 * _grid_res))
+            nwell_offset_tgo = max(0, GridFix((contActMin - w) / 2 + 0.5 * _grid_res))
             if nwell_pActiv_over > thGateOxAct:
                 x1 = xdiff_beg - nwell_pActiv_over
                 x2 = xdiff_end + nwell_pActiv_over
@@ -450,10 +439,10 @@ def _mos_core(
                 y1 = ydiff_beg - nwell_pActiv_over + diffoffset - nwell_offset_tgo
                 y2 = ydiff_end + nwell_pActiv_over + diffoffset + nwell_offset_tgo
 
-            _add_rect(c, layer_thickgateox, x1, y1, x2, y2)
+            add_rect(c, layer_thickgateox, x1, y1, x2, y2)
         else:
             # nmosHV: standard TGO enclosure
-            _add_rect(
+            add_rect(
                 c,
                 layer_thickgateox,
                 xdiff_beg - thGateOxAct,
@@ -469,7 +458,7 @@ def _mos_core(
     c.add_port(
         name="S",
         center=(src_x, src_y),
-        width=_even_dbu(port_height),
+        width=even_dbu(port_height),
         orientation=180,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -477,7 +466,7 @@ def _mos_core(
     c.add_port(
         name="D",
         center=(drain_x, drain_y),
-        width=_even_dbu(port_height),
+        width=even_dbu(port_height),
         orientation=0,
         layer=layer_metal1_pin,
         port_type="electrical",
@@ -485,7 +474,7 @@ def _mos_core(
     c.add_port(
         name="G",
         center=(gate_x, gate_y),
-        width=_even_dbu(gate_height),
+        width=even_dbu(gate_height),
         orientation=270,
         layer=layer_gatpoly_pin,
         port_type="electrical",
@@ -504,51 +493,14 @@ def nmos_schematic(
     nf: int = 1,
     m: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "nmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_lv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_lv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "ng": "nf",
-                "m": "m",
-            },
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="sg13_lv_nmos",
+        library="cornerMOSlv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="nmos",
+    )
 
 
 @gf.cell(schematic_function=nmos_schematic, tags=["IHP", "mos", "lv"])
@@ -590,7 +542,7 @@ def nmos(
             f"nmos width={width} out of range [{TECH.nmos_min_width}, {TECH.nmos_max_width}]"
         )
 
-    c = _mos_core(width, length, nf, is_pmos=False, is_hv=False)
+    c = mos_core(width, length, nf, is_pmos=False, is_hv=False)
     return c
 
 
@@ -600,41 +552,14 @@ def pmos_schematic(
     nf: int = 1,
     m: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "pmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_lv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_lv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOSlv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="sg13_lv_pmos",
+        library="cornerMOSlv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="pmos",
+    )
 
 
 @gf.cell(schematic_function=pmos_schematic, tags=["IHP", "mos", "lv"])
@@ -676,7 +601,7 @@ def pmos(
     if nf < 1 or nf > TECH.pmos_max_nf:
         raise ValueError(f"pmos nf={nf} out of range [1, {TECH.pmos_max_nf}]")
 
-    c = _mos_core(width, length, nf, is_pmos=True, is_hv=False)
+    c = mos_core(width, length, nf, is_pmos=True, is_hv=False)
     return c
 
 
@@ -686,41 +611,14 @@ def nmos_hv_schematic(
     nf: int = 1,
     m: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "nmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_hv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_hv_nmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="sg13_hv_nmos",
+        library="cornerMOShv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="nmos",
+    )
 
 
 @gf.cell(schematic_function=nmos_hv_schematic, tags=["IHP", "mos", "hv"])
@@ -762,7 +660,7 @@ def nmos_hv(
     if nf < 1 or nf > TECH.nmos_hv_max_nf:
         raise ValueError(f"nmos_hv nf={nf} out of range [1, {TECH.nmos_hv_max_nf}]")
 
-    c = _mos_core(width, length, nf, is_pmos=False, is_hv=True)
+    c = mos_core(width, length, nf, is_pmos=False, is_hv=True)
     return c
 
 
@@ -772,41 +670,14 @@ def pmos_hv_schematic(
     nf: int = 1,
     m: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "pmos"
-    s.info["ports"] = [
-        {"name": "D", "side": "top", "type": "electric"},
-        {"name": "S", "side": "bottom", "type": "electric"},
-        {"name": "G", "side": "left", "type": "electric"},
-        {"name": "B", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "sg13_hv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "sg13_hv_pmos",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerMOShv.lib",
-            "sections": ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
-            "port_order": ["D", "G", "S", "B"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
-        },
-    ]
-    s.create_port(name="D", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="G", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="S", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="B", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="sg13_hv_pmos",
+        library="cornerMOShv.lib",
+        ports={"D": "top", "G": "left", "S": "bottom", "B": "right"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "ng": "nf", "m": "m"},
+        sections=["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"],
+        symbol="pmos",
+    )
 
 
 @gf.cell(schematic_function=pmos_hv_schematic, tags=["IHP", "mos", "hv"])
@@ -848,5 +719,5 @@ def pmos_hv(
     if nf < 1 or nf > TECH.pmos_hv_max_nf:
         raise ValueError(f"pmos_hv nf={nf} out of range [1, {TECH.pmos_hv_max_nf}]")
 
-    c = _mos_core(width, length, nf, is_pmos=True, is_hv=True)
+    c = mos_core(width, length, nf, is_pmos=True, is_hv=True)
     return c

@@ -17,6 +17,7 @@ import importlib
 import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import gdsfactory as gf
@@ -24,7 +25,14 @@ import gflvs
 import shapely
 from shapely.geometry import Point, Polygon
 
-__all__ = ["Nets", "Terminal", "extract_nets", "nets_for_ports"]
+__all__ = [
+    "Nets",
+    "Terminal",
+    "drawing_layer",
+    "extract_nets",
+    "flavour_package",
+    "layer_name",
+]
 
 # a port this close (µm) to a net's polygons lands on it: ports sit on polygon edges
 PORT_TOLERANCE_UM = 1e-3
@@ -49,6 +57,37 @@ class Nets:
     terminals: dict[str, Terminal]
 
 
+def flavour_package(flavour: str) -> ModuleType:
+    """The PDK package ``ihp.<flavour>`` (``"sg13g2"`` or ``"sg13cmos5l"``)."""
+    return importlib.import_module(f"ihp.{flavour}")
+
+
+def layer_name(layer_info, flavour: str) -> str:
+    """The ``ihp.<flavour>.LAYER`` name of *layer_info* (a port's ``layer_info``).
+
+    Raises:
+        ValueError: *layer_info* is not in ``ihp.<flavour>.LAYER``.
+    """
+    key = (layer_info.layer, layer_info.datatype)
+    name = next(
+        (
+            x.name
+            for x in flavour_package(flavour).LAYER
+            if (int(x.layer), int(x.datatype)) == key
+        ),
+        None,
+    )
+    if name is None:
+        raise ValueError(f"layer {key} is not in ihp.{flavour}.LAYER")
+    return name
+
+
+def drawing_layer(layer_info, flavour: str) -> str:
+    """The drawing layer a port on *layer_info* lands on: ``Metal1pin`` -> ``Metal1drawing``."""
+    name = layer_name(layer_info, flavour)
+    return name.removesuffix("pin") + "drawing" if name.endswith("pin") else name
+
+
 def extract_nets(component: gf.Component, flavour: str) -> Nets:
     """The nets of *component* under the gflvs rules of *flavour* (``"sg13g2"`` or ``"sg13cmos5l"``).
 
@@ -65,7 +104,7 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
     Raises:
         ValueError: *flavour*'s PDK is not the active PDK.
     """
-    package = importlib.import_module(f"ihp.{flavour}")
+    package = flavour_package(flavour)
     active = gf.get_active_pdk().name
     if active != package.PDK.name:
         raise ValueError(
@@ -82,9 +121,7 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
     flat.add_ports(reference.ports)
     flat.flatten()
     for port in flat.ports:
-        if name_by_key[(port.layer_info.layer, port.layer_info.datatype)].endswith(
-            "pin"
-        ):
+        if layer_name(port.layer_info, flavour).endswith("pin"):
             x, y = port.center
             h = PIN_HALF_WIDTH_UM
             flat.add_polygon(
@@ -120,10 +157,7 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
 
     terminals = {}
     for port in flat.ports:
-        layer = name_by_key[(port.layer_info.layer, port.layer_info.datatype)]
-        layer = (
-            layer.removesuffix("pin") + "drawing" if layer.endswith("pin") else layer
-        )
+        layer = drawing_layer(port.layer_info, flavour)
         center = Point(port.center)
         net = next(
             (
@@ -136,11 +170,3 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
         if net is not None:
             terminals[port.name] = Terminal(net, layer, tuple(port.center))
     return Nets(nets, terminals)
-
-
-def nets_for_ports(component: gf.Component, flavour: str) -> dict[str, str]:
-    """Port name -> the extracted net it lands on (see :func:`extract_nets`; ports on no net are left out)."""
-    return {
-        port: terminal.net
-        for port, terminal in extract_nets(component, flavour).terminals.items()
-    }

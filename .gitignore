@@ -1,5 +1,6 @@
 ihp-klayout/
 docs/cells.md
+docs/cells_sg13cmos5l.md
 docs/layer_stack.md
 docs/cells_fixed.md
 docs/cells2_reference.md
@@ -8,6 +9,8 @@ docs/index.md
 docs/palace_demo_cpw.md
 docs/palace_demo_microstrip.md
 docs/examples/
+docs/notebooks/*.md
+docs/notebooks/*_files/
 *.glb
 
 # Simulation outputs
@@ -195,3 +198,5 @@ cython_debug/
 
 # OSDI built by `make osdi`
 ihp/*/models/vacask/osdi/
+docs/kwasm/
+docs/palace_demo_*_files/

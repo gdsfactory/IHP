@@ -7,19 +7,11 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.tech import TECH as _TECH
-
-_XS = "metal1_routing"
-
-
-def fix(value):
-    if type(value) is float:
-        return int(math.floor(value))
-    else:
-        return value
+from ihp.sg13g2.cells.geometry import GridFix, add_box, schematic_for_device
+from ihp.sg13g2.tech import TECH
 
 
-def _snap_width_to_grid(width_um: float) -> float:
+def snap_width_to_grid(width_um: float) -> float:
     """Snap port width to the nearest multiple of 0.002 um (2 DBU = 0.002 um).
 
     Args:
@@ -48,50 +40,18 @@ def npn13G2_schematic(
     CMetY1: float = 0,
     CMetY2: float = 0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "npn13G2",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "Nx": "Nx",
-                "Ny": "Ny",
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
+    return schematic_for_device(
+        model="npn13G2",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom", "BN": "top"},
+        params={
+            "Nx": "Nx",
+            "Ny": "Ny",
+            "we": "emitter_width * 1e-6",
+            "le": "emitter_length * 1e-6",
         },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "npn13G2",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "Nx": "Nx",
-                "Ny": "Ny",
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+    )
 
 
 @gf.cell(schematic_function=npn13G2_schematic, tags=["IHP", "bjt", "npn"])
@@ -134,9 +94,9 @@ def npn13G2(
         ValueError: If finger count is outside allowed range.
     """
     total_nx = Nx * Ny
-    if total_nx < _TECH.npn_min_nx or total_nx > _TECH.npn_max_nx:
+    if total_nx < TECH.npn_min_nx or total_nx > TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2 Nx*Ny={total_nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2 Nx*Ny={total_nx} out of range [{TECH.npn_min_nx}, {TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
@@ -212,60 +172,39 @@ def npn13G2(
                 + 0.2
                 - via1_size
             )
-            c.add_polygon(
-                gf.kdb.DPolygon(
-                    gf.kdb.DBox(left, bottom, left + via1_size, bottom + via1_size)
-                ),
-                layer=layer_via1,
-            )
+            add_box(c, layer_via1, left, bottom, left + via1_size, bottom + via1_size)
 
             left = (stepX * pcIndexX) + 0.11
             # Via on the right side
-            c.add_polygon(
-                gf.kdb.DPolygon(
-                    gf.kdb.DBox(left, bottom, left + via1_size, bottom + via1_size)
-                ),
-                layer=layer_via1,
-            )
+            add_box(c, layer_via1, left, bottom, left + via1_size, bottom + via1_size)
 
         # Emitter metal
         left = (stepX * pcIndexX) - 0.35
         bottom = -(0.335 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
         right = stepX * pcIndexX + 0.35
         top = -(-0.32 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1
-        )
+        add_box(c, layer_metal1, left, bottom, right, top)
         # Cont layer
         left = stepX * pcIndexX - 0.79 - le / 2
         top = -(-0.76 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
         right = stepX * pcIndexX + 0.79 + le / 2
         bottom = -(-0.6 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_cont
-        )
+        add_box(c, layer_cont, left, bottom, right, top)
 
         left = stepX * pcIndexX - 0.76
         top = -(0.61 + we / 2 - leoffset - bipwinyoffset - empolyyoffset)
         right = stepX * pcIndexX + 0.76
         bottom = -(0.77 + we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_cont
-        )
+        add_box(c, layer_cont, left, bottom, right, top)
 
         # EmWind
         left = stepX * pcIndexX - le / 2
         top = we / 2 + leoffset
         right = stepX * pcIndexX + le / 2
         bottom = -we / 2 - leoffset
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_emwind
-        )
-        c.add_polygon(
-            gf.kdb.DPolygon(
-                gf.kdb.DBox(left - 0.05, bottom - 0.05, right + 0.05, top + 0.05)
-            ),
-            layer=layer_heattrans,
+        add_box(c, layer_emwind, left, bottom, right, top)
+        add_box(
+            c, layer_heattrans, left - 0.05, bottom - 0.05, right + 0.05, top + 0.05
         )
 
         # Activmask
@@ -307,9 +246,7 @@ def npn13G2(
             + STIoffset
         )
         bottom = -(-0.89 - we / 2 + 0.36 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_activ
-        )
+        add_box(c, layer_activ, left, bottom, right, top)
 
         c.add_polygon(
             [
@@ -440,27 +377,21 @@ def npn13G2(
         top = CMetY1
         right = stretchX + 0.89 + le / 2
         bottom = CMetY2
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1
-        )
+        add_box(c, layer_metal1, left, bottom, right, top)
 
         # Base metal
         left = -0.94 - le / 2
         bottom = -(0.81 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
         right = stretchX + 0.94 + le / 2
         top = -(0.57 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1
-        )
+        add_box(c, layer_metal1, left, bottom, right, top)
 
         # Metal2
         left = -0.89 - le / 2
         bottom = -(0.335 + we / 2 + leoffset + bipwinyoffset + empolyyoffset)
         right = stretchX + 0.89 + le / 2
         top = -(-0.32 - we / 2 - leoffset - bipwinyoffset - empolyyoffset)
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal2
-        )
+        add_box(c, layer_metal2, left, bottom, right, top)
 
         c.add_label(
             text=text,
@@ -622,10 +553,7 @@ def npn13G2(
         bottom = 0.57 + we / 2 - leoffset - bipwinyoffset - empolyyoffset
         right = stretchX + 0.89 + le / 2
         top = 1.01 + we / 2 - leoffset - bipwinyoffset - empolyyoffset
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)),
-            layer=layer_metal1_pin,
-        )
+        add_box(c, layer_metal1_pin, left, bottom, right, top)
         c.add_label(
             text="C",
             layer=layer_text,
@@ -639,10 +567,7 @@ def npn13G2(
         bottom = 0.56 + we / 2 + leoffset + bipwinyoffset + empolyyoffset
         right = stretchX + 0.89 + le / 2
         top = 0.8 + we / 2 + leoffset + bipwinyoffset + empolyyoffset
-        c.add_polygon(
-            gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)),
-            layer=layer_metal1_pin,
-        )
+        add_box(c, layer_metal1_pin, left, bottom, right, top)
         c.add_label(
             text="C",
             layer=layer_text,
@@ -655,7 +580,7 @@ def npn13G2(
     c.add_port(
         "C",
         center=(0.5 * (left + right), 0.5 * (top + bottom)),
-        width=_snap_width_to_grid(top - bottom),
+        width=snap_width_to_grid(top - bottom),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -665,9 +590,7 @@ def npn13G2(
     bottom = -0.81 - we / 2 - leoffset - bipwinyoffset - empolyyoffset
     right = stretchX + 0.94 + le / 2
     top = -0.57 - we / 2 - leoffset - bipwinyoffset - empolyyoffset
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal1_pin
-    )
+    add_box(c, layer_metal1_pin, left, bottom, right, top)
     c.add_label(
         text="B",
         layer=layer_text,
@@ -681,7 +604,7 @@ def npn13G2(
     c.add_port(
         "B",
         center=(0.5 * (left + right), 0.5 * (top + bottom)),
-        width=_snap_width_to_grid(top - bottom),
+        width=snap_width_to_grid(top - bottom),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -691,9 +614,7 @@ def npn13G2(
     bottom = -0.335 - we / 2 - leoffset - bipwinyoffset - empolyyoffset
     right = stretchX + 0.71 + le / 2
     top = 0.32 + we / 2 + leoffset + bipwinyoffset + empolyyoffset
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(left, bottom, right, top)), layer=layer_metal2_pin
-    )
+    add_box(c, layer_metal2_pin, left, bottom, right, top)
     c.add_label(
         text="E",
         layer=layer_text,
@@ -710,7 +631,7 @@ def npn13G2(
     c.add_port(
         "E",
         center=(0.5 * (left + right), 0.5 * (top + bottom)),
-        width=_snap_width_to_grid(top - bottom),
+        width=snap_width_to_grid(top - bottom),
         layer=layer_metal2_pin,
         orientation=180.0,
         port_type="electrical",
@@ -726,46 +647,13 @@ def npn13G2L_schematic(
     emitter_width: float = 0.07,
     Nx: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "npn13G2l",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "npn13G2l",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+    return schematic_for_device(
+        model="npn13G2l",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom", "BN": "top"},
+        params={"we": "emitter_width * 1e-6", "le": "emitter_length * 1e-6"},
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+    )
 
 
 @gf.cell(schematic_function=npn13G2L_schematic, tags=["IHP", "bjt", "npn"])
@@ -790,9 +678,9 @@ def npn13G2L(
     Raises:
         ValueError: If finger count is outside allowed range.
     """
-    if Nx < _TECH.npn_min_nx or Nx > _TECH.npn_max_nx:
+    if Nx < TECH.npn_min_nx or Nx > TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2L Nx={Nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2L Nx={Nx} out of range [{TECH.npn_min_nx}, {TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
@@ -966,7 +854,7 @@ def npn13G2L(
         column_pitch=column_pitch,
     ).move((4.96, 2.95))
 
-    cont_cnt = fix((le + 0.21) / (0.16 + 0.18))
+    cont_cnt = math.floor((le + 0.21) / (0.16 + 0.18))
 
     for i in range(int(cont_cnt + 1)):
         c.add_ref(
@@ -1155,10 +1043,7 @@ def npn13G2L(
     ).move((emWindOrigin_x - Col_Metal1_distance - Col_Metal1_width, 2.9))
 
     # Draw Guard Ring
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(0.9, 0.9, 6.9 + (Nx - 1) * 2.8, 5.3 + le)),
-        layer=layer_trans,
-    )
+    add_box(c, layer_trans, 0.9, 0.9, 6.9 + (Nx - 1) * 2.8, 5.3 + le)
 
     outer = c << gf.components.rectangle(
         size=(
@@ -1261,7 +1146,7 @@ def npn13G2L(
             0.5 * (collector_pin_xmin + collector_pin_xmax),
             0.5 * (collector_pin_ymin + collector_pin_ymax),
         ),
-        width=_snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
+        width=snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1283,7 +1168,7 @@ def npn13G2L(
             0.5 * (base_pin_xmin + base_pin_xmax),
             0.5 * (base_pin_ymin + base_pin_ymax),
         ),
-        width=_snap_width_to_grid(base_pin_ymax - base_pin_ymin),
+        width=snap_width_to_grid(base_pin_ymax - base_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1304,7 +1189,7 @@ def npn13G2L(
             0.5 * (emitter_pin_xmin + emitter_pin_xmax),
             0.5 * (emitter_pin_ymin + emitter_pin_ymax),
         ),
-        width=_snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
+        width=snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
         layer=layer_metal2_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1328,46 +1213,13 @@ def npn13G2V_schematic(
     emitter_width: float = 0.12,
     Nx: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "top", "type": "electric"},
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "npn13G2v",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "npn13G2v",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E", "BN"],
-            "params": {
-                "we": "emitter_width * 1e-6",
-                "le": "emitter_length * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=1, orientation=90)
-    return s
+    return schematic_for_device(
+        model="npn13G2v",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom", "BN": "top"},
+        params={"we": "emitter_width * 1e-6", "le": "emitter_length * 1e-6"},
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+    )
 
 
 @gf.cell(schematic_function=npn13G2V_schematic, tags=["IHP", "bjt", "npn"])
@@ -1392,9 +1244,9 @@ def npn13G2V(
     Raises:
         ValueError: If finger count is outside allowed range.
     """
-    if Nx < _TECH.npn_min_nx or Nx > _TECH.npn_max_nx:
+    if Nx < TECH.npn_min_nx or Nx > TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2V Nx={Nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2V Nx={Nx} out of range [{TECH.npn_min_nx}, {TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
@@ -1428,9 +1280,9 @@ def npn13G2V(
     Emi_Metal1_enc_vert = 0.28
     Emi_Metal1_enc_hori = 0.07
 
-    Via1Width = _TECH.via1_size_rf
-    Via1Space = _TECH.via1_spacing_narrow
-    m1EncVia1 = _TECH.via1_enc
+    Via1Width = TECH.via1_size_rf
+    Via1Space = TECH.via1_spacing_narrow
+    m1EncVia1 = TECH.via1_enc
 
     column_pitch = 2.34
 
@@ -1529,7 +1381,7 @@ def npn13G2V(
     ).move((3.775, 2.87))
 
     # Draw contacts
-    cont_cnt = int(fix((le + 0.21) / (0.16 + 0.18)))
+    cont_cnt = int(math.floor((le + 0.21) / (0.16 + 0.18)))
 
     c.add_ref(
         gf.components.rectangle(
@@ -1761,10 +1613,7 @@ def npn13G2V(
     ).move((emWindOrigin_x - Col_Metal1_distance - Col_Metal1_width, 2.82))
 
     # Draw Guard Ring
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(0.9, 0.9, 6.84 + (Nx - 1) * 2.34, 5.3 + le)),
-        layer=layer_trans,
-    )
+    add_box(c, layer_trans, 0.9, 0.9, 6.84 + (Nx - 1) * 2.34, 5.3 + le)
 
     outer = c << gf.components.rectangle(
         size=(
@@ -1867,7 +1716,7 @@ def npn13G2V(
             0.5 * (collector_pin_xmin + collector_pin_xmax),
             0.5 * (collector_pin_ymin + collector_pin_ymax),
         ),
-        width=_snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
+        width=snap_width_to_grid(collector_pin_ymax - collector_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1889,7 +1738,7 @@ def npn13G2V(
             0.5 * (base_pin_xmin + base_pin_xmax),
             0.5 * (base_pin_ymin + base_pin_ymax),
         ),
-        width=_snap_width_to_grid(base_pin_ymax - base_pin_ymin),
+        width=snap_width_to_grid(base_pin_ymax - base_pin_ymin),
         layer=layer_metal1_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1910,7 +1759,7 @@ def npn13G2V(
             0.5 * (emitter_pin_xmin + emitter_pin_xmax),
             0.5 * (emitter_pin_ymin + emitter_pin_ymax),
         ),
-        width=_snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
+        width=snap_width_to_grid(emitter_pin_ymax - emitter_pin_ymin),
         layer=layer_metal2_pin,
         orientation=180.0,
         port_type="electrical",
@@ -1927,13 +1776,6 @@ def npn13G2V(
     add_electrical_pins(c, port_pin_mapping={"C": ["C"], "B": ["B"], "E": ["E"]})
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c
-
-
-def tog(x: float) -> float:
-    SG13_GRID = 0.005
-    SG13_EPSILON = 0.001
-    SG13_IGRID = 1.0 / SG13_GRID
-    return fix(x * SG13_IGRID + SG13_EPSILON) * SG13_GRID
 
 
 def contactArray(
@@ -1975,7 +1817,7 @@ def contactArray(
             Distance between first column from left edge, last column from right edge, first (bottom) row and bottom edge, and last (top) row and top edge.
 
     """
-    eps = _TECH.epsilon
+    eps = TECH.epsilon
 
     nx = math.floor((length - ox * 2 + ds) / (ws + ds) + eps)
 
@@ -2013,7 +1855,7 @@ def contactArray(
                 size=(ws, ws),
                 layer=contactLayer,
             )
-            contact_ref.move((tog(x) + xl, tog(y) + yl))
+            contact_ref.move((GridFix(x) + xl, GridFix(y) + yl))
 
             y = y + ws + dsy
 
@@ -2021,39 +1863,14 @@ def contactArray(
 
 
 def pnpMPA_schematic(length: float = 2, width: float = 0.7) -> DSchematic:
-    s = DSchematic()
-    s.info["symbol"] = "pnp"
-    s.info["ports"] = [
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "pnpMPA",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E"],
-            "params": {},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "pnpMPA",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerHBT.lib",
-            "sections": ["hbt_typ", "hbt_bcs", "hbt_wcs"],
-            "port_order": ["C", "B", "E"],
-            "params": {},
-        },
-    ]
-    s.create_port(name="C", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="pnpMPA",
+        library="cornerHBT.lib",
+        ports={"C": "right", "B": "left", "E": "bottom"},
+        params={},
+        sections=["hbt_typ", "hbt_bcs", "hbt_wcs"],
+        symbol="pnp",
+    )
 
 
 @gf.cell(schematic_function=pnpMPA_schematic, tags=["IHP", "bjt", "pnp"])
@@ -2073,29 +1890,29 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     Raises:
         ValueError: If width or length is outside allowed range.
     """
-    if width < _TECH.pnp_min_width or width > _TECH.pnp_max_width:
+    if width < TECH.pnp_min_width or width > TECH.pnp_max_width:
         raise ValueError(
-            f"pnpMPA width={width} out of range [{_TECH.pnp_min_width}, {_TECH.pnp_max_width}]"
+            f"pnpMPA width={width} out of range [{TECH.pnp_min_width}, {TECH.pnp_max_width}]"
         )
-    if length < _TECH.pnp_min_length or length > _TECH.pnp_max_length:
+    if length < TECH.pnp_min_length or length > TECH.pnp_max_length:
         raise ValueError(
-            f"pnpMPA length={length} out of range [{_TECH.pnp_min_length}, {_TECH.pnp_max_length}]"
+            f"pnpMPA length={length} out of range [{TECH.pnp_min_length}, {TECH.pnp_max_length}]"
         )
 
     c = gf.Component()
 
-    SG13_GRID = _TECH.grid
+    SG13_GRID = TECH.grid
     SG13_IGRID = 1.0 / SG13_GRID
-    epsilon = _TECH.epsilon
+    epsilon = TECH.epsilon
 
-    hact = (fix(length * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
-    wact = (fix(width * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
+    hact = (math.floor(length * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
+    wact = (math.floor(width * SG13_IGRID + epsilon) * SG13_GRID) * 0.5
 
-    Cnt_a = _TECH.cont_size
-    Cnt_b = _TECH.cont_spacing
-    Cnt_b1 = _TECH.cont_b1
-    M1_c1 = _TECH.m1_endcap
-    pSD_c = _TECH.psd_activ_over
+    Cnt_a = TECH.cont_size
+    Cnt_b = TECH.cont_spacing
+    Cnt_b1 = TECH.cont_b1
+    M1_c1 = TECH.m1_endcap
+    pSD_c = TECH.psd_activ_over
 
     w1m1 = wact - 0.02
     h1m1 = hact - 0.02
@@ -2129,9 +1946,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     nBuLayer: LayerSpec = "nBuLaydrawing"  # 32
     textLayer: LayerSpec = "TEXTdrawing"  # 63
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-wact, -hact, wact, hact)), layer=activLayer
-    )
+    add_box(c, activLayer, -wact, -hact, wact, hact)
 
     # Labels
     c.add_label(
@@ -2147,9 +1962,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
 
     c.add_label(text="pnpMPA", layer=textLayer, position=(0, -(hnwell + h2psd) / 2))
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-wpsd, -hpsd, wpsd, hpsd)), layer=pSdLayer
-    )
+    add_box(c, pSdLayer, -wpsd, -hpsd, wpsd, hpsd)
 
     _xl = -w1m1
     _xh = w1m1
@@ -2257,13 +2070,9 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
         ds=_ds,
     )
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-wbulay, -hbulay, wbulay, hbulay)), layer=nBuLayer
-    )
+    add_box(c, nBuLayer, -wbulay, -hbulay, wbulay, hbulay)
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-wnwell, -hnwell, wnwell, hnwell)), layer=nwellLayer
-    )
+    add_box(c, nwellLayer, -wnwell, -hnwell, wnwell, hnwell)
 
     # Ring
     ref1 = c << gf.components.rectangle(size=(2 * w2psd, 2 * h2psd), layer=pSdLayer)
@@ -2470,24 +2279,17 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
 
             c.add_label(text="TIE", layer=textLayer, position=(w3act + d3act / 2, 0))
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-w1m1, -h1m1, w1m1, h1m1)), layer=metal1_pin_Layer
-    )
+    add_box(c, metal1_pin_Layer, -w1m1, -h1m1, w1m1, h1m1)
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-w1m1, -h1m1, w1m1, h1m1)), layer=metal1Layer
-    )
+    add_box(c, metal1Layer, -w1m1, -h1m1, w1m1, h1m1)
 
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-w2m1 - dw2m1, -h2m1, -w2m1, h2m1)),
-        layer=metal1_pin_Layer,
-    )
+    add_box(c, metal1_pin_Layer, -w2m1 - dw2m1, -h2m1, -w2m1, h2m1)
 
     if idtie != 0:
         c.add_port(
             "TIE",
             center=(0.5 * (idtie_xmin + idtie_xmax), 0.5 * (idtie_ymin + idtie_ymax)),
-            width=_snap_width_to_grid(idtie_ymax - idtie_ymin),
+            width=snap_width_to_grid(idtie_ymax - idtie_ymin),
             layer=metal1_pin_Layer,
             orientation=180.0,
             port_type="electrical",
@@ -2496,7 +2298,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     c.add_port(
         "PLUS",
         center=(0, 0),
-        width=_snap_width_to_grid(2 * w1m1),
+        width=snap_width_to_grid(2 * w1m1),
         layer=metal1_pin_Layer,
         orientation=270.0,
         port_type="electrical",
@@ -2505,7 +2307,7 @@ def pnpMPA(length: float = 2, width: float = 0.7) -> gf.Component:
     c.add_port(
         "MINUS",
         center=(-w2m1 - dw2m1 / 2, 0),
-        width=_snap_width_to_grid(dw2m1),
+        width=snap_width_to_grid(dw2m1),
         layer=metal1_pin_Layer,
         orientation=270.0,
         port_type="electrical",

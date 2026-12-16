@@ -2,7 +2,7 @@
 the shipped models actually compile + solve via ``vacask-bin``.
 
 These tests are independent of the Mosaic netlister selector (which has a bug
-that drops ``language="spectre"`` entries -- see ``test_vacask_op.py``). They
+that drops ``language="spectre"`` entries). They
 verify the per-cell dual NgSpice/VACASK entries, the generated common file, the
 absence of committed ``.osdi``, and -- end to end -- that a converted ``.lib``
 drives an operating-point solve with the Verilog-A sources compiled on the fly.
@@ -138,7 +138,7 @@ def test_no_committed_osdi_under_vacask() -> None:
     assert not [f for f in tracked if f.endswith(".osdi")]
 
 
-def _working_openvaf() -> str | None:
+def working_openvaf() -> str | None:
     """Return a path to an openvaf-r that actually runs, or None.
 
     Prefers ``$SIM_OPENVAF``, then vacask-bin's bundled compiler, then any
@@ -179,7 +179,7 @@ def test_converted_lib_compiles_and_solves_via_vacask(flavour: str) -> None:
     corner = vacask_dir(flavour) / "cornerRES.lib"
     assert corner.is_file()
 
-    _run_vacask_op(
+    run_vacask_op(
         "rsil_op",
         f"""rsil operating point smoke test
 
@@ -202,7 +202,7 @@ def test_several_libs_in_one_deck_solve_via_vacask() -> None:
     """A circuit using several device families includes the common file once
     per lib (and twice through ``cornerCAP``); it must still parse and solve.
     """
-    _run_vacask_op(
+    run_vacask_op(
         "mixed_op",
         f"""mixed libs operating point smoke test
 
@@ -230,14 +230,14 @@ endc
     )
 
 
-def _run_vacask_op(name: str, deck: str) -> None:
+def run_vacask_op(name: str, deck: str) -> None:
     """Run an operating-point deck through vacask-bin and assert it solved."""
     vacask_bin = pytest.importorskip("vacask_bin")
     vacask_cmd = vacask_bin.VACASK_CMD
     if not os.path.exists(vacask_cmd):
         pytest.skip("vacask binary not available")
 
-    openvaf = _working_openvaf()
+    openvaf = working_openvaf()
     if openvaf is None:
         pytest.skip(
             "no working openvaf-r available (bundled vacask-bin compiler cannot "

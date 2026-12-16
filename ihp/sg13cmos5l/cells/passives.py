@@ -13,10 +13,10 @@ from gdsfactory.component import Component
 
 from ihp.sg13cmos5l.derived import sg13cmos5l_cell, sg13cmos5l_schematic, without_layers
 from ihp.sg13g2.cells import passives
-from ihp.sg13g2.cells.antennas import (
+from ihp.sg13g2.cells.geometry import (
     add_device_guard_ring,
     add_guard_ring,
-    add_metal1_port,
+    add_pin_port,
 )
 
 __all__ = [
@@ -118,7 +118,7 @@ def guard_ring(
     """
     c = Component()
     x1, y1, x2, y2 = add_guard_ring(c, guardRingType, width, height, nbulay=False)
-    add_metal1_port(c, "B", x1, y1, x2, y2)
+    add_pin_port(c, "B", x1, y1, x2, y2)
     c.info["type"] = f"{guardRingType}-guard-ring"
     return c
 

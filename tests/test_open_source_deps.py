@@ -37,6 +37,7 @@ def test_pyproject_deps() -> None:
     assert not any("gdsfactoryplus" in r.lower() for r in dev)
     assert "gsim" not in names(dev)
     assert data["tool"]["gdsfactoryplus"]["pdk"]["name"] == "ihp"
+    assert "gsim" not in data["tool"]
 
 
 def export_lines(*args: str) -> list[str]:

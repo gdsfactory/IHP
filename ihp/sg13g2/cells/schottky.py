@@ -3,10 +3,29 @@
 import gdsfactory as gf
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
-from ihp.sg13g2.cells.geometry import build_cont, metal_cont
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_pin_port,
+    build_cont,
+    metal_cont,
+    schematic_for_device,
+)
 
-_XS = "metal1_routing"
+# Rule values of the upstream PyCell, named as there (schottky_code.py:84-99,
+# genLayout). The other literals below are upstream's inline offsets
+# (schottky_code.py:107-145), kept as written so the port reads line by line.
+NSDB_OVER_CONT = 0.45  # nsdbOcont
+STEP_X_GAP, STEP_Y_GAP = 2, 1.7  # pcStepX = l + 2, pcStepY = w + 1.7
+PSD_WIDTH = 0.5  # psdWidth
+GATE_OX_OVER_PSD = 0.17  # gateOxOpsd
+NWELL_OVER_CONT = 0.25  # nwellScont
+ACTIV_WIDTH = 0.3  # activWidth
+PSD_OVER_ACTIV = 0.1  # psdOactiv
+CONT_WIDTH, CONT_SPACE = 0.16, 0.18  # contW, contS
+MET_OVER_CONT = 0.14  # metWidth = contW + 0.14
+VIA_WIDTH = 0.19  # viaW
+VIA_SPACE, VIA_SPACE_WIDE, VIA_SPACE_WIDE_FROM = 0.22, 0.29, 1.52  # viaS (w >= 1.52)
 
 
 def schottky_nbl1_schematic(
@@ -15,44 +34,13 @@ def schottky_nbl1_schematic(
     Nx: int = 1,
     Ny: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "PLUS", "side": "top", "type": "electric"},
-        {"name": "MINUS", "side": "bottom", "type": "electric"},
-        {"name": "TIE", "side": "left", "type": "electric"},
-    ]
-    params = {
-        "w": "width * 1e-6",
-        "l": "length * 1e-6",
-        "Nx": "Nx",
-        "Ny": "Ny",
-    }
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "schottky_nbl1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["PLUS", "MINUS", "TIE"],
-            "params": params,
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "schottky_nbl1",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerDIO.lib",
-            "sections": ["dio_tt", "dio_ss", "dio_ff"],
-            "port_order": ["PLUS", "MINUS", "TIE"],
-            "params": params,
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="MINUS", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="TIE", cross_section=_XS, x=-1, y=0, orientation=180)
-    return s
+    return schematic_for_device(
+        model="schottky_nbl1",
+        library="cornerDIO.lib",
+        ports={"PLUS": "top", "MINUS": "bottom", "TIE": "left"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "Nx": "Nx", "Ny": "Ny"},
+        sections=["dio_tt", "dio_ss", "dio_ff"],
+    )
 
 
 @gf.cell(schematic_function=schottky_nbl1_schematic, tags=["IHP", "diode", "schottky"])
@@ -85,13 +73,14 @@ def schottky_nbl1(
             raise ValueError(f"schottky_nbl1 {name}={n} out of range [1, 10]")
     c = gf.Component()
     l, w = length, width  # noqa: E741
-    n = 0.45  # nsdbOcont
-    step_x, step_y = l + 2, w + 1.7
-    psd_w, gox_psd, nw_cont, activ_w, psd_activ = 0.5, 0.17, 0.25, 0.3, 0.1
-    cont_w, cont_s = 0.16, 0.18
-    met_w = cont_w + 0.14
-    via_w = 0.19
-    via_s = 0.22 if w < 1.52 else 0.29
+    n = NSDB_OVER_CONT
+    step_x, step_y = l + STEP_X_GAP, w + STEP_Y_GAP
+    psd_w, gox_psd, nw_cont = PSD_WIDTH, GATE_OX_OVER_PSD, NWELL_OVER_CONT
+    activ_w, psd_activ = ACTIV_WIDTH, PSD_OVER_ACTIV
+    cont_w, cont_s = CONT_WIDTH, CONT_SPACE
+    met_w = cont_w + MET_OVER_CONT
+    via_w = VIA_WIDTH
+    via_s = VIA_SPACE if w < VIA_SPACE_WIDE_FROM else VIA_SPACE_WIDE
     top_y = (Ny - 1) * step_y
     right_x = (Nx - 1) * step_x
 
@@ -208,7 +197,7 @@ def schottky_nbl1(
         n + 0.07 + w + 0.78 + 1.055 + top_y,
     )
     add_box(c, "Metal1drawing", *minus)
-    add_metal1_port(c, "MINUS", *minus)
+    add_pin_port(c, "MINUS", *minus)
 
     tie_lo, tie_hi = -1.98 - psd_activ, 1.62 + psd_activ + 2 * n + w + top_y
     x_left = -1.9 - GridFix(psd_w / 2)
@@ -228,7 +217,7 @@ def schottky_nbl1(
             0.09,
             cont_s,
         )
-    add_metal1_port(
+    add_pin_port(
         c,
         "TIE",
         -1.9 - GridFix((psd_w + met_w) / 2),
@@ -246,7 +235,7 @@ def schottky_nbl1(
     )
     plus = (n - 0.05 - 0.98, n - 1.145 - 1.12, n + 0.05 + l + 0.98 + right_x, n - 1.145)
     add_box(c, "Metal2drawing", *plus)
-    add_metal1_port(c, "PLUS", *plus, layer_metal1_pin="Metal2pin")
+    add_pin_port(c, "PLUS", *plus, pin_layer="Metal2pin")
 
     r = l + 2 * n + 1.9 + right_x  # inner edge of the right tie
     t = 1.62 + 2 * n + w + top_y  # inner edge of the top tie

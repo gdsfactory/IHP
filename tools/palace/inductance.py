@@ -18,36 +18,23 @@ partial inductance of an open wire.
 
 from __future__ import annotations
 
-import importlib
 from pathlib import Path
 
 import gdsfactory as gf
-import gmsh
 import numpy as np
 
-from tools.common.geometry import Model3D, build_model
-from tools.common.nets import Nets, extract_nets
-from tools.palace.config import add_air, add_entity, add_outer_boundary, palace_config
+from tools.common.geometry import build_model
+from tools.common.nets import Nets, extract_nets, flavour_package
+from tools.palace.config import (
+    add_air,
+    add_outer_boundary,
+    add_port_face,
+    palace_config,
+)
 from tools.palace.parse import read_terminal_matrix
 from tools.palace.run import solve
 
-__all__ = ["add_port_face", "inductance"]
-
-
-def add_port_face(
-    model: Model3D, name: str, corners: list[tuple[float, float, float]]
-) -> Model3D:
-    """*model* with the planar polygon *corners* (µm) as a 2D group *name* (see :func:`add_entity`).
-
-    Raises:
-        ValueError: no part of the face lies in the dielectric.
-    """
-    gmsh.model.setCurrent(model.name)
-    occ = gmsh.model.occ
-    points = [occ.addPoint(*corner) for corner in corners]
-    lines = [occ.addLine(a, b) for a, b in zip(points, points[1:] + points[:1])]
-    face = (2, occ.addPlaneSurface([occ.addCurveLoop(lines)]))
-    return add_entity(model, face, name, "port")
+__all__ = ["inductance"]
 
 
 def inductance(
@@ -81,7 +68,7 @@ def inductance(
     config = palace_config(
         model,
         "Magnetostatic",
-        materials=importlib.import_module(f"ihp.{flavour}").MATERIAL_CARDS,
+        materials=flavour_package(flavour).MATERIAL_CARDS,
         terminals={name: (f"port {name}", d) for name, (_, d) in ports.items()},
         mesh="model.msh",
         order=order,

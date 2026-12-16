@@ -26,11 +26,19 @@ import gdsfactory as gf
 import jax.numpy as jnp
 import numpy as np
 from jaxfmm import flex
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from tools.common.nets import Nets
 from tools.fasthenry.export import Network, network
 
-__all__ = ["box_mean_inverse_distance", "dc_currents", "inductance"]
+__all__ = [
+    "box_mean_inverse_distance",
+    "dc_currents",
+    "filaments",
+    "inductance",
+    "partial_inductance",
+]
 
 MU0_OVER_4PI = 1e-7  # H/m
 
@@ -50,16 +58,11 @@ def box_mean_inverse_distance(a: float, b: float, c: float, order: int = 48) -> 
 def dc_currents(net: Network) -> np.ndarray:
     """Segment currents (A, from node a to b), one row per port, for 1 A into each port pair."""
     index = {name: k for k, name in enumerate(net.nodes)}
-    parent = list(range(len(index)))
-
-    def root(k: int) -> int:
-        while parent[k] != k:
-            k = parent[k]
-        return k
-
-    for a, b in net.equivs:
-        parent[root(index[a])] = root(index[b])
-    node = np.array([root(index[name]) for name in net.nodes])
+    pairs = np.array([[index[a], index[b]] for a, b in net.equivs], int).reshape(-1, 2)
+    equiv = coo_matrix(
+        (np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(index),) * 2
+    )
+    node = connected_components(equiv, directed=False)[1]  # merged node per node
     ends = np.array([[node[index[s.a]], node[index[s.b]]] for s in net.segments])
     length = np.array(
         [
@@ -82,27 +85,11 @@ def dc_currents(net: Network) -> np.ndarray:
     return np.array(currents)
 
 
-def inductance(
-    component: gf.Component,
-    flavour: str,
-    *,
-    nets: Nets | None = None,
-    ports: list[tuple[str, str]] | None = None,
-    grid: float = 1.0,
-    nwinc: int = 4,
-    nhinc: int = 2,
-) -> tuple[list[str], np.ndarray]:
-    """(port names, DC loop inductance matrix in H) between the port pairs (see the module docstring).
-
-    *nets*, *ports* and *grid* go to :func:`tools.fasthenry.export.network`.
-    """
-    net = network(component, flavour, nets=nets, ports=ports, grid=grid)
-    currents = dc_currents(net)
-    positions, moments, self_terms = (
-        [],
-        [],
-        [],
-    )  # per element; moments per port: I dl (A µm)
+def filaments(net: Network, nwinc: int = 4, nhinc: int = 2):
+    """The PEEC elements of *net*'s segments, as arrays over elements: segment index, centre (µm), unit
+    direction, length (µm) and self term (mean 1/r of its box, 1/µm). Each segment is cut into *nwinc* x *nhinc*
+    filaments across, each into near-cubic elements along; a filament carries 1/(nwinc*nhinc) of the current."""
+    segment, positions, directions, lengths, self_terms = [], [], [], [], []
     for k, s in enumerate(net.segments):
         start, end = np.array(net.nodes[s.a]), np.array(net.nodes[s.b])
         length = np.linalg.norm(end - start)
@@ -124,14 +111,43 @@ def inductance(
             for j in range(nwinc)
             for m in range(nhinc)
         ]
+        segment += [k] * len(offsets)
         positions += [start + o for o in offsets]
-        share = currents[:, k] * dl / (nwinc * nhinc)
-        moments += [np.outer(share, along)] * len(offsets)
+        directions += [along] * len(offsets)
+        lengths += [dl] * len(offsets)
         self_terms += [
             box_mean_inverse_distance(round(dl, 9), round(dw, 9), round(dh, 9))
         ] * len(offsets)
-    moments = np.stack(moments, axis=1)  # (ports, elements, 3)
-    fmm = flex.compile_evaluator(flex.setup(jnp.asarray(np.array(positions))))
+    return (
+        np.array(segment),
+        np.array(positions),
+        np.array(directions),
+        np.array(lengths),
+        np.array(self_terms),
+    )
+
+
+def inductance(
+    component: gf.Component,
+    flavour: str,
+    *,
+    nets: Nets | None = None,
+    ports: list[tuple[str, str]] | None = None,
+    grid: float = 1.0,
+    nwinc: int = 4,
+    nhinc: int = 2,
+) -> tuple[list[str], np.ndarray]:
+    """(port names, DC loop inductance matrix in H) between the port pairs (see the module docstring).
+
+    *nets*, *ports* and *grid* go to :func:`tools.fasthenry.export.network`.
+    """
+    net = network(component, flavour, nets=nets, ports=ports, grid=grid)
+    currents = dc_currents(net)
+    segment, positions, directions, lengths, self_terms = filaments(net, nwinc, nhinc)
+    # per port and element: I dl (A µm)
+    share = currents[:, segment] * lengths / (nwinc * nhinc)
+    moments = share[:, :, None] * directions[None]  # (ports, elements, 3)
+    fmm = flex.compile_evaluator(flex.setup(jnp.asarray(positions)))
     potential = np.stack(  # Σ_j m_j / r_ij per port and component
         [
             [
@@ -142,6 +158,34 @@ def inductance(
         ]
     ).transpose(0, 2, 1)
     energy = np.einsum("kec,lec->kl", moments, potential) + np.einsum(
-        "kec,lec,e->kl", moments, moments, np.array(self_terms)
+        "kec,lec,e->kl", moments, moments, self_terms
     )
     return [name for *_, name in net.ports], MU0_OVER_4PI * energy * 1e-6
+
+
+def partial_inductance(net: Network, nwinc: int = 4, nhinc: int = 2) -> np.ndarray:
+    """The PEEC partial inductance matrix (H) between *net*'s segments, for a unit current in each.
+
+    The loop inductance of port pair *k* is ``currents[k] @ lp @ currents[k]`` with
+    ``currents = dc_currents(net)``: :func:`inductance` without forming the matrix. One jaxFMM pass per segment.
+    """
+    segment, positions, directions, lengths, self_terms = filaments(net, nwinc, nhinc)
+    unit = (lengths / (nwinc * nhinc))[:, None] * directions  # I dl per element at 1 A
+    fmm = flex.compile_evaluator(flex.setup(jnp.asarray(positions)))
+    count = len(net.segments)
+    lp = np.zeros((count, count))
+    for t in range(count):
+        m = np.where((segment == t)[:, None], unit, 0.0)
+        potential = np.stack(
+            [
+                4 * np.pi * np.asarray(fmm(jnp.asarray(m[:, c])), dtype=float)
+                for c in range(3)
+            ],
+            axis=1,
+        )
+        own = np.einsum("ec,ec->e", m, m) * self_terms
+        lp[:, t] = np.bincount(
+            segment, weights=np.einsum("ec,ec->e", unit, potential), minlength=count
+        )
+        lp[t, t] += own.sum()
+    return MU0_OVER_4PI * lp * 1e-6

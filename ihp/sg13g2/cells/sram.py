@@ -16,13 +16,14 @@ SRAM_METALS = (
     "TopMetal1",
     "TopMetal2",
 )
+SRAM = PATH.gds / "sram"
 
 
 @gf.cell(tags=["IHP", "sram"])
 def RM_IHPSG13_1P_1024x16_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_1024x16_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_1024x16_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_1024x16_c2_bm_bist.oas",
         "RM_IHPSG13_1P_1024x16_c2_bm_bist",
         SRAM_METALS,
     )
@@ -32,7 +33,7 @@ def RM_IHPSG13_1P_1024x16_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_1024x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_1024x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_1024x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_1024x32_c2_bm_bist.oas",
         "RM_IHPSG13_1P_1024x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -42,7 +43,7 @@ def RM_IHPSG13_1P_1024x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_1024x64_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_1024x64_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_1024x64_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_1024x64_c2_bm_bist.oas",
         "RM_IHPSG13_1P_1024x64_c2_bm_bist",
         SRAM_METALS,
     )
@@ -52,7 +53,7 @@ def RM_IHPSG13_1P_1024x64_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_1024x8_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_1024x8_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_1024x8_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_1024x8_c2_bm_bist.oas",
         "RM_IHPSG13_1P_1024x8_c2_bm_bist",
         SRAM_METALS,
     )
@@ -62,7 +63,7 @@ def RM_IHPSG13_1P_1024x8_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_2048x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_2048x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_2048x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_2048x32_c2_bm_bist.oas",
         "RM_IHPSG13_1P_2048x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -72,7 +73,7 @@ def RM_IHPSG13_1P_2048x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_2048x64_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_2048x64_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_2048x64_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_2048x64_c2_bm_bist.oas",
         "RM_IHPSG13_1P_2048x64_c2_bm_bist",
         SRAM_METALS,
     )
@@ -82,7 +83,7 @@ def RM_IHPSG13_1P_2048x64_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_256x16_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_256x16_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_256x16_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_256x16_c2_bm_bist.oas",
         "RM_IHPSG13_1P_256x16_c2_bm_bist",
         SRAM_METALS,
     )
@@ -92,7 +93,7 @@ def RM_IHPSG13_1P_256x16_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_256x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_256x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_256x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_256x32_c2_bm_bist.oas",
         "RM_IHPSG13_1P_256x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -102,7 +103,7 @@ def RM_IHPSG13_1P_256x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_256x48_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_256x48_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_256x48_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_256x48_c2_bm_bist.oas",
         "RM_IHPSG13_1P_256x48_c2_bm_bist",
         SRAM_METALS,
     )
@@ -112,7 +113,7 @@ def RM_IHPSG13_1P_256x48_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_256x64_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_256x64_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_256x64_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_256x64_c2_bm_bist.oas",
         "RM_IHPSG13_1P_256x64_c2_bm_bist",
         SRAM_METALS,
     )
@@ -122,7 +123,7 @@ def RM_IHPSG13_1P_256x64_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_256x8_c3_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_256x8_c3_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_256x8_c3_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_256x8_c3_bm_bist.oas",
         "RM_IHPSG13_1P_256x8_c3_bm_bist",
         SRAM_METALS,
     )
@@ -132,7 +133,7 @@ def RM_IHPSG13_1P_256x8_c3_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_4096x16_c3_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_4096x16_c3_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_4096x16_c3_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_4096x16_c3_bm_bist.oas",
         "RM_IHPSG13_1P_4096x16_c3_bm_bist",
         SRAM_METALS,
     )
@@ -142,7 +143,7 @@ def RM_IHPSG13_1P_4096x16_c3_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_4096x8_c3_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_4096x8_c3_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_4096x8_c3_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_4096x8_c3_bm_bist.oas",
         "RM_IHPSG13_1P_4096x8_c3_bm_bist",
         SRAM_METALS,
     )
@@ -152,7 +153,7 @@ def RM_IHPSG13_1P_4096x8_c3_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_512x16_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_512x16_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_512x16_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_512x16_c2_bm_bist.oas",
         "RM_IHPSG13_1P_512x16_c2_bm_bist",
         SRAM_METALS,
     )
@@ -162,7 +163,7 @@ def RM_IHPSG13_1P_512x16_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_512x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_512x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_512x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_512x32_c2_bm_bist.oas",
         "RM_IHPSG13_1P_512x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -172,7 +173,7 @@ def RM_IHPSG13_1P_512x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_512x64_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_512x64_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_512x64_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_512x64_c2_bm_bist.oas",
         "RM_IHPSG13_1P_512x64_c2_bm_bist",
         SRAM_METALS,
     )
@@ -182,7 +183,7 @@ def RM_IHPSG13_1P_512x64_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_512x8_c3_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_512x8_c3_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_512x8_c3_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_512x8_c3_bm_bist.oas",
         "RM_IHPSG13_1P_512x8_c3_bm_bist",
         SRAM_METALS,
     )
@@ -192,9 +193,7 @@ def RM_IHPSG13_1P_512x8_c3_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_64x16_c2() -> gf.Component:
     """Returns RM_IHPSG13_1P_64x16_c2 SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_64x16_c2.oas",
-        "RM_IHPSG13_1P_64x16_c2",
-        SRAM_METALS,
+        SRAM / "RM_IHPSG13_1P_64x16_c2.oas", "RM_IHPSG13_1P_64x16_c2", SRAM_METALS
     )
 
 
@@ -202,7 +201,7 @@ def RM_IHPSG13_1P_64x16_c2() -> gf.Component:
 def RM_IHPSG13_1P_64x64_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_1P_64x64_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_64x64_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_1P_64x64_c2_bm_bist.oas",
         "RM_IHPSG13_1P_64x64_c2_bm_bist",
         SRAM_METALS,
     )
@@ -212,9 +211,7 @@ def RM_IHPSG13_1P_64x64_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_1P_8192x32_c4() -> gf.Component:
     """Returns RM_IHPSG13_1P_8192x32_c4 SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_1P_8192x32_c4.oas",
-        "RM_IHPSG13_1P_8192x32_c4",
-        SRAM_METALS,
+        SRAM / "RM_IHPSG13_1P_8192x32_c4.oas", "RM_IHPSG13_1P_8192x32_c4", SRAM_METALS
     )
 
 
@@ -222,7 +219,7 @@ def RM_IHPSG13_1P_8192x32_c4() -> gf.Component:
 def RM_IHPSG13_2P_1024x16_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_1024x16_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_1024x16_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_1024x16_c2_bm_bist.oas",
         "RM_IHPSG13_2P_1024x16_c2_bm_bist",
         SRAM_METALS,
     )
@@ -232,7 +229,7 @@ def RM_IHPSG13_2P_1024x16_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_1024x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_1024x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_1024x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_1024x32_c2_bm_bist.oas",
         "RM_IHPSG13_2P_1024x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -242,7 +239,7 @@ def RM_IHPSG13_2P_1024x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_256x16_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_256x16_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_256x16_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_256x16_c2_bm_bist.oas",
         "RM_IHPSG13_2P_256x16_c2_bm_bist",
         SRAM_METALS,
     )
@@ -252,7 +249,7 @@ def RM_IHPSG13_2P_256x16_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_256x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_256x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_256x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_256x32_c2_bm_bist.oas",
         "RM_IHPSG13_2P_256x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -262,7 +259,7 @@ def RM_IHPSG13_2P_256x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_256x8_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_256x8_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_256x8_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_256x8_c2_bm_bist.oas",
         "RM_IHPSG13_2P_256x8_c2_bm_bist",
         SRAM_METALS,
     )
@@ -272,7 +269,7 @@ def RM_IHPSG13_2P_256x8_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_512x16_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_512x16_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_512x16_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_512x16_c2_bm_bist.oas",
         "RM_IHPSG13_2P_512x16_c2_bm_bist",
         SRAM_METALS,
     )
@@ -282,7 +279,7 @@ def RM_IHPSG13_2P_512x16_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_512x32_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_512x32_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_512x32_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_512x32_c2_bm_bist.oas",
         "RM_IHPSG13_2P_512x32_c2_bm_bist",
         SRAM_METALS,
     )
@@ -292,7 +289,7 @@ def RM_IHPSG13_2P_512x32_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_512x8_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_512x8_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_512x8_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_512x8_c2_bm_bist.oas",
         "RM_IHPSG13_2P_512x8_c2_bm_bist",
         SRAM_METALS,
     )
@@ -302,7 +299,7 @@ def RM_IHPSG13_2P_512x8_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_64x22_c2_bm_bist() -> gf.Component:
     """Returns RM_IHPSG13_2P_64x22_c2_bm_bist SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_64x22_c2_bm_bist.oas",
+        SRAM / "RM_IHPSG13_2P_64x22_c2_bm_bist.oas",
         "RM_IHPSG13_2P_64x22_c2_bm_bist",
         SRAM_METALS,
     )
@@ -312,7 +309,5 @@ def RM_IHPSG13_2P_64x22_c2_bm_bist() -> gf.Component:
 def RM_IHPSG13_2P_64x32_c2() -> gf.Component:
     """Returns RM_IHPSG13_2P_64x32_c2 SRAM macro."""
     return fixed.import_fixed(
-        PATH.gds / "sram" / "RM_IHPSG13_2P_64x32_c2.oas",
-        "RM_IHPSG13_2P_64x32_c2",
-        SRAM_METALS,
+        SRAM / "RM_IHPSG13_2P_64x32_c2.oas", "RM_IHPSG13_2P_64x32_c2", SRAM_METALS
     )

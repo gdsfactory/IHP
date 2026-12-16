@@ -20,7 +20,6 @@ lumped port on a vertical face spanning the gap at the feed port (see :func:`fee
 
 from __future__ import annotations
 
-import importlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,8 +29,13 @@ from shapely import unary_union
 from shapely.geometry import LineString, Point
 
 from tools.common.geometry import Model3D, build_model, conductor_polygons
-from tools.palace.config import add_airbox, add_outer_boundary, palace_config
-from tools.palace.inductance import add_port_face
+from tools.common.nets import drawing_layer, flavour_package
+from tools.palace.config import (
+    add_airbox,
+    add_outer_boundary,
+    add_port_face,
+    palace_config,
+)
 from tools.palace.parse import read_columns
 from tools.palace.run import solve
 
@@ -158,15 +162,9 @@ def feed_face(
     Raises:
         ValueError: no conductor on one side of the port.
     """
-    package = importlib.import_module(f"ihp.{flavour}")
+    package = flavour_package(flavour)
     p = component.ports[port]
-    name = next(
-        x.name
-        for x in package.LAYER
-        if (int(x.layer), int(x.datatype))
-        == (p.layer_info.layer, p.layer_info.datatype)
-    )
-    drawing = name.removesuffix("pin") + "drawing" if name.endswith("pin") else name
+    drawing = drawing_layer(p.layer_info, flavour)
     level_name, level = next(
         (n, lv)
         for n, lv in package.LAYER_STACK.layers.items()
@@ -289,7 +287,7 @@ def radiation_pattern(
     model, direction = antenna_model(
         component, flavour, feed_port, margin=margin, airbox_margin=airbox_margin
     )
-    materials = importlib.import_module(f"ihp.{flavour}").MATERIAL_CARDS
+    materials = flavour_package(flavour).MATERIAL_CARDS
     config = antenna_config(
         model, materials, direction, frequency_Hz, theta, phi, order=order
     )

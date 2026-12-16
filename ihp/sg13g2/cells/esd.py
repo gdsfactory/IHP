@@ -6,52 +6,25 @@ from gdsfactory import Component
 from kfactory.schematic import DSchematic
 
 from ..config import PATH
+from .geometry import schematic_for_device
 
-_XS = "metal1_routing"
-
-_PIN_LAYERS = {
+PIN_LAYERS = {
     "Metal1pin": "Metal1drawing",
     "Metal2pin": "Metal2drawing",
 }
 
 
-def _esd_diode_schematic(model_name: str, m: int = 1) -> DSchematic:
+def schematic_for_esd_diode(model_name: str, m: int = 1) -> DSchematic:
     """Shared schematic for ESD diode cells."""
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "VDD", "side": "top", "type": "electric"},
-        {"name": "VSS", "side": "bottom", "type": "electric"},
-        {"name": "PAD", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": model_name,
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/sg13g2_esd.lib",
-            "sections": [],
-            "port_order": ["VDD", "PAD", "VSS"],
-            "params": {"m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": model_name,
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/sg13g2_esd.lib",
-            "sections": [],
-            "port_order": ["VDD", "PAD", "VSS"],
-            "params": {"m": "m"},
-        },
-    ]
-    s.create_port(name="VDD", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="PAD", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="VSS", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model=model_name,
+        library="sg13g2_esd.lib",
+        ports={"VDD": "top", "PAD": "right", "VSS": "bottom"},
+        params={"m": "m"},
+    )
 
 
-def _esd_diode(name: str) -> Component:
+def esd_diode(name: str):  # not annotated -> Component: a helper, not a cell
     """Import an ESD diode GDS and add VDD/PAD/VSS ports from its pin labels.
 
     Each port sits on the edge of the labelled pin shape closest to the cell
@@ -68,7 +41,7 @@ def _esd_diode(name: str) -> Component:
 
     pin_shapes = [
         (p.to_dtype(c.kcl.dbu), drawing_layer)
-        for pin_layer, drawing_layer in _PIN_LAYERS.items()
+        for pin_layer, drawing_layer in PIN_LAYERS.items()
         for p in kdb.Region(c.begin_shapes_rec(gf.get_layer(pin_layer))).merged().each()
     ]
 
@@ -98,19 +71,19 @@ def _esd_diode(name: str) -> Component:
 
 
 def diodevdd_2kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevdd_2kv", m)
+    return schematic_for_esd_diode("diodevdd_2kv", m)
 
 
 def diodevdd_4kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevdd_4kv", m)
+    return schematic_for_esd_diode("diodevdd_4kv", m)
 
 
 def diodevss_2kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevss_2kv", m)
+    return schematic_for_esd_diode("diodevss_2kv", m)
 
 
 def diodevss_4kv_schematic(m: int = 1) -> DSchematic:
-    return _esd_diode_schematic("diodevss_4kv", m)
+    return schematic_for_esd_diode("diodevss_4kv", m)
 
 
 @gf.cell(schematic_function=diodevdd_2kv_schematic, tags=["IHP", "esd", "diode"])
@@ -120,7 +93,7 @@ def diodevdd_2kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevdd_2kv")
+    return esd_diode("diodevdd_2kv")
 
 
 @gf.cell(schematic_function=diodevdd_4kv_schematic, tags=["IHP", "esd", "diode"])
@@ -130,7 +103,7 @@ def diodevdd_4kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevdd_4kv")
+    return esd_diode("diodevdd_4kv")
 
 
 @gf.cell(schematic_function=diodevss_2kv_schematic, tags=["IHP", "esd", "diode"])
@@ -140,7 +113,7 @@ def diodevss_2kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevss_2kv")
+    return esd_diode("diodevss_2kv")
 
 
 @gf.cell(schematic_function=diodevss_4kv_schematic, tags=["IHP", "esd", "diode"])
@@ -150,4 +123,4 @@ def diodevss_4kv(m: int = 1) -> Component:
     Args:
         m: Multiplier (number of parallel devices, netlist only).
     """
-    return _esd_diode("diodevss_4kv")
+    return esd_diode("diodevss_4kv")

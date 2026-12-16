@@ -743,7 +743,7 @@ def match_spice_to_gds_placements(
 # ============================================================================
 
 # SPICE letter suffixes and their SI multipliers
-_SPICE_SUFFIX_MULTIPLIERS = {
+SPICE_SUFFIX_MULTIPLIERS = {
     "f": 1e-15,  # femto
     "p": 1e-12,  # pico
     "n": 1e-9,  # nano
@@ -755,7 +755,7 @@ _SPICE_SUFFIX_MULTIPLIERS = {
 }
 
 
-def _parse_spice_number(value: str) -> float:
+def parse_spice_number(value: str) -> float:
     """Parse a raw SPICE number, handling broken scientific notation and SI suffixes.
 
     SPICE uses letter suffixes as SI multipliers:
@@ -781,7 +781,7 @@ def _parse_spice_number(value: str) -> float:
     if match:
         number = float(match.group(1))
         suffix = match.group(2)
-        multiplier = _SPICE_SUFFIX_MULTIPLIERS.get(suffix, 1.0)
+        multiplier = SPICE_SUFFIX_MULTIPLIERS.get(suffix, 1.0)
         return number * multiplier
 
     return float(value)
@@ -798,7 +798,7 @@ def parse_dimension(value: str) -> float:
     Returns:
         The parsed dimension as a float in micrometers (e.g., 2.006).
     """
-    return round(_parse_spice_number(value) * 1e6, 4)
+    return round(parse_spice_number(value) * 1e6, 4)
 
 
 def parse_float(value: str) -> float:
@@ -811,7 +811,7 @@ def parse_float(value: str) -> float:
     Returns:
         The parsed number as a float in SI units (e.g., 2.006e-9).
     """
-    return _parse_spice_number(value)
+    return parse_spice_number(value)
 
 
 def parse_int(value: str) -> int:

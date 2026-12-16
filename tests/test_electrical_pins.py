@@ -13,7 +13,7 @@ EXPECTED_PIN_NAMES: dict[str, set[str]] = {
     "npn13G2L": {"C", "B", "E"},
     "npn13G2V": {"C", "B", "E"},
     "pnpMPA": {"TIE", "PLUS", "MINUS"},
-    # FET transistors (double-call fixed; pins come from _mos_core)
+    # FET transistors (double-call fixed; pins come from mos_core)
     "nmos": {"S", "D", "G"},
     "pmos": {"S", "D", "G"},
     "nmos_hv": {"S", "D", "G"},
@@ -126,3 +126,13 @@ def test_schematic_pins_match_ports(cell_name, extra):
     assert pins == ports | extra
     for model in schematic.info["models"]:
         assert set(model["port_order"]) == pins, model["implementation"]
+
+
+def test_cmom_warns_on_every_call_and_has_the_cmomi_schematic() -> None:
+    """The deprecated alias warns each call (not only on a cache miss)."""
+    for _ in range(2):
+        with pytest.warns(DeprecationWarning, match="cmom is deprecated"):
+            cells.cmom()
+    with pytest.warns(DeprecationWarning):
+        schematic = cells.cmom().kcl.factories["cmom"].get_schematic()
+    assert schematic.info == cells.cmomi_schematic().info

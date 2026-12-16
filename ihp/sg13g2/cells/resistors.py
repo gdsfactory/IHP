@@ -6,9 +6,8 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.tech import TECH as _TECH
-
-_XS = "metal1_routing"
+from ihp.sg13g2.cells.geometry import schematic_for_device
+from ihp.sg13g2.tech import TECH
 
 
 def add_rect(
@@ -30,38 +29,13 @@ def rsil_schematic(
     dx: float = 0.5,
     resistance: float | None = None,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-        {"name": "BN", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "rsil",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "rsil",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="rsil",
+        library="cornerRES.lib",
+        ports={"P1": "top", "P2": "bottom", "BN": "right"},
+        params={"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rsil_schematic, tags=["IHP", "resistor", "silicided"])
@@ -101,13 +75,13 @@ def rsil(
     Raises:
         ValueError: If dx (width) or dy (length) is outside allowed range.
     """
-    if dx < _TECH.rsil_min_width or dx > _TECH.rsil_max_width:
+    if dx < TECH.rsil_min_width or dx > TECH.rsil_max_width:
         raise ValueError(
-            f"rsil dx={dx} out of range [{_TECH.rsil_min_width}, {_TECH.rsil_max_width}]"
+            f"rsil dx={dx} out of range [{TECH.rsil_min_width}, {TECH.rsil_max_width}]"
         )
-    if dy < _TECH.rsil_min_length or dy > _TECH.rsil_max_length:
+    if dy < TECH.rsil_min_length or dy > TECH.rsil_max_length:
         raise ValueError(
-            f"rsil dy={dy} out of range [{_TECH.rsil_min_length}, {_TECH.rsil_max_length}]"
+            f"rsil dy={dy} out of range [{TECH.rsil_min_length}, {TECH.rsil_max_length}]"
         )
 
     c = Component()
@@ -250,38 +224,13 @@ def rppd_schematic(
     dx: float = 0.5,
     resistance: float | None = None,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-        {"name": "BN", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "rppd",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "rppd",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="rppd",
+        library="cornerRES.lib",
+        ports={"P1": "top", "P2": "bottom", "BN": "right"},
+        params={"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rppd_schematic, tags=["IHP", "resistor", "unsilicided"])
@@ -323,13 +272,13 @@ def rppd(
     Raises:
         ValueError: If dx (width) or dy (length) is outside allowed range.
     """
-    if dx < _TECH.rppd_min_width or dx > _TECH.rppd_max_width:
+    if dx < TECH.rppd_min_width or dx > TECH.rppd_max_width:
         raise ValueError(
-            f"rppd dx={dx} out of range [{_TECH.rppd_min_width}, {_TECH.rppd_max_width}]"
+            f"rppd dx={dx} out of range [{TECH.rppd_min_width}, {TECH.rppd_max_width}]"
         )
-    if dy < _TECH.rppd_min_length or dy > _TECH.rppd_max_length:
+    if dy < TECH.rppd_min_length or dy > TECH.rppd_max_length:
         raise ValueError(
-            f"rppd dy={dy} out of range [{_TECH.rppd_min_length}, {_TECH.rppd_max_length}]"
+            f"rppd dy={dy} out of range [{TECH.rppd_min_length}, {TECH.rppd_max_length}]"
         )
 
     c = Component()
@@ -484,38 +433,13 @@ def rhigh_schematic(
     dx: float = 0.5,
     resistance: float | None = None,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-        {"name": "BN", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "rhigh",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "rhigh",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerRES.lib",
-            "sections": ["res_typ", "res_bcs", "res_wcs"],
-            "port_order": ["P1", "P2", "BN"],
-            "params": {"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    s.create_port(name="BN", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model="rhigh",
+        library="cornerRES.lib",
+        ports={"P1": "top", "P2": "bottom", "BN": "right"},
+        params={"w": "dx * 1e-6", "l": "dy * 1e-6", "m": "1"},
+        sections=["res_typ", "res_bcs", "res_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rhigh_schematic, tags=["IHP", "resistor", "high-r"])
@@ -559,13 +483,13 @@ def rhigh(
     Raises:
         ValueError: If dx (width) or dy (length) is outside allowed range.
     """
-    if dx < _TECH.rhigh_min_width or dx > _TECH.rhigh_max_width:
+    if dx < TECH.rhigh_min_width or dx > TECH.rhigh_max_width:
         raise ValueError(
-            f"rhigh dx={dx} out of range [{_TECH.rhigh_min_width}, {_TECH.rhigh_max_width}]"
+            f"rhigh dx={dx} out of range [{TECH.rhigh_min_width}, {TECH.rhigh_max_width}]"
         )
-    if dy < _TECH.rhigh_min_length or dy > _TECH.rhigh_max_length:
+    if dy < TECH.rhigh_min_length or dy > TECH.rhigh_max_length:
         raise ValueError(
-            f"rhigh dy={dy} out of range [{_TECH.rhigh_min_length}, {_TECH.rhigh_max_length}]"
+            f"rhigh dy={dy} out of range [{TECH.rhigh_min_length}, {TECH.rhigh_max_length}]"
         )
 
     c = Component()

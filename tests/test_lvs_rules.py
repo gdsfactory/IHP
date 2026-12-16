@@ -47,7 +47,7 @@ def test_connectivity_symmetric() -> None:
 
 
 # every template, including groups that are off by default (RF MOS)
-ALL_TEMPLATES = [t for _, group in rules._groups() for t in group]
+ALL_TEMPLATES = [t for _, group in rules.template_groups() for t in group]
 ELECTRICAL_TEMPLATES = rules.DEVICE_TEMPLATES
 
 
@@ -57,7 +57,7 @@ def test_template_layers_in_pdk() -> None:
     assert used <= pdk_layers
 
 
-def _positive_leaves(operation: Any) -> Iterator[tuple[int, int]]:
+def positive_leaves(operation: Any) -> Iterator[tuple[int, int]]:
     """Leaf layers an op requires: the right operand of a NOT (difference) is skipped."""
     is_not = (
         operation.WhichOneof("operation") == "bool_op"
@@ -71,7 +71,7 @@ def _positive_leaves(operation: Any) -> Iterator[tuple[int, int]]:
             layer = getattr(operation, field).layer
             yield (layer.layer, layer.datatype)
         else:
-            yield from _positive_leaves(getattr(operation, field))
+            yield from positive_leaves(getattr(operation, field))
 
 
 def test_terminals_use_markers() -> None:
@@ -79,7 +79,7 @@ def test_terminals_use_markers() -> None:
         if t.device_name in rules.NO_MARKER_TEMPLATES:
             continue
         for term in t.device_terminal_template:
-            leaves = set(_positive_leaves(term.computed_layer))
+            leaves = set(positive_leaves(term.computed_layer))
             assert leaves & rules.MARKER_LAYERS, f"{t.device_name}.{term.terminal_name}"
 
 
@@ -100,7 +100,7 @@ def test_flags_toggle(monkeypatch: pytest.MonkeyPatch) -> None:
 
     with monkeypatch.context() as m:
         m.setattr(rules, "ENABLE_DEVICE_EXTRACTION", False)
-        # gflvs 0.3 declares passthrough cells as templates: only they remain
+        # gflvs declares passthrough cells as templates: only they remain
         assert rules.build_lvs_config().device_templates == rules.PASSTHROUGH_TEMPLATES
 
     with monkeypatch.context() as m:
@@ -130,7 +130,7 @@ def test_flags_toggle(monkeypatch: pytest.MonkeyPatch) -> None:
         assert rules.build_lvs_config().run_mode == LvsRunMode.LVS_RUN_MODE_HIERARCHICAL
 
 
-def _library(component: Any, tmp_path: Any) -> gdstk.Library:
+def gds_library(component: Any, tmp_path: Any) -> gdstk.Library:
     gds = tmp_path / f"{component.name}.gds"
     component.write_gds(gds)
     library = gdstk.read_gds(str(gds))
@@ -144,7 +144,7 @@ def test_mos_terminals_on_traced_nets(tmp_path: Any) -> None:
     component = cells.nmos(nf=3, width=0.6)
     cfg = rules.DEFAULT_LVS_CONFIG
     _, l2n, _ = gflvs.layout_to_netlist(
-        _library(component, tmp_path), replace(cfg, topcell=component.name)
+        gds_library(component, tmp_path), replace(cfg, topcell=component.name)
     )
     # devices[0] holds the top-level pins
     (device,) = l2n.devices[1:]
@@ -238,10 +238,10 @@ def test_pcell_extracts(
     component = getattr(cells, pcell)(**kwargs)
     top = next(
         c
-        for c in _library(component, tmp_path).cells
+        for c in gds_library(component, tmp_path).cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    devices = _devices(top)
+    devices = extracted_devices(top)
     assert [d.class_name for d in devices] == [device]
     assert len(devices[0].terminals) == n_terminals
     # terminal names are the PCell's logical pins, its port names where it registers none
@@ -252,7 +252,7 @@ def test_pcell_extracts(
         assert got[name] == pytest.approx(value, rel=1e-3), name
 
 
-def _devices(cell: gdstk.Cell) -> list[Any]:
+def extracted_devices(cell: gdstk.Cell) -> list[Any]:
     """The electrical devices of *cell*'s own polygons; an extraction error fails the test."""
     library = gdstk.Library()
     library.add(cell)
@@ -274,14 +274,14 @@ def _devices(cell: gdstk.Cell) -> list[Any]:
     ],
 )
 def test_inductor2_extracts(params: dict[str, float], tmp_path: Any) -> None:
-    """inductor2's PCell arguments are measured on its geometry (gflvs 0.3 has no PCell fit)."""
+    """inductor2's PCell arguments are measured on its geometry (gflvs 0.4 has no PCell fit)."""
     component = cells.inductor2(**params)
     top = next(
         c
-        for c in _library(component, tmp_path).cells
+        for c in gds_library(component, tmp_path).cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    (device,) = _devices(top)
+    (device,) = extracted_devices(top)
     assert device.class_name == "inductor2"
     assert sorted(t.name for t in device.terminals) == ["P1", "P2"]
     assert {p.name: p.value for p in device.parameters} == pytest.approx(
@@ -300,19 +300,19 @@ OFFICIAL = Path(__file__).parent / "lvs_official"
 def test_official_layout_extracts(gds: str, device: str) -> None:
     (top,) = gdstk.read_gds(str(OFFICIAL / gds)).top_level()
     assert isinstance(top, gdstk.Cell)
-    assert [d.class_name for d in _devices(top)] == [device]
+    assert [d.class_name for d in extracted_devices(top)] == [device]
 
 
 def test_std_cell_is_plain_mos(tmp_path: Any) -> None:
     """sg13g2_inv_2 is one nmos + one pmos, never rfnmos/rfpmos (the IHP deck reads it so)."""
     component = cells.sg13g2_inv_2()
-    library = _library(component, tmp_path)
+    library = gds_library(component, tmp_path)
     top = next(
         c
         for c in library.cells
         if isinstance(c, gdstk.Cell) and c.name == component.name
     )
-    assert sorted(d.class_name for d in _devices(top)) == ["nmos", "pmos"]
+    assert sorted(d.class_name for d in extracted_devices(top)) == ["nmos", "pmos"]
 
 
 def fet_with_tap(transistor: str, tap: str, width: float) -> gf.Component:
@@ -665,6 +665,7 @@ def test_bondpad_shapes_extract(flavour: str, shape: str, tmp_path: Path) -> Non
 @pytest.mark.parametrize("pcell", ["moscap_n", "moscap_p"])
 @pytest.mark.xfail(
     strict=True,
+    raises=AssertionError,
     reason="moscap_n/p differ from nmos/pmos only by a 63/0 text (the deck's nmoscap_text); gflvs can't key on text",
 )
 def test_moscap_extracts(flavour: str, pcell: str, tmp_path: Path) -> None:

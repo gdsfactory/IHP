@@ -18,13 +18,13 @@ module_spec.loader.exec_module(generator)
 def test_physical_gds_layers_and_cross_section_widths():
     """Layer enums must resolve to mask layer/datatype pairs, including vias."""
     PDK.activate()
-    layers = generator._extract_layers(PDK.layer_stack)
+    layers = generator.extract_layers(PDK.layer_stack)
     by_name = {layer["name"]: layer for layer in layers}
     assert by_name["metal1"]["layer_pair"] == (8, 0)
     assert by_name["pwell"]["layer_pair"] == (46, 0)
     assert by_name["topvia1"]["type"] == "via"
     assert by_name["heatres"]["type"] == "conductor"
-    cross_sections = generator._extract_cross_sections(PDK, layers)
+    cross_sections = generator.extract_cross_sections(PDK, layers)
     metal1 = next(
         section for section in cross_sections if section["name"] == "metal1_routing"
     )
@@ -42,14 +42,14 @@ def test_layer_datatypes_are_distinct():
             "pin": gf.technology.LayerLevel(layer=(8, 2), thickness=1, zmin=1),
         }
     )
-    layers = generator._extract_layers(layer_stack)
+    layers = generator.extract_layers(layer_stack)
     assert [layer["gds"] for layer in layers] == ["8/0", "8/2"]
 
 
 def test_json_cannot_end_its_script_element():
     """PDK strings stay data even when they contain HTML/script syntax."""
     payload = {"name": '</script><img src=x onerror="alert(1)">'}
-    embedded = generator._embed_data(payload)
+    embedded = generator.embed_data(payload)
     assert "<" not in embedded
     import json
 
@@ -62,7 +62,7 @@ def test_scaled_overlap_clusters_do_not_cover_each_other():
         {"name": name, "zmin": bottom, "zmax": top, "thickness": top - bottom}
         for name, bottom, top in (("B", 0, 2), ("A", 1, 4), ("C", 3, 5), ("D", 6, 7))
     ]
-    positioned, _ = generator._compute_layout(layers)
+    positioned, _ = generator.compute_layout(layers)
     assert [layer["ncols"] for layer in positioned] == [2, 2, 2, 1]
     for index, layer in enumerate(positioned):
         for other in positioned[index + 1 :]:

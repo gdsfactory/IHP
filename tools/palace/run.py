@@ -27,7 +27,7 @@ def run(config_path: str | Path, *, processes: int = 1) -> Path:
 
     Raises:
         FileNotFoundError: no Palace binary and no ``PALACE_DOCKER_IMAGE``.
-        subprocess.CalledProcessError: Palace failed (its output is in the exception).
+        subprocess.CalledProcessError: Palace failed (its output is in the exception, its stderr in a note).
     """
     config_path = Path(config_path).resolve()
     arguments = ["-np", str(processes), config_path.name]
@@ -51,9 +51,13 @@ def run(config_path: str | Path, *, processes: int = 1) -> Path:
         raise FileNotFoundError(
             "palace not found: set PALACE_BIN, put palace on PATH or set PALACE_DOCKER_IMAGE"
         )
-    subprocess.run(
-        command, cwd=config_path.parent, capture_output=True, text=True, check=True
-    )
+    try:
+        subprocess.run(
+            command, cwd=config_path.parent, capture_output=True, text=True, check=True
+        )
+    except subprocess.CalledProcessError as error:
+        error.add_note(f"Palace stderr:\n{error.stderr}")
+        raise
     output = json.loads(config_path.read_text())["Problem"]["Output"]
     return config_path.parent / output
 

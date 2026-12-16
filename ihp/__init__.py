@@ -6,6 +6,7 @@ Backwards-compatible shim: the code lives in the ``ihp.sg13g2`` flavour, and
 
 import sys
 
+import ihp.sg13g2.models.sax  # noqa: F401  (aliased as `ihp.models.sax` below)
 from ihp.sg13g2 import *  # noqa: F403
 from ihp.sg13g2 import (
     LAYER,
@@ -26,7 +27,7 @@ from ihp.sg13g2 import connectivity as connectivity
 from ihp.sg13g2 import models as models
 from ihp.sg13g2 import routing_strategies as routing_strategies
 
-__version__ = "2.0.1"
+__version__ = "3.0.0"
 __all__ = [
     "PATH",
     "components",
@@ -42,7 +43,8 @@ __all__ = [
 # Old import paths (`ihp.cells.fet_transistors`, `ihp.tech`, ...) must return the
 # SAME module objects as `ihp.sg13g2.*`; importing them anew would register every
 # cell twice. Alias each already-imported flavour module under its old name, and
-# expose top-level ones (`ihp.config`, ...) as attributes like before.
+# expose top-level ones (`ihp.config`, ...) as attributes like before. The lazy
+# ones (`ihp.lvs`, `ihp.pex`, `ihp.samples`, `ihp.import_pdk`) are stub modules.
 for name, module in list(sys.modules.items()):
     if name.startswith("ihp.sg13g2."):
         old_name = name.removeprefix("ihp.sg13g2.")

@@ -27,13 +27,13 @@ class MediaCallable(Protocol):
         ...
 
 
-def _get_layer_height(layer_key: str) -> float:
+def get_layer_height(layer_key: str) -> float:
     """Get zmin of a layer from the IHP layer stack in µm."""
     layer = LAYER_STACK.layers[layer_key]
     return cast(float, layer.zmin)
 
 
-def _get_layer_thickness(layer_key: str) -> float:
+def get_layer_thickness(layer_key: str) -> float:
     """Get thickness of a layer from the IHP layer stack in µm."""
     layer = LAYER_STACK.layers[layer_key]
     return cast(float, layer.thickness)
@@ -62,9 +62,9 @@ def microstrip_media_skrf(
         MediaCallable: A callable returning skrf MLine media for a given frequency.
     """
     if height is None:
-        height = _get_layer_height("topmetal2")
+        height = get_layer_height("topmetal2")
     if t is None:
-        t = _get_layer_thickness("topmetal2")
+        t = get_layer_thickness("topmetal2")
 
     return partial(
         MLine,

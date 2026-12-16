@@ -7,20 +7,20 @@ from pathlib import Path
 
 def process(markdown: str) -> str:
     """Apply all transformations to a markdown string."""
-    markdown = _myst_to_material_admonitions(markdown)
-    markdown = _escape_curly_braces(markdown)
+    markdown = myst_to_material_admonitions(markdown)
+    markdown = escape_curly_braces(markdown)
     return markdown
 
 
-def _escape_curly_braces(markdown: str) -> str:
+def escape_curly_braces(markdown: str) -> str:
     """Escape {WORD} patterns that mkdocstrings would try to resolve."""
     return re.sub(r"\{([A-Z_]+)\}", r"\1", markdown)
 
 
-def _myst_to_material_admonitions(markdown: str) -> str:
+def myst_to_material_admonitions(markdown: str) -> str:
     r"""Convert MyST ```{type}\n...\n``` to Material !!! type\n\n    ..."""
 
-    def _replace(match: re.Match[str]) -> str:
+    def material_admonition(match: re.Match[str]) -> str:
         kind = match.group(1)
         body = match.group(2)
         lines = body.splitlines()
@@ -45,13 +45,13 @@ def _myst_to_material_admonitions(markdown: str) -> str:
 
     markdown = re.sub(
         r"^```\{(\w+)\}\s*\n(.*?)^```\s*$",
-        _replace,
+        material_admonition,
         markdown,
         flags=re.MULTILINE | re.DOTALL,
     )
     return re.sub(
         r"^:::\{(\w+)\}\s*\n(.*?)^:::\s*$",
-        _replace,
+        material_admonition,
         markdown,
         flags=re.MULTILINE | re.DOTALL,
     )

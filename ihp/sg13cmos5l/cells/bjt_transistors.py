@@ -8,36 +8,23 @@ from kfactory.schematic import DSchematic
 
 from ihp.sg13cmos5l.derived import without_layers
 from ihp.sg13g2.cells import bjt_transistors
+from ihp.sg13g2.cells.geometry import schematic_for_device
 
 __all__ = ["pnpMPA"]
 
 
 def pnpMPA_schematic(length: float = 2, width: float = 1.0) -> DSchematic:
     """pnpMPA symbol on the SG13CMOS5L ``cornerPNP.lib`` model."""
-    s = DSchematic()
-    s.info["symbol"] = "pnp"
-    s.info["ports"] = [
-        {"name": "E", "side": "bottom", "type": "electric"},
-        {"name": "B", "side": "left", "type": "electric"},
-        {"name": "C", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "pnpMPA",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13cmos5l/models/spice/ngspice/cornerPNP.lib",
-            "sections": ["typ", "bcs", "wcs"],
-            "port_order": ["C", "B", "E"],
-            "params": {},
-        },
-    ]
-    xs = "metal1_routing"
-    s.create_port(name="C", cross_section=xs, x=1, y=0, orientation=0)
-    s.create_port(name="B", cross_section=xs, x=-1, y=0, orientation=180)
-    s.create_port(name="E", cross_section=xs, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="pnpMPA",
+        library="cornerPNP.lib",
+        ports={"C": "right", "B": "left", "E": "bottom"},
+        params={},
+        sections=["typ", "bcs", "wcs"],
+        symbol="pnp",
+        vacask=False,
+        flavour="sg13cmos5l",
+    )
 
 
 @gf.cell(

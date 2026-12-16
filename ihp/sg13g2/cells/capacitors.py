@@ -1,5 +1,7 @@
 """Capacitor components for IHP PDK."""
 
+import functools
+import json
 import math
 import warnings
 from typing import Literal
@@ -11,19 +13,15 @@ from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
 from ihp.sg13g2 import tech
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
 from ihp.sg13g2.cells.bjt_transistors import contactArray
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_pin_port,
+    schematic_for_device,
+)
+from ihp.sg13g2.config import PATH
 from ihp.sg13g2.tech import CbCapCalc
-
-_XS = "metal1_routing"
-
-
-def snap_to_grid(p, grid: float = 0.005):
-    return round(p / grid) * grid
-
-
-# TODO: snap dims to grid
-
 
 MOM_METALS = {m: f"Metal{m}" for m in range(1, 6)}
 MOM_VIAS = {v: f"Via{v}" for v in range(1, 5)}
@@ -38,33 +36,20 @@ def mom_check_metals(name: str, mmin: int, mmax: int) -> int:
 
 
 def schematic_for_mom(model: str, params: dict[str, str]) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "PLUS", "side": "left", "type": "electric"},
-        {"name": "MINUS", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": model,
-            "spice_type": "SUBCKT",
-            "library": f"ihp/sg13g2/models/spice/ngspice/{model}.lib",
-            "sections": [],
-            "port_order": ["PLUS", "MINUS"],
-            "params": {
-                "w": "width * 1e-6",
-                "l": "length * 1e-6",
-                "mmin": "mmin",
-                "mmax": "mmax",
-                "subblock": "int(subblock)",
-            }
-            | params,
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="MINUS", cross_section=_XS, x=1, y=0, orientation=0)
-    return s
+    return schematic_for_device(
+        model=model,
+        library=f"{model}.lib",
+        ports={"PLUS": "left", "MINUS": "right"},
+        params={
+            "w": "width * 1e-6",
+            "l": "length * 1e-6",
+            "mmin": "mmin",
+            "mmax": "mmax",
+            "subblock": "int(subblock)",
+        }
+        | params,
+        vacask=False,
+    )
 
 
 def cmomi_schematic(
@@ -252,21 +237,21 @@ def cmomi(
     p = MOM_PIN_W / 2.0
     if feed == "double":
         cy = (pad_y[0] + pad_y[1]) / 2.0
-        add_metal1_port(
+        add_pin_port(
             c, "PLUS", *fixed(plus_cx - p, cy - h, plus_cx + p, cy + h), top_pin
         )
-        add_metal1_port(
+        add_pin_port(
             c, "MINUS", *fixed(minus_cx - p, cy - h, minus_cx + p, cy + h), top_pin
         )
     elif feed == "same":
         cx = (-CMOMI_FEED_EXT_SAME + -CMOMI_SAME_PAD_GAP) / 2.0
         cy = (ny * CMOMI_UC_Y) / 2.0
         box = fixed(cx - p, cy - h, cx + p, cy + h)
-        add_metal1_port(c, "PLUS", *box, top_pin)
-        add_metal1_port(c, "MINUS", *box, f"{MOM_METALS[sub]}pin")
+        add_pin_port(c, "PLUS", *box, top_pin)
+        add_pin_port(c, "MINUS", *box, f"{MOM_METALS[sub]}pin")
     else:
-        add_metal1_port(c, "PLUS", *fixed(0.0, -h, MOM_PIN_W, h), top_pin)
-        add_metal1_port(
+        add_pin_port(c, "PLUS", *fixed(0.0, -h, MOM_PIN_W, h), top_pin)
+        add_pin_port(
             c,
             "MINUS",
             *fixed(dev_w - MOM_PIN_W, ny * CMOMI_UC_Y - h, dev_w, ny * CMOMI_UC_Y + h),
@@ -481,29 +466,45 @@ def cmomf(
     ):
         add_box(c, layer, 0, 0, GridFix(dx), GridFix(dy))
     top_pin = f"{MOM_METALS[mmax]}pin"
-    add_metal1_port(c, "PLUS", *cmomf_pin_box(plus_rect, "left"), top_pin)
-    add_metal1_port(c, "MINUS", *cmomf_pin_box(minus_rect, "top"), top_pin)
+    add_pin_port(c, "PLUS", *cmomf_pin_box(plus_rect, "left"), top_pin)
+    add_pin_port(c, "MINUS", *cmomf_pin_box(minus_rect, "top"), top_pin)
     c.add_label("cap_cmomf", position=(0, GridFix(-0.5)), layer="TEXTdrawing")
     c.info["model"] = "cap_cmomf"
     c.flatten()  # gflvs extracts devices from the cell's own polygons only
     return c
 
 
-@gf.cell(tags=["IHP", "capacitor", "mom"])
+@gf.cell(schematic_function=cmomi_schematic, tags=["IHP", "capacitor", "mom"])
 def cmom(**kwargs) -> Component:
     """Deprecated alias of :func:`cmomi` (takes ``cmomi`` arguments).
 
     The old gdsfactory-only ``cmom`` had no upstream PyCell; use ``cmomi``
     (interdigitated) or ``cmomf`` (fringe) instead.
     """
-    warnings.warn(
-        "cmom is deprecated, use cmomi (or cmomf)", DeprecationWarning, stacklevel=2
-    )
     return cmomi(**kwargs)
 
 
-# Upstream sg13g2_tech.json design rules used by the MIM PyCells.
-MIM_RULES = {"Mim_c": 0.6, "Mim_d": 0.36, "TV1_a": 0.42, "TV1_d": 0.42, "TM1_a": 1.64}
+def warn_deprecated(cell, message: str):
+    """``cell`` that warns ``message`` on every call, cached or not."""
+
+    @functools.wraps(cell)
+    def deprecated(*args, **kwargs):
+        warnings.warn(message, DeprecationWarning, stacklevel=2)
+        return cell(*args, **kwargs)
+
+    return deprecated
+
+
+cmom = warn_deprecated(cmom, "cmom is deprecated, use cmomi (or cmomf)")
+
+
+# MIM rules (um) from the vendored DRC rule values (upstream sg13g2_tech.json).
+DRC_RULES = json.loads(
+    (PATH.module / "klayout/drc/rule_decks/sg13g2_tech_default.json").read_text()
+)["drc_rules"]
+MIM_RULES = {
+    rule: DRC_RULES[rule] for rule in ("Mim_c", "Mim_d", "TV1_a", "TV1_d", "TM1_a")
+}
 VMIM_SPACE = 0.84  # hard-coded Vmim pitch spacing in cmim_code.generateVias
 
 
@@ -539,9 +540,7 @@ def mim_plates(
     while y + size + over <= length + eps:
         x = over + xoffset
         while x + size + over <= width + eps:
-            c.add_polygon(
-                gf.kdb.DPolygon(gf.kdb.DBox(x, y, x + size, y + size)), layer=layer_vmim
-            )
+            add_box(c, layer_vmim, x, y, x + size, y + size)
             x += size + space
         y += size + space
     x2 = x + MIM_RULES["TV1_d"] - space
@@ -556,11 +555,8 @@ def mim_plates(
         min(x1, tm1_x1), min(y1, tm1_y1), max(x2, tm1_x1 + tm1), max(y2, tm1_y1 + tm1)
     )
     enc = MIM_RULES["Mim_c"]
-    c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(0, 0, width, length)), layer=layer_mim)
-    c.add_polygon(
-        gf.kdb.DPolygon(gf.kdb.DBox(-enc, -enc, width + enc, length + enc)),
-        layer=layer_metal5,
-    )
+    add_box(c, layer_mim, 0, 0, width, length)
+    add_box(c, layer_metal5, -enc, -enc, width + enc, length + enc)
     c.add_polygon(gf.kdb.DPolygon(top), layer=layer_topmetal1)
     return top
 
@@ -570,36 +566,13 @@ def cmim_schematic(
     length: float = 6.0,
     m: int = 1,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "MINUS", "side": "left", "type": "electric"},
-        {"name": "PLUS", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "cap_cmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "cap_cmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS"],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
-    return s
+    return schematic_for_device(
+        model="cap_cmim",
+        library="cornerCAP.lib",
+        ports={"PLUS": "right", "MINUS": "left"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
+        sections=["cap_typ", "cap_bcs", "cap_wcs"],
+    )
 
 
 @gf.cell(schematic_function=cmim_schematic, tags=["IHP", "capacitor", "mim"])
@@ -694,46 +667,13 @@ def rfcmim_schematic(
     length: float = 7.0,
     wfeed: float = 2.0,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "BN", "side": "bottom", "type": "electric"},
-        {"name": "MINUS", "side": "left", "type": "electric"},
-        {"name": "PLUS", "side": "right", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "cap_rfcmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS", "BN"],
-            "params": {
-                "l": "length * 1e-6",
-                "w": "width * 1e-6",
-                "wfeed": "wfeed * 1e-6",
-            },
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "cap_rfcmim",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/cornerCAP.lib",
-            "sections": ["cap_typ", "cap_bcs", "cap_wcs"],
-            "port_order": ["PLUS", "MINUS", "BN"],
-            "params": {
-                "l": "length * 1e-6",
-                "w": "width * 1e-6",
-                "wfeed": "wfeed * 1e-6",
-            },
-        },
-    ]
-    s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
-    s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
-    s.create_port(name="BN", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="cap_rfcmim",
+        library="cornerCAP.lib",
+        ports={"PLUS": "right", "MINUS": "left", "BN": "bottom"},
+        params={"l": "length * 1e-6", "w": "width * 1e-6", "wfeed": "wfeed * 1e-6"},
+        sections=["cap_typ", "cap_bcs", "cap_wcs"],
+    )
 
 
 @gf.cell(schematic_function=rfcmim_schematic, tags=["IHP", "capacitor", "mim", "rf"])
@@ -814,9 +754,6 @@ def rfcmim(
     enc = MIM_RULES["Mim_c"]
     cont_size, cont_dist = tech.TECH.cont_size, tech.TECH.cont_spacing
 
-    def box(layer: LayerSpec, x1: float, y1: float, x2: float, y2: float) -> None:
-        c.add_polygon(gf.kdb.DPolygon(gf.kdb.DBox(x1, y1, x2, y2)), layer=layer)
-
     def ring(inner: float, outer: float) -> gf.kdb.Region:
         region = gf.kdb.Region(
             gf.kdb.DBox(-outer, -outer, lu + outer, wu + outer).to_itype(dbu)
@@ -827,14 +764,14 @@ def rfcmim(
 
     o = via_over + MIM_RULES["TV1_d"]
     contactArray(c, lu, wu, layer_vmim, 0, 0, o, o, MIM_RULES["TV1_a"], 0.42)
-    box(layer_mim, 0, 0, lu, wu)
-    box(layer_topmetal1, via_over, via_over, lu - via_over, wu - via_over)
-    box(layer_metal5, -enc, -enc, lu + enc, wu + enc)
-    box(layer_pwellblock, -3, -3, lu + 3, wu + 3)
-    box(layer_topmetal1, -5.6, feedoy, via_over, feedoy + wf)
+    add_box(c, layer_mim, 0, 0, lu, wu)
+    add_box(c, layer_topmetal1, via_over, via_over, lu - via_over, wu - via_over)
+    add_box(c, layer_metal5, -enc, -enc, lu + enc, wu + enc)
+    add_box(c, layer_pwellblock, -3, -3, lu + 3, wu + 3)
+    add_box(c, layer_topmetal1, -5.6, feedoy, via_over, feedoy + wf)
     for layer in noqrc_layers:
-        box(layer, -5.6, -5.6, lu + 5.6, wu + 5.6)
-    box(layer_metal5, lu + 5.6, feedoy, lu + 0.6, feedoy + wf)
+        add_box(c, layer, -5.6, -5.6, lu + 5.6, wu + 5.6)
+    add_box(c, layer_metal5, lu + 5.6, feedoy, lu + 0.6, feedoy + wf)
 
     # Ground ring, notched on the right where the Metal5 feed leaves
     notch = gf.kdb.Region(

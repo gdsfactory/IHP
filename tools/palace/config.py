@@ -36,7 +36,9 @@ __all__ = [
     "add_airbox",
     "add_entity",
     "add_outer_boundary",
+    "add_port_face",
     "material_properties",
+    "on_face",
     "palace_config",
 ]
 
@@ -74,6 +76,15 @@ def interior_point(tag: int) -> list[float]:
     return list(centre)
 
 
+def on_face(tag: int, point, tol: float = ON_FACE_UM) -> bool:
+    """*point* (µm) lies on the surface of face *tag*: inside its bounding box and within *tol* of the surface."""
+    box = gmsh.model.getBoundingBox(2, tag)
+    if any(point[k] < box[k] - tol or point[k] > box[k + 3] + tol for k in range(3)):
+        return False
+    closest = gmsh.model.getClosestPoint(2, tag, point)[0]
+    return sum((c - p) ** 2 for c, p in zip(closest, point)) ** 0.5 < tol
+
+
 def within(tag: int, point: list[float], piece: int) -> bool:
     """Face *piece* (its interior *point*) is part of face *tag*: inside its bounding box, *point* on its surface
     and inside its outline."""
@@ -84,9 +95,7 @@ def within(tag: int, point: list[float], piece: int) -> bool:
         for k in range(3)
     ):
         return False
-    closest = gmsh.model.getClosestPoint(2, tag, point)[0]
-    near = sum((c - p) ** 2 for c, p in zip(closest, point)) ** 0.5 < ON_FACE_UM
-    return near and bool(gmsh.model.isInside(2, tag, point))
+    return on_face(tag, point) and bool(gmsh.model.isInside(2, tag, point))
 
 
 def add_entity(
@@ -104,7 +113,7 @@ def add_entity(
     pieces outside every volume (inside a conductor hole) are dropped.
 
     Raises:
-        ValueError: nothing of *entity* is left.
+        ValueError: nothing of *entity* is left, or a face group lost all its faces.
     """
     gmsh.model.setCurrent(model.name)
     occ = gmsh.model.occ
@@ -121,6 +130,7 @@ def add_entity(
     pieces = dict(zip([*objects, entity], children))
     copy_tags = {t for tags in copies.values() for _, t in tags}
     members: dict[str, list[int]] = {owner: [] for owner in faces}
+    # ponytail: every face against every group face (bbox prefilter in within); an R-tree if models grow large
     for _, tag in gmsh.model.getEntities(2):
         if tag in copy_tags:
             continue
@@ -137,6 +147,9 @@ def add_entity(
             members[owner].append(tag)
     occ.remove([t for tags in copies.values() for t in tags], recursive=True)
     occ.synchronize()
+    lost = [o for o, tags in faces.items() if o != name and tags and not members[o]]
+    if lost:
+        raise ValueError(f"adding {name} left no face in the groups {lost}")
     new = members.pop(name) if entity[0] == 2 else [t for _, t in pieces[entity]]
     keep, loose = [], []
     for tag in (
@@ -166,6 +179,22 @@ def add_entity(
     tag = gmsh.model.addPhysicalGroup(entity[0], keep, name=name)
     group = PhysicalGroup(name, entity[0], tag, tuple(keep), kind, material)
     return replace(model, groups=[*groups, group])
+
+
+def add_port_face(
+    model: Model3D, name: str, corners: list[tuple[float, float, float]]
+) -> Model3D:
+    """*model* with the planar polygon *corners* (µm) as a 2D group *name* (see :func:`add_entity`).
+
+    Raises:
+        ValueError: no part of the face lies in the dielectric.
+    """
+    gmsh.model.setCurrent(model.name)
+    occ = gmsh.model.occ
+    points = [occ.addPoint(*corner) for corner in corners]
+    lines = [occ.addLine(a, b) for a, b in zip(points, points[1:] + points[:1])]
+    face = (2, occ.addPlaneSurface([occ.addCurveLoop(lines)]))
+    return add_entity(model, face, name, "port")
 
 
 def add_air(model: Model3D, height: float, material: str = "air") -> Model3D:
@@ -241,9 +270,7 @@ def palace_config(
     materials: dict,
     terminals,
     mesh: str = "model.msh",
-    boundaries: dict | None = None,
     order: int = 2,
-    output: str = "postpro",
     frequencies_Hz: tuple[float, ...] = (),
 ) -> dict[str, Any]:
     """The Palace config dict of *model* for *problem* ``"Electrostatic"``, ``"Magnetostatic"`` or ``"Driven"``.
@@ -256,8 +283,8 @@ def palace_config(
       (``LumpedPort`` 1, 2, ..., 50 Ω, port *k* is excitation *k*: the full S matrix); conductors are ``PEC``, the
       ``outer`` group ``Absorbing`` (order 2); solved at *frequencies_Hz*.
 
-    *materials* is ``ihp.<flavour>.MATERIAL_CARDS`` (each dielectric volume group's material); *boundaries* is merged
-    over the generated ``Boundaries``.
+    *materials* is ``ihp.<flavour>.MATERIAL_CARDS`` (each dielectric volume group's material). Palace writes its
+    output to ``postpro/``.
     """
     groups = {g.name: g for g in model.groups}
     outer = [groups["outer"].tag] if "outer" in groups else []
@@ -320,9 +347,9 @@ def palace_config(
     else:
         solver = {"Save": 0}
     return {
-        "Problem": {"Type": problem, "Verbose": 2, "Output": output},
+        "Problem": {"Type": problem, "Verbose": 2, "Output": "postpro"},
         "Model": {"Mesh": mesh, "L0": 1e-6},
         "Domains": {"Materials": domains},
-        "Boundaries": {**bounds, **(boundaries or {})},
+        "Boundaries": bounds,
         "Solver": {"Order": order, problem: solver, "Linear": LINEAR[problem]},
     }

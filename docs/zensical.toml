@@ -5,14 +5,21 @@ extra_javascript = ["_static/extra.js"]
 nav = [
   { "Home" = "index.md" },
   { "Reference" = [
-    { "Cells" = "cells.md" },
+    { "Cells (SG13G2)" = "cells.md" },
+    { "Cells (SG13CMOS5L)" = "cells_sg13cmos5l.md" },
     { "Layer Stack" = "layer_stack.md" },
     { "Gap Analysis" = "gap_analysis.md" },
     { "Changelog" = "changelog.md" }
   ] },
-  { "Simulation" = [
+  { "Showcase" = [
+    { "SG13G2 die" = "notebooks/die_showcase_sg13g2.md" },
+    { "SG13CMOS5L die" = "notebooks/die_showcase_sg13cmos5l.md" }
+  ] },
+  { "EM simulation" = [
     { "Palace CPW Demo" = "palace_demo_cpw.md" },
-    { "Palace Microstrip Demo" = "palace_demo_microstrip.md" }
+    { "Palace Microstrip Demo" = "palace_demo_microstrip.md" },
+    { "Capacitance (FasterCap, Palace, jaxFMM)" = "notebooks/em_capacitance.md" },
+    { "Inductance (FastHenry, Palace, jaxFMM)" = "notebooks/em_inductance.md" }
   ] },
   { "Examples" = [
     { "SPICE to pic.yml" = "examples/spice_to_yml.md" },

@@ -1,12 +1,7 @@
-"""Loads a default_config from this file.
-
-Can overwrite config with an optional `config.yml` file in the current working directory.
-"""
+"""Paths of the IHP SG13G2 flavour."""
 
 import pathlib
 
-cwd = pathlib.Path.cwd()
-cwd_config = cwd / "config.yml"
 module = pathlib.Path(__file__).parent.absolute()
 repo = module.parent.parent
 

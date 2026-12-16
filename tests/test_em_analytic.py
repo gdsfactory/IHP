@@ -13,18 +13,18 @@ import pytest
 pytest.importorskip("gmsh")
 pytest.importorskip("jaxfmm")
 
-from em_helpers import (  # noqa: E402
+import ihp.sg13g2  # noqa: E402
+from tools.common.geometry import reset  # noqa: E402
+from tools.common.solvers import find_binary  # noqa: E402
+from tools.examples import (  # noqa: E402
     STACK,
     bar_inductance,
+    gap_face,
     parallel_plate,
     plate_capacitance,
     square_loop,
     straight_wire,
 )
-
-import ihp.sg13g2  # noqa: E402
-from tools.common.geometry import reset  # noqa: E402
-from tools.common.solvers import find_binary  # noqa: E402
 
 FASTERCAP = find_binary("FASTERCAP_BIN", "FasterCap")
 FASTHENRY = find_binary("FASTHENRY_BIN", "fasthenry")
@@ -140,14 +140,10 @@ def test_straight_wire_inductance(solver, level, length, width, tmp_path) -> Non
 def loop_l(solver: str, name: str, tmp_path) -> float:
     """L between P1 and P2 of the square loop or inductor2; Palace's port face bridges the gap at the ports."""
     start = time.perf_counter()
-    level = STACK["topmetal2"]
-    z0, z1 = level.zmin, level.zmin + level.thickness
     if name == "square loop":
-        component = square_loop()
-        gap = [(-1, 2, z0), (1, 2, z0), (1, 2, z1), (-1, 2, z1)]
+        component, gap = square_loop(), gap_face(-1, 1, 2)
     else:
-        component = ihp.sg13g2.cells.inductor2()
-        gap = [(-1.05, -1, z0), (1.05, -1, z0), (1.05, -1, z1), (-1.05, -1, z1)]
+        component, gap = ihp.sg13g2.cells.inductor2(), gap_face(-1.05, 1.05, -1)
     if solver == "jaxfmm":
         from tools.jaxfmm.inductance import inductance
 
@@ -236,3 +232,33 @@ def test_pec_inductance_cross_tool(name, tmp_path) -> None:
         (tmp_path / solver).mkdir()
         values[solver] = loop_l(solver, name, tmp_path / solver)
     assert values["palace"] == pytest.approx(values["fasthenry hf"], rel=0.10), values
+
+
+def test_partial_inductance_gives_the_loop_inductance() -> None:
+    """The jaxFMM PEEC partial inductance matrix is symmetric and I·Lp·I is the loop L of :func:`inductance`."""
+    from tools.fasthenry.export import network
+    from tools.jaxfmm.inductance import dc_currents, inductance, partial_inductance
+
+    ihp.sg13g2.PDK.activate()
+    component = square_loop()
+    net = network(component, "sg13g2")
+    lp = partial_inductance(net)
+    current = dc_currents(net)[0]
+    assert lp == pytest.approx(lp.T, rel=1e-3, abs=1e-16)
+    loop = inductance(component, "sg13g2")[1][0, 0]
+    assert current @ lp @ current == pytest.approx(loop, rel=1e-3)
+
+
+def test_panel_charges_sum_to_the_capacitance() -> None:
+    from tools.jaxfmm.capacitance import capacitance, panel_charges
+
+    ihp.sg13g2.PDK.activate()
+    names, triangles, owner, charges = panel_charges(parallel_plate(), "sg13g2")
+    assert charges.shape == (len(triangles), len(names))
+    c = capacitance(parallel_plate(), "sg13g2")[1]
+    total = [
+        charges[owner == i, k].sum()
+        for i in range(len(names))
+        for k in range(len(names))
+    ]
+    assert total == pytest.approx(c.ravel(), rel=1e-3)

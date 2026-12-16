@@ -21,3 +21,10 @@ ngspice/Xyce libs. Simulation results shift slightly versus the previous release
 
 **Verilog-A from SPICE**: `scripts/spice_to_veriloga.py` converts a SPICE library to
 Verilog-A modules with oxymorph, `.model` parameters included.
+
+**VACASK conversion**: `scripts/convert_vacask_models.py` (`make vacask-models`) runs
+VACASK's `ng2vclib` converter, so it needs a VACASK source checkout in `VACASK_DIR`;
+`--postprocess-only` redoes only the repo-side post-processing. The SG13CMOS5L-only
+libs (`cornerMOSCAP`, `cornerPNP`, the moscap and pnpMPA model libs) are not in
+`ng2vclib`'s tech file list and have no VACASK version: those cells' schematics carry
+only the NgSpice model.

@@ -16,7 +16,14 @@ import gdsfactory as gf
 import klayout.db as kdb
 from gdsfactory.add_pins import add_electrical_pins
 
-__all__ = ["import_fixed", "load_layout"]
+__all__ = [
+    "find_layer",
+    "import_fixed",
+    "labelled_pins",
+    "load_layout",
+    "snap",
+    "texts",
+]
 
 GRID = 0.002
 

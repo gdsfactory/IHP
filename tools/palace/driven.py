@@ -19,7 +19,6 @@ The box is the stack over the layout's bounding box plus *margin*, with *air* µ
 
 from __future__ import annotations
 
-import importlib
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -27,8 +26,13 @@ import gdsfactory as gf
 import skrf
 
 from tools.common.geometry import Model3D, build_model
-from tools.palace.config import add_air, add_outer_boundary, palace_config
-from tools.palace.inductance import add_port_face
+from tools.common.nets import flavour_package
+from tools.palace.config import (
+    add_air,
+    add_outer_boundary,
+    add_port_face,
+    palace_config,
+)
 from tools.palace.parse import read_s_parameters
 from tools.palace.run import solve
 
@@ -85,7 +89,7 @@ def s_parameters(
     config = palace_config(
         model,
         "Driven",
-        materials=importlib.import_module(f"ihp.{flavour}").MATERIAL_CARDS,
+        materials=flavour_package(flavour).MATERIAL_CARDS,
         terminals=port_terminals(ports),
         order=order,
         frequencies_Hz=tuple(frequencies_Hz),

@@ -34,7 +34,7 @@ license = { file = "LICENSE" }
 name = "ihp-gdsfactory"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-version = "2.0.1"
+version = "3.0.0"
 
 [project.optional-dependencies]
 dev = [
@@ -42,6 +42,7 @@ dev = [
   "pytest-cov",
   "pytest_regressions",
   'jsondiff',
+  "packaging",
   "pytest-github-actions-annotate-failures",
   "pre-commit"
 ]
@@ -58,7 +59,6 @@ em = [
   "gmsh>=4.13",
   "meshio>=5.3",
   "pyvista>=0.44",
-  "scikit-rf>=1.0.0",
   "jaxfmm>=0.6"
 ]
 gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
@@ -148,6 +148,8 @@ select = [
 "ihp/sg13g2/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 "ihp/sg13g2/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 
+# The build backend is hatchling (above); these [tool.setuptools*] tables are not used by the build.
+# They stay because the pdk-ci-workflow pre-commit hooks read them (package discovery, package-data).
 [tool.setuptools]
 include-package-data = true
 
@@ -184,7 +186,7 @@ message_template = "Bump to {new_version}"
 tag_template = "v{new_version}"
 
 [tool.tbump.version]
-current = "2.0.1"
+current = "3.0.0"
 regex = '''
   (?P<major>\d+)
   \.

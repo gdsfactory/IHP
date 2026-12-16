@@ -8,10 +8,13 @@ from gdsfactory import Component
 from gdsfactory.add_pins import add_electrical_pins
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_device_guard_ring
-from ihp.sg13g2.cells.geometry import add_polygon
-
-_XS = "metal1_routing"
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_device_guard_ring,
+    add_polygon,
+    schematic_for_device,
+)
 
 
 def inductor2_schematic(
@@ -21,39 +24,15 @@ def inductor2_schematic(
     turns: int = 1,
     **kwargs,
 ) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "P1", "side": "top", "type": "electric"},
-        {"name": "P2", "side": "bottom", "type": "electric"},
-    ]
     # The PDK has no compact model for inductor2; simulate it as ``inductance``
     # in series with ``resistance`` (as the SAX model does). For RF work set
     # ``resistance`` to the loss at the operating frequency, 2*pi*f*L/Q.
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": "ihp_inductor_rl",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/local/ihp_inductor_rl.lib",
-            "sections": [],
-            "port_order": ["P1", "P2"],
-            "params": {"inductance": "inductance", "resistance": "resistance"},
-        },
-        {
-            "language": "spectre",
-            "implementation": "VACASK",
-            "name": "ihp_inductor_rl",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/vacask/ihp_inductor_rl.lib",
-            "sections": [],
-            "port_order": ["P1", "P2"],
-            "params": {"inductance": "inductance", "resistance": "resistance"},
-        },
-    ]
-    s.create_port(name="P1", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name="P2", cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model="ihp_inductor_rl",
+        library="local/ihp_inductor_rl.lib",
+        ports={"P1": "top", "P2": "bottom"},
+        params={"inductance": "inductance", "resistance": "resistance"},
+    )
 
 
 def inductor_min_diameter(w: float, s: float, turns: int) -> float:
@@ -147,20 +126,25 @@ def octagon_inductor(
     if type3 or nr_r % 2 == 0:
         add_box(c, TM2, -x_via, 30, x_via, w + 30)
 
+    def via_grid(x0: float, y0: float, mirror) -> None:
+        """nr_vias x nr_vias TopVia2 squares (0.9 um, 1.96 um pitch) from (x0, y0),
+        each followed by its partner box ``mirror(x, y)`` (upstream order)."""
+        y = y0
+        for _ in range(int(nr_vias)):
+            x = x0
+            for _ in range(int(nr_vias)):
+                add_box(c, TV2, x, y, x + 0.9, y + 0.9)
+                add_box(c, TV2, *mirror(x, y))
+                x += 1.96
+            y += 1.96
+
     def via_start() -> float:
         if nr_r in (1, 2):
             return (s + w / 2 if type3 else s / 2) + via_off
         return x_via + s + w + via_off
 
     if nr_r != 1:
-        x1_via, y1_via = via_start(), y2 + via_off
-        for _ in range(int(nr_vias)):
-            for _ in range(int(nr_vias)):
-                add_box(c, TV2, x1_via, y1_via, x1_via + 0.9, y1_via + 0.9)
-                add_box(c, TV2, -x1_via, y1_via, -(x1_via + 0.9), y1_via + 0.9)
-                x1_via += 1.96
-            x1_via = via_start()
-            y1_via += 1.96
+        via_grid(via_start(), y2 + via_off, lambda x, y: (-x, y, -(x + 0.9), y + 0.9))
 
     for index in range(nr_r):
         if index == 0:
@@ -227,21 +211,11 @@ def octagon_inductor(
                         (x_cross - (w + s - grid), y2 + w + d),
                     ],
                 )
-                x1_via, y1_via = x_via + via_off, y2 + w + d + via_off
-                for _ in range(int(nr_vias)):
-                    for _ in range(int(nr_vias)):
-                        add_box(c, TV2, x1_via, y1_via, x1_via + 0.9, y1_via + 0.9)
-                        add_box(
-                            c,
-                            TV2,
-                            -x1_via,
-                            y1_via + s + w,
-                            -(x1_via + 0.9),
-                            y1_via + 0.9 + s + w,
-                        )
-                        x1_via += 1.96
-                    x1_via = x_via + via_off
-                    y1_via += 1.96
+                via_grid(
+                    x_via + via_off,
+                    y2 + w + d + via_off,
+                    lambda x, y: (-x, y + s + w, -(x + 0.9), y + 0.9 + s + w),
+                )
 
             if index != 0:
                 add_polygon(
@@ -272,21 +246,16 @@ def octagon_inductor(
                         (x_cross - (w + s), y2),
                     ],
                 )
-                x1_via, y1_via = x_via + grid + via_off, y2 + w + s + via_off
-                for _ in range(int(nr_vias)):
-                    for _ in range(int(nr_vias)):
-                        add_box(c, TV2, x1_via, y1_via, x1_via + 0.9, y1_via + 0.9)
-                        add_box(
-                            c,
-                            TV2,
-                            -x1_via + grid,
-                            y1_via - s - w,
-                            -(x1_via - grid + 0.9),
-                            y1_via + 0.9 - s - w,
-                        )
-                        x1_via += 1.96
-                    x1_via = x_via + grid + via_off
-                    y1_via += 1.96
+                via_grid(
+                    x_via + grid + via_off,
+                    y2 + w + s + via_off,
+                    lambda x, y: (
+                        -x + grid,
+                        y - s - w,
+                        -(x - grid + 0.9),
+                        y + 0.9 - s - w,
+                    ),
+                )
 
         y2 = y2 - w - s
         x1 = x_via

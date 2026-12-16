@@ -7,7 +7,7 @@ from gdsfactory.technology import LayerStack
 
 from ihp.common.stack import build_layer_stack, read_itf, read_lyd25, read_palace_xml
 from ihp.sg13g2.config import PATH
-from ihp.sg13g2.tech import LAYER
+from ihp.sg13g2.layers import LAYER
 
 ITF = PATH.module / "parasitics" / "sg13g2_typ.itf"
 LYD25 = PATH.module / "klayout" / "tech" / "d25" / "sg13g2_beol.lyd25"

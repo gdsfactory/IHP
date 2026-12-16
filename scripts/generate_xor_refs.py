@@ -40,7 +40,7 @@ from tests.xor_sweeps import FLAVOUR_SWEEPS  # noqa: E402
 
 # Both vendored libraries register their Tech as "SG13_dev"; each run loads
 # one flavour, whose ``sg13_tech`` reads its own ``<flavour>_tech.json``.
-TECH_NAMES = {"sg13g2": "SG13_dev", "sg13cmos5l": "SG13_dev"}
+TECH_NAME = "SG13_dev"
 
 
 def preprocess_ifdefs(source: str, defines: set[str]) -> str:
@@ -119,7 +119,7 @@ def generate_reference(
     impl = load_pycell(
         flavour, device, module
     )()  # first, so the vendored Tech is registered
-    tech = Tech.get(TECH_NAMES[flavour])
+    tech = Tech.get(TECH_NAME)
     wrapper = PCellWrapper(impl, tech)
     unknown = set(params) - {d.name for d in wrapper.param_decls}
     if unknown:
@@ -140,7 +140,7 @@ def generate_reference(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--flavour", choices=sorted(TECH_NAMES), default="sg13g2")
+    parser.add_argument("--flavour", choices=("sg13g2", "sg13cmos5l"), default="sg13g2")
     parser.add_argument("sweeps", nargs="*", help="limit to these sweep ids")
     args = parser.parse_args()
 

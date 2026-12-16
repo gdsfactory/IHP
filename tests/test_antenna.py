@@ -152,6 +152,34 @@ def test_sax_round_trip() -> None:
     np.testing.assert_allclose(matched.s, expected.s, atol=1e-6)
 
 
+def test_multiport_order_follows_the_netlist() -> None:
+    """A 2-port antenna: the result's ports are the netlist's ``ports`` in their order."""
+    f = np.linspace(200e9, 300e9, 3)
+    s = np.zeros((3, 2, 2), complex)
+    s[:, 0, 0], s[:, 1, 1], s[:, 0, 1], s[:, 1, 0] = 0.1, 0.2, 0.3, 0.3  # reciprocal
+    antenna = skrf.Network(frequency=skrf.Frequency.from_f(f, unit="Hz"), s=s, z0=50)
+    netlist = {"instances": {"ant": "antenna"}, "ports": {"b": "ant,o2", "a": "ant,o1"}}
+    swapped = with_matching(antenna, netlist).s
+    np.testing.assert_allclose(swapped, s[:, ::-1, ::-1], atol=1e-6)
+
+
+def test_two_port_non_reciprocal_keeps_s_and_port_order() -> None:
+    """S12 != S21 survives the SAX round trip untransposed, and the result follows the netlist ``ports`` order."""
+    f = np.linspace(200e9, 300e9, 3)
+    s = np.zeros((3, 2, 2), complex)
+    s[:, 0, 0], s[:, 1, 1], s[:, 0, 1], s[:, 1, 0] = 0.1, 0.2, 0.3j, 0.4
+    antenna = skrf.Network(frequency=skrf.Frequency.from_f(f, unit="Hz"), s=s, z0=50)
+    for ports, expected in (
+        ({"p1": "ant,o1", "p2": "ant,o2"}, s),
+        ({"z": "ant,o1", "a": "ant,o2"}, s),
+        ({"a": "ant,o2", "z": "ant,o1"}, s[:, ::-1, ::-1]),
+    ):
+        netlist = {"instances": {"ant": "antenna"}, "ports": ports}
+        np.testing.assert_allclose(
+            with_matching(antenna, netlist).s, expected, atol=1e-6
+        )
+
+
 @pytest.mark.skipif(not PALACE, reason="palace not found")
 def test_dipole_end_to_end(tmp_path) -> None:
     """Palace run of the TopMetal2 dipole at 300 GHz: a finite pattern, S11 passive, gain at most directivity."""
@@ -177,7 +205,9 @@ def test_dipole_end_to_end(tmp_path) -> None:
     )
     assert np.isfinite(pattern.directivity_dBi).all()
     assert 1.0 < pattern.directivity_dBi.max() < 10.0
-    assert pattern.gain_dBi.max() <= pattern.directivity_dBi.max()
+    assert (
+        pattern.gain_dBi.max() <= pattern.directivity_dBi.max() + 1e-6
+    )  # float round-off
     assert abs(network.s[0, 0, 0]) <= 1.0
 
 

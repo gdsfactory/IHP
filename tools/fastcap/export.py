@@ -22,7 +22,6 @@ Coordinates are in metres, so the result is in farads.
 
 from __future__ import annotations
 
-import importlib
 import math
 from collections import defaultdict
 from collections.abc import Iterable
@@ -34,7 +33,7 @@ import shapely
 from shapely.geometry import box
 
 from tools.common.geometry import build_model, conductor_polygons, layer_stack, mesh
-from tools.common.nets import Nets, extract_nets
+from tools.common.nets import Nets, extract_nets, flavour_package
 
 __all__ = [
     "conductor_panels",
@@ -58,7 +57,7 @@ def background_levels(flavour: str) -> list:
 
 def permittivity(flavour: str, z: float) -> float:
     """εr of the background (``WAFER``) level at height *z* (µm); 1 (air) outside the stack."""
-    cards = importlib.import_module(f"ihp.{flavour}").MATERIAL_CARDS
+    cards = flavour_package(flavour).MATERIAL_CARDS
     for level in background_levels(flavour):
         if level.zmin <= z < level.zmin + level.thickness:
             return cards[level.material].rf.permittivity.eps_real.value

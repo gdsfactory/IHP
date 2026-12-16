@@ -34,7 +34,7 @@ MATERIAL_COLORS = {
 }
 
 
-def _gds_layer(layer_reference):
+def gds_layer(layer_reference):
     """Resolve physical layer/datatype pairs rather than KLayout indices."""
     if layer_reference is None:
         return None
@@ -46,7 +46,7 @@ def _gds_layer(layer_reference):
         return None
 
 
-def _material_color(material):
+def material_color(material):
     material = material.lower()
     return next(
         (
@@ -58,7 +58,7 @@ def _material_color(material):
     )
 
 
-def _layer_type(name, material):
+def layer_type(name, material):
     if "via" in name or name in {"cont", "vmim"}:
         return "via"
     material = material.lower()
@@ -76,7 +76,7 @@ def _layer_type(name, material):
     return "dielectric"
 
 
-def _extract_layers(layer_stack):
+def extract_layers(layer_stack):
     layers = []
     for name, level in layer_stack.layers.items():
         thickness = float(level.thickness or 0)
@@ -86,24 +86,24 @@ def _extract_layers(layer_stack):
             (float(level.zmin or 0), float(level.zmin or 0) + thickness)
         )
         material = level.material or ""
-        layer_pair = _gds_layer(level.layer)
+        layer_pair = gds_layer(level.layer)
         layers.append(
             {
                 "name": name,
                 "gds": f"{layer_pair[0]}/{layer_pair[1]}" if layer_pair else None,
                 "layer_pair": layer_pair,
                 "material": material,
-                "type": _layer_type(name.lower(), material),
+                "type": layer_type(name.lower(), material),
                 "zmin": round(bottom, 4),
                 "zmax": round(top, 4),
                 "thickness": round(abs(thickness), 4),
-                "color": _material_color(material),
+                "color": material_color(material),
             }
         )
     return sorted(layers, key=lambda layer: layer["zmin"])
 
 
-def _assign_columns(layers):
+def assign_columns(layers):
     """Give every connected overlap cluster one consistent column grid."""
     cluster = []
     cluster_top = -math.inf
@@ -137,11 +137,11 @@ def _assign_columns(layers):
     assign_cluster()
 
 
-def _compute_layout(layers):
+def compute_layout(layers):
     """Place uniform rows and physically scaled rows on a common canvas."""
     if not layers:
         return [], []
-    _assign_columns(layers)
+    assign_columns(layers)
     top_margin, plot_height = 45, 700
     bottom = min(layer["zmin"] for layer in layers)
     top = max(layer["zmax"] for layer in layers)
@@ -176,7 +176,7 @@ def _compute_layout(layers):
     return layers, ticks
 
 
-def _extract_cross_sections(pdk, layers):
+def extract_cross_sections(pdk, layers):
     layers_by_pair = {
         tuple(layer["layer_pair"]): layer
         for layer in layers
@@ -190,7 +190,7 @@ def _extract_cross_sections(pdk, layers):
             continue
         sections = []
         for section in cross_section.sections:
-            layer = layers_by_pair.get(_gds_layer(section.layer))
+            layer = layers_by_pair.get(gds_layer(section.layer))
             if layer is not None:
                 sections.append(
                     {
@@ -204,7 +204,7 @@ def _extract_cross_sections(pdk, layers):
     return cross_sections
 
 
-def _embed_data(data):
+def embed_data(data):
     """Keep JSON text from terminating its containing HTML script element."""
     return json.dumps(data).replace("<", "\\u003c")
 
@@ -225,13 +225,13 @@ def render_page(bands=None):
         pdk.activate()
         if pdk.layer_stack is None:
             continue
-        layers, ticks = _compute_layout(_extract_layers(pdk.layer_stack))
+        layers, ticks = compute_layout(extract_layers(pdk.layer_stack))
         if not layers:
             continue
         data = {
             "layers": layers,
             "ticks": ticks,
-            "cross_sections": _extract_cross_sections(pdk, layers),
+            "cross_sections": extract_cross_sections(pdk, layers),
         }
         if band_label:
             parts.append(f"\n## {escape(band_label)}\n")
@@ -246,7 +246,7 @@ def render_page(bands=None):
             "<h2>Cross-Sections</h2>\n"
             '<div class="stack-viewer"><svg class="cross-section-svg" width="1000" height="500" '
             'role="img" aria-label="PDK cross-sections"></svg><div class="stack-tooltip" hidden></div></div>\n'
-            f'<script type="application/json" class="stack-data">{_embed_data(data)}</script>\n'
+            f'<script type="application/json" class="stack-data">{embed_data(data)}</script>\n'
             "</div>\n"
         )
     parts.append(f"<script>\n{javascript}\n</script>\n")

@@ -11,7 +11,7 @@ from gdsfactory.typings import CrossSectionSpec, LayerSpec, Size
 from .. import tech
 
 
-def _get_stack_geometry(
+def get_stack_geometry(
     signal_cross_section: CrossSectionSpec,
     ground_cross_section: CrossSectionSpec,
 ) -> tuple[float, float]:
@@ -39,7 +39,7 @@ def _get_stack_geometry(
     return stack_height, signal_layer_thickness
 
 
-def _calculate_effective_dielectric_constant(
+def calculate_effective_dielectric_constant(
     signal_cross_section: CrossSectionSpec = "topmetal2_routing",
     ground_cross_section: CrossSectionSpec = "topmetal1_routing",
     e_r: float = 4.1,
@@ -58,7 +58,7 @@ def _calculate_effective_dielectric_constant(
     if isinstance(ground_cross_section, list):
         return e_r
 
-    h_p, t = _get_stack_geometry(signal_cross_section, ground_cross_section)
+    h_p, t = get_stack_geometry(signal_cross_section, ground_cross_section)
 
     # calculate distance from signal layer to surface
     layers = gf.get_active_pdk().get_layer_stack().layers
@@ -73,7 +73,7 @@ def _calculate_effective_dielectric_constant(
     return e_eff
 
 
-def _calculate_width_from_Z0(
+def calculate_width_from_Z0(
     Z0: float,
     signal_cross_section: CrossSectionSpec,
     ground_cross_section: CrossSectionSpec | list[CrossSectionSpec],
@@ -102,8 +102,8 @@ def _calculate_width_from_Z0(
         ValueError: If the calculated width is negative.
     """
     if isinstance(ground_cross_section, list):
-        h_below, t = _get_stack_geometry(signal_cross_section, ground_cross_section[0])
-        h_above, t = _get_stack_geometry(signal_cross_section, ground_cross_section[1])
+        h_below, t = get_stack_geometry(signal_cross_section, ground_cross_section[0])
+        h_above, t = get_stack_geometry(signal_cross_section, ground_cross_section[1])
         # approximation from https://www.pcbway.com/pcb_prototype/impedance_calculator.html
         width = (
             1.9
@@ -112,7 +112,7 @@ def _calculate_width_from_Z0(
             - t
         ) / 0.8
     else:
-        stack_height, signal_layer_thickness = _get_stack_geometry(
+        stack_height, signal_layer_thickness = get_stack_geometry(
             signal_cross_section, ground_cross_section
         )
         # approximation from https://chemandy.com/calculators/microstrip-transmission-line-calculator-ipc2141.htm
@@ -141,7 +141,7 @@ def _calculate_width_from_Z0(
     return width
 
 
-def _calculate_Z0_from_width(
+def calculate_Z0_from_width(
     width: float,
     signal_cross_section: CrossSectionSpec,
     ground_cross_section: CrossSectionSpec | list[CrossSectionSpec],
@@ -171,9 +171,9 @@ def _calculate_Z0_from_width(
         ValueError: If the calculated Z0 is negative.
     """
     if isinstance(ground_cross_section, list):
-        h_below, t = _get_stack_geometry(signal_cross_section, ground_cross_section[0])
+        h_below, t = get_stack_geometry(signal_cross_section, ground_cross_section[0])
 
-        h_above, t = _get_stack_geometry(signal_cross_section, ground_cross_section[1])
+        h_above, t = get_stack_geometry(signal_cross_section, ground_cross_section[1])
         # approximation from https://www.pcbway.com/pcb_prototype/impedance_calculator.html
         Z0 = (
             80
@@ -183,7 +183,7 @@ def _calculate_Z0_from_width(
         )
 
     else:
-        stack_height, signal_layer_thickness = _get_stack_geometry(
+        stack_height, signal_layer_thickness = get_stack_geometry(
             signal_cross_section, ground_cross_section
         )
 
@@ -202,7 +202,7 @@ def _calculate_Z0_from_width(
     return Z0
 
 
-def _resolve_tline_width_and_Z0(
+def resolve_tline_width_and_Z0(
     width: float | None,
     Z0: float | None,
     signal_cross_section: CrossSectionSpec,
@@ -225,14 +225,14 @@ def _resolve_tline_width_and_Z0(
         if Z0 is None:
             width = gf.get_cross_section(signal_cross_section).width
         else:
-            width = _calculate_width_from_Z0(
+            width = calculate_width_from_Z0(
                 Z0=Z0,
                 ground_cross_section=ground_cross_section,
                 signal_cross_section=signal_cross_section,
             )
 
     if Z0 is None:
-        Z0 = _calculate_Z0_from_width(
+        Z0 = calculate_Z0_from_width(
             width=width,
             ground_cross_section=ground_cross_section,
             signal_cross_section=signal_cross_section,
@@ -484,7 +484,7 @@ def tline(
     Raises:
         ValueError: If both *width* and *Z0* are provided.
     """
-    width, Z0 = _resolve_tline_width_and_Z0(
+    width, Z0 = resolve_tline_width_and_Z0(
         width=width,
         Z0=Z0,
         signal_cross_section=signal_cross_section,
@@ -559,7 +559,7 @@ def tline_bend_circular(
         Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
     """
 
-    width, Z0 = _resolve_tline_width_and_Z0(
+    width, Z0 = resolve_tline_width_and_Z0(
         width=width,
         Z0=Z0,
         signal_cross_section=signal_cross_section,
@@ -635,7 +635,7 @@ def tline_bend_euler(
         Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
     """
 
-    width, Z0 = _resolve_tline_width_and_Z0(
+    width, Z0 = resolve_tline_width_and_Z0(
         width=width,
         Z0=Z0,
         signal_cross_section=signal_cross_section,
@@ -709,7 +709,7 @@ def tline_bend_s(
         Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
     """
 
-    width, Z0 = _resolve_tline_width_and_Z0(
+    width, Z0 = resolve_tline_width_and_Z0(
         width=width,
         Z0=Z0,
         signal_cross_section=signal_cross_section,
@@ -763,7 +763,7 @@ def tline_corner(
     Returns:
         A corner component with four electrical ports.
     """
-    width, Z0 = _resolve_tline_width_and_Z0(
+    width, Z0 = resolve_tline_width_and_Z0(
         width=width,
         Z0=Z0,
         signal_cross_section=signal_cross_section,
@@ -876,14 +876,14 @@ def coupler_tline(
     """
     Z0 = sqrt(Z0e * Z0o)
 
-    width = _calculate_width_from_Z0(
+    width = calculate_width_from_Z0(
         Z0=Z0,
         ground_cross_section=ground_cross_section,
         signal_cross_section=signal_cross_section,
         e_r=e_r,
     )
 
-    h, t = _get_stack_geometry(signal_cross_section, ground_cross_section)
+    h, t = get_stack_geometry(signal_cross_section, ground_cross_section)
 
     # calculate separation gap from even and odd mode impedances
     # https://www.dmcrf.com/microstrip-calculators/differential-microstrip-impedance-calculator/

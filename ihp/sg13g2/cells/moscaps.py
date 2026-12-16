@@ -3,10 +3,13 @@
 import gdsfactory as gf
 from kfactory.schematic import DSchematic
 
-from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
-from ihp.sg13g2.cells.geometry import contact_array
-
-_XS = "metal1_routing"
+from ihp.sg13g2.cells.geometry import (
+    GridFix,
+    add_box,
+    add_pin_port,
+    contact_array,
+    schematic_for_device,
+)
 
 # Upstream rule values used by both MOS capacitors.
 CONT = 0.16  # Cnt_a
@@ -28,26 +31,14 @@ MOSCAP_MIN, MOSCAP_MAX = 1.0, 30.0
 
 
 def schematic_for_moscap(name: str, bulk: str) -> DSchematic:
-    s = DSchematic()
-    s.info["ports"] = [
-        {"name": "G", "side": "top", "type": "electric"},
-        {"name": bulk, "side": "bottom", "type": "electric"},
-    ]
-    s.info["models"] = [
-        {
-            "language": "spice",
-            "implementation": "NgSpice",
-            "name": f"sg13_{name}",
-            "spice_type": "SUBCKT",
-            "library": "ihp/sg13g2/models/spice/ngspice/cornerMOSCAP.lib",
-            "sections": ["moscap_tt"],
-            "port_order": ["G", bulk],
-            "params": {"w": "width * 1e-6", "l": "length * 1e-6"},
-        },
-    ]
-    s.create_port(name="G", cross_section=_XS, x=0, y=1, orientation=90)
-    s.create_port(name=bulk, cross_section=_XS, x=0, y=-1, orientation=270)
-    return s
+    return schematic_for_device(
+        model=f"sg13_{name}",
+        library="cornerMOSCAP.lib",
+        ports={"G": "top", bulk: "bottom"},
+        params={"w": "width * 1e-6", "l": "length * 1e-6"},
+        sections=["moscap_tt"],
+        vacask=False,
+    )
 
 
 def moscap_n_schematic(width: float = 1.0, length: float = 1.0) -> DSchematic:
@@ -130,7 +121,7 @@ def moscap_n(width: float = 1.0, length: float = 1.0) -> gf.Component:
     psd_pactiv_pwell_space = 0.18  # pSD_d
 
     gate_m1, bottom_m1, gate_ext, active_ext = gate_stack(c, cap_l, cap_w)
-    add_metal1_port(c, "G", *gate_m1)
+    add_pin_port(c, "G", *gate_m1)
     gate_bottom = -gate_ext
     bottom_gate_cont_top_m1 = bottom_m1[3]
 
@@ -192,7 +183,7 @@ def moscap_n(width: float = 1.0, length: float = 1.0) -> gf.Component:
         tap_cont_top + M1_ENDCAP,
     )
     add_box(c, "Metal1drawing", *sub_m1)
-    add_metal1_port(c, "SUB", *sub_m1)
+    add_pin_port(c, "SUB", *sub_m1)
 
     side_cont_bottom = tap_cont_top + CONT_SPACE_BIG
     left_cont_right2 = left_tap_right - CONT_ACTIV_ENC
@@ -251,7 +242,7 @@ def moscap_p(width: float = 1.0, length: float = 1.0) -> gf.Component:
     psd_nactiv_nwell_space = 0.03  # pSD_d1
 
     gate_m1, bottom_m1, gate_ext, active_ext = gate_stack(c, cap_l, cap_w)
-    add_metal1_port(c, "G", *bottom_m1)
+    add_pin_port(c, "G", *bottom_m1)
     gate_top = cap_w + gate_ext
     top_gate_m1_bottom, top_gate_m1_top = gate_m1[1], gate_m1[3]
     bottom_gate_cont_top = bottom_m1[3]
@@ -332,7 +323,7 @@ def moscap_p(width: float = 1.0, length: float = 1.0) -> gf.Component:
         (right_act_m1_left, side_m1_bottom, right_m1[1], act_m1_top),
     ):
         add_box(c, "Metal1drawing", *box)
-    add_metal1_port(
+    add_pin_port(
         c,
         "NW",
         top_cont_left - e,

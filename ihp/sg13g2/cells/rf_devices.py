@@ -6,8 +6,8 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import CrossSectionSpec
 
 from ihp.sg13g2.cells.waveguides import (
-    _calculate_effective_dielectric_constant,
-    _calculate_width_from_Z0,
+    calculate_effective_dielectric_constant,
+    calculate_width_from_Z0,
     coupler_tline,
     tline,
     tline_corner,
@@ -15,8 +15,21 @@ from ihp.sg13g2.cells.waveguides import (
 
 from .. import tech
 
+# corner_rectangle is a sub-cell with required arguments, not a PDK cell.
+__all__ = [
+    "branch_line_coupler",
+    "butterworth_prototype",
+    "chebyshev_prototype",
+    "coupled_line_bandpass_filter",
+    "directional_coupler",
+    "estimate_rppd_length",
+    "hairpin_coupled_line_bandpass_filter",
+    "quarter_wave_transformer",
+    "wilkinson_power_divider",
+]
 
-def _estimate_rppd_length(
+
+def estimate_rppd_length(
     resistance_ohm: float, width_um: float, sheet_res_ohm_per_sq: float = 300.0
 ) -> float:
     """Estimate rppd length from target resistance using upstream resistor model constants."""
@@ -53,19 +66,19 @@ def branch_line_coupler(
     corner = gf.Component()
 
     # calculate the needed widths
-    width_Z0 = _calculate_width_from_Z0(
+    width_Z0 = calculate_width_from_Z0(
         Z0=Z0,
         ground_cross_section=ground_cross_section,
         signal_cross_section=signal_cross_section,
         e_r=e_r,
     )
-    width_Z0_sqrt2 = _calculate_width_from_Z0(
+    width_Z0_sqrt2 = calculate_width_from_Z0(
         Z0=Z0 / sqrt(2),
         ground_cross_section=ground_cross_section,
         signal_cross_section=signal_cross_section,
         e_r=e_r,
     )
-    e_eff = _calculate_effective_dielectric_constant(
+    e_eff = calculate_effective_dielectric_constant(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         e_r=e_r,
@@ -277,13 +290,13 @@ def wilkinson_power_divider(
     c = gf.Component()
 
     # calculate the needed widths
-    width_Z0 = _calculate_width_from_Z0(
+    width_Z0 = calculate_width_from_Z0(
         Z0=Z0,
         ground_cross_section=ground_cross_section,
         signal_cross_section=signal_cross_section,
         e_r=e_r,
     )
-    width_Z0_sqrt2 = _calculate_width_from_Z0(
+    width_Z0_sqrt2 = calculate_width_from_Z0(
         Z0=Z0 * sqrt(2),
         ground_cross_section=ground_cross_section,
         signal_cross_section=signal_cross_section,
@@ -301,7 +314,7 @@ def wilkinson_power_divider(
     )
 
     # calculate the quarter wave length for the given frequency and cross-section
-    e_eff = _calculate_effective_dielectric_constant(
+    e_eff = calculate_effective_dielectric_constant(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         e_r=e_r,
@@ -316,7 +329,7 @@ def wilkinson_power_divider(
 
     # for future use
     width_R = 100
-    length_R = _estimate_rppd_length(resistance_ohm=2 * Z0, width_um=width_R)
+    length_R = estimate_rppd_length(resistance_ohm=2 * Z0, width_um=width_R)
 
     # create and connect the corner piece for the connection line
     connection_corner = gf.Component()
@@ -671,7 +684,7 @@ def directional_coupler(
 
     c = gf.Component()
 
-    e_eff = _calculate_effective_dielectric_constant(
+    e_eff = calculate_effective_dielectric_constant(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         e_r=e_r,
@@ -797,7 +810,7 @@ def quarter_wave_transformer(
 
     c = gf.Component()
 
-    e_eff = _calculate_effective_dielectric_constant(
+    e_eff = calculate_effective_dielectric_constant(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         e_r=e_r,
@@ -852,7 +865,7 @@ def quarter_wave_transformer(
     return c
 
 
-def _butterworth_prototype(N: int) -> list[float]:
+def butterworth_prototype(N: int) -> list[float]:
     """Return Butterworth lowpass prototype element values g_0 … g_{N+1}."""
     # g = [1.0]
     g = []
@@ -862,7 +875,7 @@ def _butterworth_prototype(N: int) -> list[float]:
     return g
 
 
-def _chebyshev_prototype(N: int, ripple_dB: float) -> list[float]:
+def chebyshev_prototype(N: int, ripple_dB: float) -> list[float]:
     """Return Chebyshev lowpass prototype element values g_1 … g_{N+1}.
 
     Uses the standard recursion from Pozar / Matthaei-Young-Jones.
@@ -940,9 +953,9 @@ def coupled_line_bandpass_filter(
     # get filter coefficients
     # g = [g1 g2 ... gN gN+1] for N-th order filter
     if filter_type == "butter":
-        g = _butterworth_prototype(order)
+        g = butterworth_prototype(order)
     elif filter_type == "cheby":
-        g = _chebyshev_prototype(order, ripple_dB)
+        g = chebyshev_prototype(order, ripple_dB)
 
     fractional_bandwidth = bandwidth / frequency
     f_2 = frequency * (1 + fractional_bandwidth / 2)
@@ -980,7 +993,7 @@ def coupled_line_bandpass_filter(
     for j in range(order + 1):
         k[j] = (f_2 - f_1) / sqrt(f_1 * f_2 * g[j] * g[j + 1])
 
-    e_eff = _calculate_effective_dielectric_constant(
+    e_eff = calculate_effective_dielectric_constant(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         e_r=e_r,
@@ -1035,7 +1048,7 @@ def coupled_line_bandpass_filter(
 
 
 @gf.cell
-def _corner_rectangle(
+def corner_rectangle(
     width: float,
     length: float,
     cross_section: CrossSectionSpec = "topmetal2_routing",
@@ -1132,9 +1145,9 @@ def hairpin_coupled_line_bandpass_filter(
     # get filter coefficients
     # g = [g1 g2 ... gN gN+1] for N-th order filter
     if filter_type == "butter":
-        g = _butterworth_prototype(order)
+        g = butterworth_prototype(order)
     elif filter_type == "cheby":
-        g = _chebyshev_prototype(order, ripple_dB)
+        g = chebyshev_prototype(order, ripple_dB)
 
     fractional_bandwidth = bandwidth / frequency
     f_2 = frequency * (1 + fractional_bandwidth / 2)
@@ -1172,13 +1185,13 @@ def hairpin_coupled_line_bandpass_filter(
     for j in range(order + 1):
         k[j] = (f_2 - f_1) / sqrt(f_1 * f_2 * g[j] * g[j + 1])
 
-    e_eff = _calculate_effective_dielectric_constant(
+    e_eff = calculate_effective_dielectric_constant(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         e_r=e_r,
     )
 
-    width_Z0 = _calculate_width_from_Z0(
+    width_Z0 = calculate_width_from_Z0(
         Z0=Z0,
         ground_cross_section=ground_cross_section,
         signal_cross_section=signal_cross_section,
@@ -1241,7 +1254,7 @@ def hairpin_coupled_line_bandpass_filter(
             )
         )
         corner_l = c.add_ref(
-            _corner_rectangle(
+            corner_rectangle(
                 width=width_Z0,
                 length=previous_line_ref.ports["e3"].width,
                 cross_section=signal_cross_section,
@@ -1261,7 +1274,7 @@ def hairpin_coupled_line_bandpass_filter(
         )
 
         corner_r = c.add_ref(
-            _corner_rectangle(
+            corner_rectangle(
                 width=width_Z0,
                 length=section_i.ports["e3"].width,
                 cross_section=signal_cross_section,
@@ -1284,7 +1297,7 @@ def hairpin_coupled_line_bandpass_filter(
         previous_line_ref = section_i
 
     corner_l = c.add_ref(
-        _corner_rectangle(
+        corner_rectangle(
             width=width_Z0,
             length=previous_line_ref.ports["e3"].width,
             cross_section=signal_cross_section,
@@ -1302,7 +1315,7 @@ def hairpin_coupled_line_bandpass_filter(
     )
 
     corner_r = c.add_ref(
-        _corner_rectangle(
+        corner_rectangle(
             width=width_Z0,
             length=width_Z0,
             cross_section=signal_cross_section,

@@ -32,7 +32,7 @@ BUILTIN_SYMBOL_PINS = {
 }
 
 
-def _schematic_functions():
+def schematic_functions():
     for info in pkgutil.iter_modules(ihp.cells.__path__):
         module = importlib.import_module(f"ihp.cells.{info.name}")
         for name, fn in inspect.getmembers(module, inspect.isfunction):
@@ -41,7 +41,7 @@ def _schematic_functions():
                     yield pytest.param(fn, id=f"{info.name}.{name}")
 
 
-@pytest.mark.parametrize("schematic_function", list(_schematic_functions()))
+@pytest.mark.parametrize("schematic_function", list(schematic_functions()))
 def test_builtin_symbol_matches_cell_pins(schematic_function) -> None:
     info = schematic_function().info
     symbol = info.get("symbol")
