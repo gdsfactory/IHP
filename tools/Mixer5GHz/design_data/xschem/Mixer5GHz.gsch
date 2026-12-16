@@ -1,0 +1,2743 @@
+{
+  "Mixer5GHz:C1": {
+    "type": "ckt",
+    "model": "ihp.cells.capacitors.cmim",
+    "name": "C1",
+    "props": {
+      "width": 11.745,
+      "length": 9.445
+    },
+    "nets": {
+      "MINUS": "LOP",
+      "PLUS": "VDC"
+    },
+    "x": 0,
+    "y": 2,
+    "transform": [
+      0,
+      -1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "irl_x": 0.0,
+    "irl_y": 50.0,
+    "bbox_width": 11.366,
+    "bbox_height": 13.666,
+    "bbox_xmin": -5.683,
+    "bbox_ymin": -6.833
+  },
+  "Mixer5GHz:L1": {
+    "type": "ckt",
+    "model": "ihp.cells.inductors.inductor2",
+    "name": "L1",
+    "props": {
+      "inductance": 2e-09
+    },
+    "nets": {
+      "P1": "VDC",
+      "P2": "LOP"
+    },
+    "x": 4,
+    "y": 2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 100.0,
+    "irl_y": 50.0,
+    "bbox_width": 89.35,
+    "bbox_height": 89.35,
+    "bbox_xmin": -44.675,
+    "bbox_ymin": 0.0
+  },
+  "Mixer5GHz:R1": {
+    "type": "ckt",
+    "model": "ihp.cells.resistors.rppd",
+    "name": "R1",
+    "props": {
+      "dx": 4.4,
+      "dy": 1.5
+    },
+    "nets": {
+      "P1": "LOP",
+      "P2": "VDC",
+      "BN": "net8"
+    },
+    "x": 8,
+    "y": 2,
+    "transform": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    "irl_x": 200.0,
+    "irl_y": 50.0,
+    "bbox_width": 4.8,
+    "bbox_height": 2.72,
+    "bbox_xmin": -0.2,
+    "bbox_ymin": -0.61
+  },
+  "Mixer5GHz:C2": {
+    "type": "ckt",
+    "model": "ihp.cells.capacitors.cmim",
+    "name": "C2",
+    "props": {
+      "width": 11.745,
+      "length": 9.445
+    },
+    "nets": {
+      "MINUS": "LON",
+      "PLUS": "VDC"
+    },
+    "x": 14,
+    "y": 2,
+    "transform": [
+      0,
+      -1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "irl_x": 350.0,
+    "irl_y": 50.0,
+    "bbox_width": 11.366,
+    "bbox_height": 13.666,
+    "bbox_xmin": -5.683,
+    "bbox_ymin": -6.833
+  },
+  "Mixer5GHz:L2": {
+    "type": "ckt",
+    "model": "ihp.cells.inductors.inductor2",
+    "name": "L2",
+    "props": {
+      "inductance": 2e-09
+    },
+    "nets": {
+      "P1": "VDC",
+      "P2": "LON"
+    },
+    "x": 18,
+    "y": 2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 450.0,
+    "irl_y": 50.0,
+    "bbox_width": 89.35,
+    "bbox_height": 89.35,
+    "bbox_xmin": -44.675,
+    "bbox_ymin": 0.0
+  },
+  "Mixer5GHz:R2": {
+    "type": "ckt",
+    "model": "ihp.cells.resistors.rppd",
+    "name": "R2",
+    "props": {
+      "dx": 4.4,
+      "dy": 1.5
+    },
+    "nets": {
+      "P1": "LON",
+      "P2": "VDC",
+      "BN": "net11"
+    },
+    "x": 22,
+    "y": 2,
+    "transform": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    "irl_x": 550.0,
+    "irl_y": 50.0,
+    "bbox_width": 4.8,
+    "bbox_height": 2.72,
+    "bbox_xmin": -0.2,
+    "bbox_ymin": -0.61
+  },
+  "Mixer5GHz:M11": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M11",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 15
+    },
+    "nets": {
+      "D": "LOP",
+      "G": "LON",
+      "B": "net3",
+      "S": "LO_TAIL"
+    },
+    "x": 4,
+    "y": 10,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 100.0,
+    "irl_y": 250.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M12": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M12",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 15
+    },
+    "nets": {
+      "D": "LON",
+      "G": "LOP",
+      "B": "net10",
+      "S": "LO_TAIL"
+    },
+    "x": 18,
+    "y": 10,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 450.0,
+    "irl_y": 250.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M9": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M9",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 20
+    },
+    "nets": {
+      "D": "IDC",
+      "G": "IDC",
+      "B": "net6",
+      "S": "GND"
+    },
+    "x": 6,
+    "y": 15,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 150.0,
+    "irl_y": 375.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M10": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M10",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 20
+    },
+    "nets": {
+      "D": "LO_TAIL",
+      "G": "IDC",
+      "B": "net9",
+      "S": "GND"
+    },
+    "x": 11,
+    "y": 15,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 275.0,
+    "irl_y": 375.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:RL1": {
+    "type": "ckt",
+    "model": "ihp.cells.resistors.rppd",
+    "name": "RL1",
+    "props": {
+      "dx": 4.5,
+      "dy": 3.2
+    },
+    "nets": {
+      "P1": "RFP",
+      "P2": "VDC",
+      "BN": "net12"
+    },
+    "x": 32,
+    "y": 2,
+    "transform": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    "irl_x": 800.0,
+    "irl_y": 50.0,
+    "bbox_width": 4.9,
+    "bbox_height": 4.42,
+    "bbox_xmin": -0.2,
+    "bbox_ymin": -0.61
+  },
+  "Mixer5GHz:RL2": {
+    "type": "ckt",
+    "model": "ihp.cells.resistors.rppd",
+    "name": "RL2",
+    "props": {
+      "dx": 4.5,
+      "dy": 3.2
+    },
+    "nets": {
+      "P1": "RFN",
+      "P2": "VDC",
+      "BN": "net30"
+    },
+    "x": 47,
+    "y": 2,
+    "transform": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    "irl_x": 1175.0,
+    "irl_y": 50.0,
+    "bbox_width": 4.9,
+    "bbox_height": 4.42,
+    "bbox_xmin": -0.2,
+    "bbox_ymin": -0.61
+  },
+  "Mixer5GHz:M5": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M5",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 10
+    },
+    "nets": {
+      "D": "RFP",
+      "G": "LOP",
+      "B": "net15",
+      "S": "QUAD_L"
+    },
+    "x": 32,
+    "y": 9,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 800.0,
+    "irl_y": 225.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M6": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M6",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 10
+    },
+    "nets": {
+      "D": "RFN",
+      "G": "LON",
+      "B": "net24",
+      "S": "QUAD_L"
+    },
+    "x": 37,
+    "y": 9,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 925.0,
+    "irl_y": 225.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M7": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M7",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 10
+    },
+    "nets": {
+      "D": "RFP",
+      "G": "LON",
+      "B": "net27",
+      "S": "QUAD_R"
+    },
+    "x": 42,
+    "y": 9,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1050.0,
+    "irl_y": 225.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M8": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M8",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 10
+    },
+    "nets": {
+      "D": "RFN",
+      "G": "LOP",
+      "B": "net32",
+      "S": "QUAD_R"
+    },
+    "x": 47,
+    "y": 9,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1175.0,
+    "irl_y": 225.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M3": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M3",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 15
+    },
+    "nets": {
+      "D": "QUAD_L",
+      "G": "IFP",
+      "B": "net18",
+      "S": "MIX_TAIL"
+    },
+    "x": 34,
+    "y": 15,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 850.0,
+    "irl_y": 375.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M4": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M4",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 15
+    },
+    "nets": {
+      "D": "QUAD_R",
+      "G": "IFN",
+      "B": "net29",
+      "S": "MIX_TAIL"
+    },
+    "x": 45,
+    "y": 15,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1125.0,
+    "irl_y": 375.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M2": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M2",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 20
+    },
+    "nets": {
+      "D": "IDC",
+      "G": "IDC",
+      "B": "net21",
+      "S": "GND"
+    },
+    "x": 35,
+    "y": 20,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 875.0,
+    "irl_y": 500.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M1": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M1",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 20
+    },
+    "nets": {
+      "D": "MIX_TAIL",
+      "G": "IDC",
+      "B": "net26",
+      "S": "GND"
+    },
+    "x": 40,
+    "y": 20,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1000.0,
+    "irl_y": 500.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:C3": {
+    "type": "ckt",
+    "model": "ihp.cells.capacitors.cmim",
+    "name": "C3",
+    "props": {
+      "width": 19.1,
+      "length": 10.7
+    },
+    "nets": {
+      "MINUS": "OSCP",
+      "PLUS": "VCC"
+    },
+    "x": 60,
+    "y": 2,
+    "transform": [
+      0,
+      -1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "irl_x": 1500.0,
+    "irl_y": 50.0,
+    "bbox_width": 12.62,
+    "bbox_height": 21.02,
+    "bbox_xmin": -6.31,
+    "bbox_ymin": -10.51
+  },
+  "Mixer5GHz:L3": {
+    "type": "ckt",
+    "model": "ihp.cells.inductors.inductor2",
+    "name": "L3",
+    "props": {
+      "inductance": 2e-09
+    },
+    "nets": {
+      "P1": "VCC",
+      "P2": "OSCP"
+    },
+    "x": 64,
+    "y": 2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1600.0,
+    "irl_y": 50.0,
+    "bbox_width": 89.35,
+    "bbox_height": 89.35,
+    "bbox_xmin": -44.675,
+    "bbox_ymin": 0.0
+  },
+  "Mixer5GHz:R3": {
+    "type": "ckt",
+    "model": "ihp.cells.resistors.rppd",
+    "name": "R3",
+    "props": {
+      "dx": 4.35,
+      "dy": 1.5
+    },
+    "nets": {
+      "P1": "OSCP",
+      "P2": "VCC",
+      "BN": "net42"
+    },
+    "x": 68,
+    "y": 2,
+    "transform": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    "irl_x": 1700.0,
+    "irl_y": 50.0,
+    "bbox_width": 4.75,
+    "bbox_height": 2.72,
+    "bbox_xmin": -0.2,
+    "bbox_ymin": -0.61
+  },
+  "Mixer5GHz:C4": {
+    "type": "ckt",
+    "model": "ihp.cells.capacitors.cmim",
+    "name": "C4",
+    "props": {
+      "width": 19.1,
+      "length": 10.7
+    },
+    "nets": {
+      "MINUS": "OSCN",
+      "PLUS": "VCC"
+    },
+    "x": 74,
+    "y": 2,
+    "transform": [
+      0,
+      -1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "irl_x": 1850.0,
+    "irl_y": 50.0,
+    "bbox_width": 12.62,
+    "bbox_height": 21.02,
+    "bbox_xmin": -6.31,
+    "bbox_ymin": -10.51
+  },
+  "Mixer5GHz:L4": {
+    "type": "ckt",
+    "model": "ihp.cells.inductors.inductor2",
+    "name": "L4",
+    "props": {
+      "inductance": 2e-09
+    },
+    "nets": {
+      "P1": "VCC",
+      "P2": "OSCN"
+    },
+    "x": 78,
+    "y": 2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1950.0,
+    "irl_y": 50.0,
+    "bbox_width": 89.35,
+    "bbox_height": 89.35,
+    "bbox_xmin": -44.675,
+    "bbox_ymin": 0.0
+  },
+  "Mixer5GHz:R4": {
+    "type": "ckt",
+    "model": "ihp.cells.resistors.rppd",
+    "name": "R4",
+    "props": {
+      "dx": 4.35,
+      "dy": 1.5
+    },
+    "nets": {
+      "P1": "OSCN",
+      "P2": "VCC",
+      "BN": "net45"
+    },
+    "x": 82,
+    "y": 2,
+    "transform": [
+      -1,
+      0,
+      0,
+      -1,
+      0,
+      0
+    ],
+    "irl_x": 2050.0,
+    "irl_y": 50.0,
+    "bbox_width": 4.75,
+    "bbox_height": 2.72,
+    "bbox_xmin": -0.2,
+    "bbox_ymin": -0.61
+  },
+  "Mixer5GHz:M13": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M13",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 15
+    },
+    "nets": {
+      "D": "OSCP",
+      "G": "OSCN",
+      "B": "net37",
+      "S": "OSC_TAIL"
+    },
+    "x": 64,
+    "y": 10,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1600.0,
+    "irl_y": 250.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M14": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M14",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 15
+    },
+    "nets": {
+      "D": "OSCN",
+      "G": "OSCP",
+      "B": "net44",
+      "S": "OSC_TAIL"
+    },
+    "x": 78,
+    "y": 10,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1950.0,
+    "irl_y": 250.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M15": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M15",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 20
+    },
+    "nets": {
+      "D": "ICC",
+      "G": "ICC",
+      "B": "net40",
+      "S": "GND"
+    },
+    "x": 66,
+    "y": 15,
+    "transform": [
+      -1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1650.0,
+    "irl_y": 375.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:M16": {
+    "type": "nmos",
+    "model": "ihp.cells.fet_transistors.nmos",
+    "name": "M16",
+    "props": {
+      "width": 6.0,
+      "length": 0.13,
+      "nf": 1,
+      "m": 20
+    },
+    "nets": {
+      "D": "OSC_TAIL",
+      "G": "ICC",
+      "B": "net43",
+      "S": "GND"
+    },
+    "x": 71,
+    "y": 15,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1775.0,
+    "irl_y": 375.0,
+    "bbox_width": 0.81,
+    "bbox_height": 6.36,
+    "bbox_xmin": 0.0,
+    "bbox_ymin": -0.18
+  },
+  "Mixer5GHz:W1": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 1,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W2": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 5,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W3": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 9,
+    "y": 0,
+    "rx": 6,
+    "ry": 0
+  },
+  "Mixer5GHz:W4": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 15,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W5": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 19,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W6": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 23,
+    "y": 0,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W7": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 25,
+    "y": 0,
+    "rx": 8,
+    "ry": 0
+  },
+  "Mixer5GHz:W8": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 33,
+    "y": 0,
+    "rx": 15,
+    "ry": 0
+  },
+  "Mixer5GHz:W9": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 25,
+    "y": 0,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W10": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 1,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W11": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 5,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W12": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 9,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W13": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 15,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W14": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 19,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W15": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 23,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W16": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 33,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W17": {
+    "type": "wire",
+    "name": "VDC",
+    "net": "VDC",
+    "variant": "hv",
+    "x": 48,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W18": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 1,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W19": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 5,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W20": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 5,
+    "y": 6,
+    "rx": 0,
+    "ry": 3
+  },
+  "Mixer5GHz:W21": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 5,
+    "y": 9,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W22": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 20,
+    "y": 11,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W23": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 22,
+    "y": 11,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W24": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 22,
+    "y": 9,
+    "rx": -17,
+    "ry": 0
+  },
+  "Mixer5GHz:W25": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 1,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W26": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 5,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W27": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 9,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W28": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 32,
+    "y": 10,
+    "rx": -2,
+    "ry": 0
+  },
+  "Mixer5GHz:W29": {
+    "type": "wire",
+    "name": "LOP",
+    "net": "LOP",
+    "variant": "hv",
+    "x": 49,
+    "y": 10,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W30": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 15,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W31": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 19,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W32": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 19,
+    "y": 6,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W33": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 19,
+    "y": 8,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W34": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 4,
+    "y": 11,
+    "rx": -2,
+    "ry": 0
+  },
+  "Mixer5GHz:W35": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 2,
+    "y": 11,
+    "rx": 0,
+    "ry": -3
+  },
+  "Mixer5GHz:W36": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 2,
+    "y": 8,
+    "rx": 17,
+    "ry": 0
+  },
+  "Mixer5GHz:W37": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 15,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W38": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 19,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W39": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 23,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W40": {
+    "type": "wire",
+    "name": "LON",
+    "net": "LON",
+    "variant": "hv",
+    "x": 39,
+    "y": 10,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W41": {
+    "type": "wire",
+    "name": "LO_TAIL",
+    "net": "LO_TAIL",
+    "variant": "hv",
+    "x": 5,
+    "y": 12,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W42": {
+    "type": "wire",
+    "name": "LO_TAIL",
+    "net": "LO_TAIL",
+    "variant": "hv",
+    "x": 5,
+    "y": 13,
+    "rx": 7,
+    "ry": 0
+  },
+  "Mixer5GHz:W43": {
+    "type": "wire",
+    "name": "LO_TAIL",
+    "net": "LO_TAIL",
+    "variant": "hv",
+    "x": 12,
+    "y": 13,
+    "rx": 7,
+    "ry": 0
+  },
+  "Mixer5GHz:W44": {
+    "type": "wire",
+    "name": "LO_TAIL",
+    "net": "LO_TAIL",
+    "variant": "hv",
+    "x": 19,
+    "y": 13,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W45": {
+    "type": "wire",
+    "name": "LO_TAIL",
+    "net": "LO_TAIL",
+    "variant": "hv",
+    "x": 12,
+    "y": 13,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W46": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 11,
+    "y": 16,
+    "rx": -2,
+    "ry": 0
+  },
+  "Mixer5GHz:W47": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 9,
+    "y": 16,
+    "rx": -1,
+    "ry": 0
+  },
+  "Mixer5GHz:W48": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 7,
+    "y": 15,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W49": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 7,
+    "y": 14,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W50": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 9,
+    "y": 14,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W51": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 7,
+    "y": 14,
+    "rx": -3,
+    "ry": 0
+  },
+  "Mixer5GHz:W52": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 40,
+    "y": 21,
+    "rx": -2,
+    "ry": 0
+  },
+  "Mixer5GHz:W53": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 38,
+    "y": 21,
+    "rx": -1,
+    "ry": 0
+  },
+  "Mixer5GHz:W54": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 36,
+    "y": 20,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W55": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 36,
+    "y": 19,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W56": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 38,
+    "y": 19,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W57": {
+    "type": "wire",
+    "name": "IDC",
+    "net": "IDC",
+    "variant": "hv",
+    "x": 36,
+    "y": 19,
+    "rx": -4,
+    "ry": 0
+  },
+  "Mixer5GHz:W58": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 7,
+    "y": 17,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W59": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 7,
+    "y": 18,
+    "rx": 5,
+    "ry": 0
+  },
+  "Mixer5GHz:W60": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 12,
+    "y": 18,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W61": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 7,
+    "y": 18,
+    "rx": -3,
+    "ry": 0
+  },
+  "Mixer5GHz:W62": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 36,
+    "y": 22,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W63": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 36,
+    "y": 23,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W64": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 38,
+    "y": 23,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W65": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 41,
+    "y": 23,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W66": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 38,
+    "y": 23,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W67": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 67,
+    "y": 17,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W68": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 67,
+    "y": 18,
+    "rx": 5,
+    "ry": 0
+  },
+  "Mixer5GHz:W69": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 72,
+    "y": 18,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W70": {
+    "type": "wire",
+    "name": "GND",
+    "net": "GND",
+    "variant": "hv",
+    "x": 67,
+    "y": 18,
+    "rx": -3,
+    "ry": 0
+  },
+  "Mixer5GHz:W71": {
+    "type": "wire",
+    "name": "RFP",
+    "net": "RFP",
+    "variant": "hv",
+    "x": 33,
+    "y": 4,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W72": {
+    "type": "wire",
+    "name": "RFP",
+    "net": "RFP",
+    "variant": "hv",
+    "x": 33,
+    "y": 5,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W73": {
+    "type": "wire",
+    "name": "RFP",
+    "net": "RFP",
+    "variant": "hv",
+    "x": 33,
+    "y": 6,
+    "rx": 0,
+    "ry": 3
+  },
+  "Mixer5GHz:W74": {
+    "type": "wire",
+    "name": "RFP",
+    "net": "RFP",
+    "variant": "hv",
+    "x": 43,
+    "y": 9,
+    "rx": 0,
+    "ry": -4
+  },
+  "Mixer5GHz:W75": {
+    "type": "wire",
+    "name": "RFP",
+    "net": "RFP",
+    "variant": "hv",
+    "x": 43,
+    "y": 5,
+    "rx": -10,
+    "ry": 0
+  },
+  "Mixer5GHz:W76": {
+    "type": "wire",
+    "name": "RFP",
+    "net": "RFP",
+    "variant": "hv",
+    "x": 33,
+    "y": 6,
+    "rx": -3,
+    "ry": 0
+  },
+  "Mixer5GHz:W77": {
+    "type": "wire",
+    "name": "RFN",
+    "net": "RFN",
+    "variant": "hv",
+    "x": 48,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W78": {
+    "type": "wire",
+    "name": "RFN",
+    "net": "RFN",
+    "variant": "hv",
+    "x": 48,
+    "y": 6,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W79": {
+    "type": "wire",
+    "name": "RFN",
+    "net": "RFN",
+    "variant": "hv",
+    "x": 48,
+    "y": 7,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W80": {
+    "type": "wire",
+    "name": "RFN",
+    "net": "RFN",
+    "variant": "hv",
+    "x": 38,
+    "y": 9,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W81": {
+    "type": "wire",
+    "name": "RFN",
+    "net": "RFN",
+    "variant": "hv",
+    "x": 38,
+    "y": 7,
+    "rx": 10,
+    "ry": 0
+  },
+  "Mixer5GHz:W82": {
+    "type": "wire",
+    "name": "RFN",
+    "net": "RFN",
+    "variant": "hv",
+    "x": 48,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W83": {
+    "type": "wire",
+    "name": "QUAD_L",
+    "net": "QUAD_L",
+    "variant": "hv",
+    "x": 33,
+    "y": 11,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W84": {
+    "type": "wire",
+    "name": "QUAD_L",
+    "net": "QUAD_L",
+    "variant": "hv",
+    "x": 33,
+    "y": 12,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W85": {
+    "type": "wire",
+    "name": "QUAD_L",
+    "net": "QUAD_L",
+    "variant": "hv",
+    "x": 35,
+    "y": 12,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W86": {
+    "type": "wire",
+    "name": "QUAD_L",
+    "net": "QUAD_L",
+    "variant": "hv",
+    "x": 38,
+    "y": 12,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W87": {
+    "type": "wire",
+    "name": "QUAD_L",
+    "net": "QUAD_L",
+    "variant": "hv",
+    "x": 35,
+    "y": 12,
+    "rx": 0,
+    "ry": 3
+  },
+  "Mixer5GHz:W88": {
+    "type": "wire",
+    "name": "QUAD_R",
+    "net": "QUAD_R",
+    "variant": "hv",
+    "x": 43,
+    "y": 11,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W89": {
+    "type": "wire",
+    "name": "QUAD_R",
+    "net": "QUAD_R",
+    "variant": "hv",
+    "x": 43,
+    "y": 12,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W90": {
+    "type": "wire",
+    "name": "QUAD_R",
+    "net": "QUAD_R",
+    "variant": "hv",
+    "x": 46,
+    "y": 12,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W91": {
+    "type": "wire",
+    "name": "QUAD_R",
+    "net": "QUAD_R",
+    "variant": "hv",
+    "x": 48,
+    "y": 12,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W92": {
+    "type": "wire",
+    "name": "QUAD_R",
+    "net": "QUAD_R",
+    "variant": "hv",
+    "x": 46,
+    "y": 12,
+    "rx": 0,
+    "ry": 3
+  },
+  "Mixer5GHz:W93": {
+    "type": "wire",
+    "name": "IFP",
+    "net": "IFP",
+    "variant": "hv",
+    "x": 34,
+    "y": 16,
+    "rx": -3,
+    "ry": 0
+  },
+  "Mixer5GHz:W94": {
+    "type": "wire",
+    "name": "IFN",
+    "net": "IFN",
+    "variant": "hv",
+    "x": 47,
+    "y": 16,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W95": {
+    "type": "wire",
+    "name": "MIX_TAIL",
+    "net": "MIX_TAIL",
+    "variant": "hv",
+    "x": 35,
+    "y": 17,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W96": {
+    "type": "wire",
+    "name": "MIX_TAIL",
+    "net": "MIX_TAIL",
+    "variant": "hv",
+    "x": 35,
+    "y": 18,
+    "rx": 6,
+    "ry": 0
+  },
+  "Mixer5GHz:W97": {
+    "type": "wire",
+    "name": "MIX_TAIL",
+    "net": "MIX_TAIL",
+    "variant": "hv",
+    "x": 41,
+    "y": 18,
+    "rx": 5,
+    "ry": 0
+  },
+  "Mixer5GHz:W98": {
+    "type": "wire",
+    "name": "MIX_TAIL",
+    "net": "MIX_TAIL",
+    "variant": "hv",
+    "x": 46,
+    "y": 18,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W99": {
+    "type": "wire",
+    "name": "MIX_TAIL",
+    "net": "MIX_TAIL",
+    "variant": "hv",
+    "x": 41,
+    "y": 18,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W100": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 61,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W101": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 65,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W102": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 69,
+    "y": 0,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W103": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 72,
+    "y": 0,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W104": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 75,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W105": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 79,
+    "y": 0,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W106": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 72,
+    "y": 0,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W107": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 61,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W108": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 65,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W109": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 69,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W110": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 75,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W111": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 79,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W112": {
+    "type": "wire",
+    "name": "VCC",
+    "net": "VCC",
+    "variant": "hv",
+    "x": 83,
+    "y": 2,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W113": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 61,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W114": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 65,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W115": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 65,
+    "y": 6,
+    "rx": 0,
+    "ry": 3
+  },
+  "Mixer5GHz:W116": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 65,
+    "y": 9,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W117": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 61,
+    "y": 6,
+    "rx": -3,
+    "ry": 0
+  },
+  "Mixer5GHz:W118": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 80,
+    "y": 11,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W119": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 82,
+    "y": 11,
+    "rx": 0,
+    "ry": -2
+  },
+  "Mixer5GHz:W120": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 82,
+    "y": 9,
+    "rx": -17,
+    "ry": 0
+  },
+  "Mixer5GHz:W121": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 61,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W122": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 65,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W123": {
+    "type": "wire",
+    "name": "OSCP",
+    "net": "OSCP",
+    "variant": "hv",
+    "x": 69,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W124": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 75,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W125": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 79,
+    "y": 6,
+    "rx": 4,
+    "ry": 0
+  },
+  "Mixer5GHz:W126": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 79,
+    "y": 6,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W127": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 79,
+    "y": 8,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W128": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 83,
+    "y": 6,
+    "rx": 3,
+    "ry": 0
+  },
+  "Mixer5GHz:W129": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 64,
+    "y": 11,
+    "rx": -2,
+    "ry": 0
+  },
+  "Mixer5GHz:W130": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 62,
+    "y": 11,
+    "rx": 0,
+    "ry": -3
+  },
+  "Mixer5GHz:W131": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 62,
+    "y": 8,
+    "rx": 17,
+    "ry": 0
+  },
+  "Mixer5GHz:W132": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 75,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W133": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 79,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W134": {
+    "type": "wire",
+    "name": "OSCN",
+    "net": "OSCN",
+    "variant": "hv",
+    "x": 83,
+    "y": 4,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W135": {
+    "type": "wire",
+    "name": "OSC_TAIL",
+    "net": "OSC_TAIL",
+    "variant": "hv",
+    "x": 65,
+    "y": 12,
+    "rx": 0,
+    "ry": 1
+  },
+  "Mixer5GHz:W136": {
+    "type": "wire",
+    "name": "OSC_TAIL",
+    "net": "OSC_TAIL",
+    "variant": "hv",
+    "x": 65,
+    "y": 13,
+    "rx": 7,
+    "ry": 0
+  },
+  "Mixer5GHz:W137": {
+    "type": "wire",
+    "name": "OSC_TAIL",
+    "net": "OSC_TAIL",
+    "variant": "hv",
+    "x": 72,
+    "y": 13,
+    "rx": 7,
+    "ry": 0
+  },
+  "Mixer5GHz:W138": {
+    "type": "wire",
+    "name": "OSC_TAIL",
+    "net": "OSC_TAIL",
+    "variant": "hv",
+    "x": 79,
+    "y": 13,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W139": {
+    "type": "wire",
+    "name": "OSC_TAIL",
+    "net": "OSC_TAIL",
+    "variant": "hv",
+    "x": 72,
+    "y": 13,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W140": {
+    "type": "wire",
+    "name": "ICC",
+    "net": "ICC",
+    "variant": "hv",
+    "x": 71,
+    "y": 16,
+    "rx": -2,
+    "ry": 0
+  },
+  "Mixer5GHz:W141": {
+    "type": "wire",
+    "name": "ICC",
+    "net": "ICC",
+    "variant": "hv",
+    "x": 69,
+    "y": 16,
+    "rx": -1,
+    "ry": 0
+  },
+  "Mixer5GHz:W142": {
+    "type": "wire",
+    "name": "ICC",
+    "net": "ICC",
+    "variant": "hv",
+    "x": 67,
+    "y": 15,
+    "rx": 0,
+    "ry": -1
+  },
+  "Mixer5GHz:W143": {
+    "type": "wire",
+    "name": "ICC",
+    "net": "ICC",
+    "variant": "hv",
+    "x": 67,
+    "y": 14,
+    "rx": 2,
+    "ry": 0
+  },
+  "Mixer5GHz:W144": {
+    "type": "wire",
+    "name": "ICC",
+    "net": "ICC",
+    "variant": "hv",
+    "x": 69,
+    "y": 14,
+    "rx": 0,
+    "ry": 2
+  },
+  "Mixer5GHz:W145": {
+    "type": "wire",
+    "name": "ICC",
+    "net": "ICC",
+    "variant": "hv",
+    "x": 67,
+    "y": 14,
+    "rx": -4,
+    "ry": 0
+  },
+  "Mixer5GHz:VDC": {
+    "type": "port",
+    "name": "VDC",
+    "variant": "supply",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "VDC"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:C1",
+      "port_name": "PLUS"
+    },
+    "x": 25,
+    "y": -2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 625.0,
+    "irl_y": -50.0
+  },
+  "Mixer5GHz:RFP": {
+    "type": "port",
+    "name": "RFP",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "RFP"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:RL1",
+      "port_name": "P1"
+    },
+    "x": 30,
+    "y": 6,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 750.0,
+    "irl_y": 150.0
+  },
+  "Mixer5GHz:RFN": {
+    "type": "port",
+    "name": "RFN",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "RFN"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M6",
+      "port_name": "D"
+    },
+    "x": 52,
+    "y": 6,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1300.0,
+    "irl_y": 150.0
+  },
+  "Mixer5GHz:IFP": {
+    "type": "port",
+    "name": "IFP",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "IFP"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M3",
+      "port_name": "G"
+    },
+    "x": 31,
+    "y": 16,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 775.0,
+    "irl_y": 400.0
+  },
+  "Mixer5GHz:IFN": {
+    "type": "port",
+    "name": "IFN",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "IFN"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M4",
+      "port_name": "G"
+    },
+    "x": 51,
+    "y": 16,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1275.0,
+    "irl_y": 400.0
+  },
+  "Mixer5GHz:IDC": {
+    "type": "port",
+    "name": "IDC",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "IDC"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M9",
+      "port_name": "D"
+    },
+    "x": 32,
+    "y": 19,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 800.0,
+    "irl_y": 475.0
+  },
+  "Mixer5GHz:GND": {
+    "type": "port",
+    "name": "GND",
+    "variant": "ground",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "GND"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M9",
+      "port_name": "S"
+    },
+    "x": 38,
+    "y": 25,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 950.0,
+    "irl_y": 625.0
+  },
+  "Mixer5GHz:VCC": {
+    "type": "port",
+    "name": "VCC",
+    "variant": "supply",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "VCC"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:C3",
+      "port_name": "PLUS"
+    },
+    "x": 72,
+    "y": -2,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1800.0,
+    "irl_y": -50.0
+  },
+  "Mixer5GHz:OSCP": {
+    "type": "port",
+    "name": "OSCP",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "OSCP"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:C3",
+      "port_name": "MINUS"
+    },
+    "x": 58,
+    "y": 6,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1450.0,
+    "irl_y": 150.0
+  },
+  "Mixer5GHz:OSCN": {
+    "type": "port",
+    "name": "OSCN",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "OSCN"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M13",
+      "port_name": "G"
+    },
+    "x": 86,
+    "y": 6,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 2150.0,
+    "irl_y": 150.0
+  },
+  "Mixer5GHz:ICC": {
+    "type": "port",
+    "name": "ICC",
+    "nature": "electric",
+    "port_type": "electrical",
+    "nets": {
+      "P": "ICC"
+    },
+    "attached_port": {
+      "component_id": "Mixer5GHz:M15",
+      "port_name": "D"
+    },
+    "x": 63,
+    "y": 14,
+    "transform": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "irl_x": 1575.0,
+    "irl_y": 350.0
+  },
+  "Mixer5GHz:T1": {
+    "type": "text",
+    "name": "T1",
+    "x": 1,
+    "y": -4,
+    "template": "LO oscillator"
+  },
+  "Mixer5GHz:T2": {
+    "type": "text",
+    "name": "T2",
+    "x": 30,
+    "y": -4,
+    "template": "Gilbert mixer"
+  },
+  "Mixer5GHz:T3": {
+    "type": "text",
+    "name": "T3",
+    "x": 60,
+    "y": -4,
+    "template": "Oscillator"
+  },
+  "Mixer5GHz:T4": {
+    "type": "text",
+    "name": "T4",
+    "x": 10,
+    "y": 5,
+    "template": "LOP"
+  },
+  "Mixer5GHz:T5": {
+    "type": "text",
+    "name": "T5",
+    "x": 24,
+    "y": 5,
+    "template": "LON"
+  },
+  "Mixer5GHz:T6": {
+    "type": "text",
+    "name": "T6",
+    "x": 4,
+    "y": 14,
+    "template": "IDC"
+  },
+  "Mixer5GHz:T7": {
+    "type": "text",
+    "name": "T7",
+    "x": 1,
+    "y": 17,
+    "template": "GND"
+  },
+  "Mixer5GHz:T8": {
+    "type": "text",
+    "name": "T8",
+    "x": 27,
+    "y": 9,
+    "template": "LOP"
+  },
+  "Mixer5GHz:T9": {
+    "type": "text",
+    "name": "T9",
+    "x": 52,
+    "y": 9,
+    "template": "LOP"
+  },
+  "Mixer5GHz:T10": {
+    "type": "text",
+    "name": "T10",
+    "x": 39,
+    "y": 11,
+    "template": "LON"
+  },
+  "Mixer5GHz:T11": {
+    "type": "text",
+    "name": "T11",
+    "x": 61,
+    "y": 17,
+    "template": "GND"
+  }
+}
