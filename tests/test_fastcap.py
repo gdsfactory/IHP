@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("gmsh")
 
-from em_helpers import GOLDEN, assert_golden  # noqa: E402
+from em_helpers import GOLDEN, assert_golden, normalise, panel_surface  # noqa: E402
 
 import ihp.sg13g2  # noqa: E402
 from tools.common.geometry import reset  # noqa: E402
@@ -45,8 +45,9 @@ def test_lst_golden_via_stack(tmp_path) -> None:
     lst = written[0].read_text().splitlines()
     assert sum(line.startswith("C ") for line in lst) == 1
     assert sum(line.startswith("D ") for line in lst) >= 4
-    for path in written:
-        assert_golden(path, GOLDEN / "fastcap_via_stack" / path.name)
+    for path in written:  # gmsh's triangulation varies by platform: compare the surface
+        compare = panel_surface if path.suffix == ".txt" else normalise
+        assert_golden(path, GOLDEN / "fastcap_via_stack" / path.name, compare)
 
 
 def test_interfaces_leave_out_conductors_touching_them() -> None:

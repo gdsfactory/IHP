@@ -5,9 +5,12 @@ from __future__ import annotations
 import math
 import os
 import re
+from collections import defaultdict
 from pathlib import Path
 
 import gdsfactory as gf
+import numpy as np
+import shapely
 
 import ihp.sg13g2
 
@@ -27,12 +30,41 @@ def normalise(text: str) -> str:
     return NUMBER.sub(six, text)
 
 
-def assert_golden(path: Path, golden: Path) -> None:
-    """*path* equals *golden* after :func:`normalise`; ``UPDATE_GOLDENS=1`` rewrites the golden instead."""
+def panel_surface(text: str) -> list[str]:
+    """A FastCap panel file as the surface it covers: per conductor and plane, the panels' summed area and union.
+
+    gmsh triangulates the same faces differently across platforms, so panels cannot be compared one by one.
+    Each axis-aligned plane gives its summed panel area (µm², 6 significant digits; an overlap shows here)
+    and the outline of the panels' union, snapped to 1 pm (a gap, a moved edge or a moved hole shows here).
+    """
+    title, *panels = text.splitlines()
+    planes = defaultdict(list)
+    for line in panels:
+        _, name, *values = line.split()
+        corners = np.array(values, dtype=float).reshape(-1, 3) * 1e6  # metres -> µm
+        # ponytail: axis-aligned planes only (Manhattan conductors); sloped walls need a per-normal grouping
+        axis = int(np.argmin(np.ptp(corners, axis=0)))
+        at = " ".join(
+            sorted({f"{c:.6g}" for c in corners[:, axis]})
+        )  # one value unless tilted
+        plane = (name, "xyz"[axis], at)
+        planes[plane].append(shapely.Polygon(np.delete(corners, axis, axis=1)))
+    lines = [title]
+    for (name, axis, at), polygons in sorted(planes.items()):
+        union = shapely.set_precision(shapely.unary_union(polygons), 1e-6).simplify(0)
+        area = sum(polygon.area for polygon in polygons)
+        lines.append(
+            f"{name} {axis}={at} area={area:.6g} {shapely.normalize(union).wkt}"
+        )
+    return lines
+
+
+def assert_golden(path: Path, golden: Path, compare=normalise) -> None:
+    """*path* equals *golden* after *compare* (:func:`normalise`); ``UPDATE_GOLDENS=1`` rewrites the golden instead."""
     if os.environ.get("UPDATE_GOLDENS"):
         golden.parent.mkdir(parents=True, exist_ok=True)
         golden.write_text(path.read_text())
-    assert normalise(path.read_text()) == normalise(golden.read_text()), golden.name
+    assert compare(path.read_text()) == compare(golden.read_text()), golden.name
 
 
 def parallel_plate(bottom: float = 20.0, top: float = 8.0) -> gf.Component:
