@@ -8,8 +8,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "spice_to_veriloga.py"
 ESD_LIB = ROOT / "ihp/sg13g2/models/spice/ngspice/sg13g2_esd.lib"
@@ -30,16 +28,21 @@ def test_esd_subckts_become_modules() -> None:
         assert {p.strip() for p in match.group(1).split(",")} == {"VDD", "PAD", "VSS"}
 
 
+def test_raw_lib_converts() -> None:
+    """IHP's ``.MODEL name type ( params )`` cards convert as written, no preprocessing."""
+    text = ESD_LIB.read_text()
+    assert re.search(r"^\.MODEL\s+\S+\s+\S+\s*\(", text, re.I | re.M)
+    va = load_script().spice_to_veriloga(text)
+    assert "module diodevdd_2kv" in va
+    assert "224.9559" in va
+
+
 def test_cli_writes_va(tmp_path: Path) -> None:
     out = tmp_path / "esd.va"
     subprocess.run([sys.executable, str(SCRIPT), str(ESD_LIB), str(out)], check=True)
     assert "module diodevdd_2kv" in out.read_text()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="gdsfactory/oxymorph#10: write_vams drops .model params and rounds values",
-)
 def test_model_parameters_survive() -> None:
     text = ESD_LIB.read_text()
     va = load_script().spice_to_veriloga(text)

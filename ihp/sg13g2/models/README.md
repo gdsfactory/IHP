@@ -19,5 +19,5 @@ lines go into the netlist as `pre_osdi`; paths are relative to that directory).
 `e73adb40` (PSP103 103.6 -> 103.8.2; r3_cmc, mosvar and juncap updated), as do all
 ngspice/Xyce libs. Simulation results shift slightly versus the previous release.
 
-**Verilog-A from SPICE**: `scripts/spice_to_veriloga.py` (oxymorph) is a structural
-skeleton only until gdsfactory/oxymorph#10 is fixed.
+**Verilog-A from SPICE**: `scripts/spice_to_veriloga.py` converts a SPICE library to
+Verilog-A modules with oxymorph, `.model` parameters included.
