@@ -10,6 +10,7 @@ from gdsfactory.add_pins import add_electrical_pins
 from gdsfactory.typings import LayerSpec
 from kfactory.schematic import DSchematic
 
+from ihp.models.circulax import with_circulax_models
 from ihp.sg13g2 import tech
 from ihp.sg13g2.cells.antennas import GridFix, add_box, add_metal1_port
 from ihp.sg13g2.cells.bjt_transistors import contactArray
@@ -597,6 +598,7 @@ def cmim_schematic(
             "params": {"w": "width * 1e-6", "l": "length * 1e-6", "m": "m"},
         },
     ]
+    s.info["models"] = with_circulax_models(s.info["models"])
     s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
     s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
     return s
@@ -730,6 +732,7 @@ def rfcmim_schematic(
             },
         },
     ]
+    s.info["models"] = with_circulax_models(s.info["models"])
     s.create_port(name="PLUS", cross_section=_XS, x=1, y=0, orientation=0)
     s.create_port(name="MINUS", cross_section=_XS, x=-1, y=0, orientation=180)
     s.create_port(name="BN", cross_section=_XS, x=0, y=-1, orientation=270)
