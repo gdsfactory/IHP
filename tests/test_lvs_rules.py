@@ -18,7 +18,7 @@ from gflvs.geometry import geometry_build_cell_library_from_gdstk_library
 from gfschema import LayerBooleanOperation
 
 from ihp import PDK, cells
-from ihp.lvs import rules
+from ihp.sg13g2.lvs import rules
 from ihp.tech import LAYER
 
 GROUP_FLAGS = {

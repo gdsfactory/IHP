@@ -70,15 +70,15 @@ docs/               # Jupyter Book documentation
 
 ### Adding or modifying a cell
 
-1. Implement the cell function in the appropriate file under `ihp/cells/` (e.g., `fet_transistors.py`, `resistors.py`).
+1. Implement the cell function in the appropriate file under `ihp/sg13g2/cells/` (e.g., `fet_transistors.py`, `resistors.py`).
 2. Decorate it with `@gf.cell` and document it with a Google-style docstring.
-3. Export it from `ihp/cells/__init__.py` if it is a new cell.
+3. Export it from `ihp/sg13g2/cells/__init__.py` if it is a new cell.
 4. Add or update tests in `tests/test_cells.py`.
 5. Regenerate golden reference GDS files if needed: `make test-force`.
 
 ### Adding a simulation model
 
-Add SAX-compatible models to `ihp/models/` and export them from `ihp/models/__init__.py`.
+Add SAX-compatible models to `ihp/sg13g2/models/` and export them from `ihp/sg13g2/models/__init__.py`.
 
 ## Code style
 

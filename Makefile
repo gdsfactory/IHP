@@ -3,7 +3,7 @@ install:
 	uv sync --extra docs --extra dev
 
 rm-samples:
-	rm -rf ihp/samples
+	rm -rf ihp/sg13g2/samples
 
 dev: install
 	uv run pre-commit clean

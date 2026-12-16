@@ -2,11 +2,11 @@
 
 import pytest
 
-from ihp.cells.bjt_transistors import npn13G2_schematic
-from ihp.cells.capacitors import cmim_schematic, rfcmim_schematic
-from ihp.cells.fet_transistors import nmos_schematic, pmos_schematic
-from ihp.cells.rf_transistors import rfnmos_schematic
 from ihp.models.circulax import with_circulax_models
+from ihp.sg13g2.cells.bjt_transistors import npn13G2_schematic
+from ihp.sg13g2.cells.capacitors import cmim_schematic, rfcmim_schematic
+from ihp.sg13g2.cells.fet_transistors import nmos_schematic, pmos_schematic
+from ihp.sg13g2.cells.rf_transistors import rfnmos_schematic
 
 
 @pytest.mark.parametrize(

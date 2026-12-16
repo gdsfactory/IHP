@@ -4,7 +4,7 @@ from typing import Literal
 
 import gdsfactory as gf
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import NoFillerStack as no_filler_stackIHP
 from .ihp_pycell import via_stack as via_stackIHP
 from .utils import *

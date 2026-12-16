@@ -6,7 +6,7 @@ from typing import Literal
 import gdsfactory as gf
 from gdsfactory.typings import LayerSpec
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import eng_string_to_float
 from .ihp_pycell import nmos as nmosIHP
 from .ihp_pycell import nmosHV as nmosHVIHP

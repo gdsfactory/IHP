@@ -10,7 +10,7 @@ from pathlib import Path
 import gdsfactory as gf
 
 from ihp import PDK
-from ihp.config import PATH
+from ihp.sg13g2.config import PATH
 
 BANDS = [("", PDK)]
 ASSET_DIRECTORY = Path(__file__).with_name("layer_stack_assets")

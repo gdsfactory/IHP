@@ -1,6 +1,6 @@
 import gdsfactory as gf
 
-from .. import tech
+from ihp.sg13g2 import tech
 from .ihp_pycell import npn13G2 as npn13G2IHP
 from .ihp_pycell import npn13G2L as npn13G2LIHP
 from .ihp_pycell import npn13G2V as npn13G2VIHP

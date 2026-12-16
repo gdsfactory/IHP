@@ -248,7 +248,7 @@ def write_inductor_lib(out_dir: Path) -> None:
         "//",
         "// Not part of the IHP PDK; mirrors ihp/models/ngspice/models/"
         "ihp_inductor_rl.lib",
-        "// and ihp.models.sax.inductors.inductor_with_loss.",
+        "// and ihp.sg13g2.models.sax.inductors.inductor_with_loss.",
         "",
         f'include "{COMMON_LIB}"',
         "",

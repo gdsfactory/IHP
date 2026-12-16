@@ -58,7 +58,7 @@ gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfac
 
 [tool.codespell]
 ignore-words-list = "te,fpr,nd,donot,schem,contnet,Contnet,rady,inout,INOUT,nam,coul,calles,wether,rsource,orginal,delT"
-skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/models/ngspice/va/*,ihp/*/klayout/*,ihp/*/models/*,ihp/*/lef/*,ihp/*/parasitics/*,ihp/*/em_stack/*,ihp/refs/*"
+skip = "*.lock,*.svg,*.gds,*.oas,*.lib,ihp/models/ngspice/va/*,ihp/*/klayout/*,ihp/*/models/spice/*,ihp/*/models/vacask/*,ihp/*/lef/*,ihp/*/parasitics/*,ihp/*/em_stack/*,ihp/refs/*"
 
 [tool.gdsfactoryplus]
 ignore = ["refs/*.py"]
@@ -108,7 +108,7 @@ python_files = ["tests/*.py"]
 testpaths = ["tests"]
 
 [tool.ruff]
-exclude = ["cni/", "ihp/refs/", "ihp/*/klayout/", "ihp/*/models/"]
+exclude = ["cni/", "ihp/refs/", "ihp/*/klayout/", "ihp/*/models/spice/", "ihp/*/models/vacask/"]
 fix = true
 force-exclude = true
 
@@ -131,8 +131,8 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"ihp/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
-"ihp/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13g2/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13g2/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 
 [tool.setuptools]
 include-package-data = true

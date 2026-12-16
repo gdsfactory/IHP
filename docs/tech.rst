@@ -117,8 +117,6 @@ auto-routing:
      - Description
    * - ``route_bundle``
      - Bundle routing with ``strip`` (TopMetal2) cross-section
-   * - ``route_bundle_rib``
-     - Bundle routing with ``rib`` cross-section
    * - ``route_bundle_metal``
      - Metal bundle routing with bends (``bend_metal``)
    * - ``route_bundle_metal_corner``

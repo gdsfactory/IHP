@@ -6,16 +6,16 @@ import jax.numpy as jnp
 import pytest
 
 from ihp import cells
-from ihp.models.sax import models
-from ihp.models.sax.capacitors import (
+from ihp.sg13g2.models.sax import models
+from ihp.sg13g2.models.sax.capacitors import (
     cmim,
     cmim_capacitance,
     cmom,
     cmom_capacitance,
     rfcmim,
 )
-from ihp.models.sax.inductors import inductor2, inductor3, inductor_with_loss
-from ihp.models.sax.resistors import resistor, rhigh, rppd, rsil
+from ihp.sg13g2.models.sax.inductors import inductor2, inductor3, inductor_with_loss
+from ihp.sg13g2.models.sax.resistors import resistor, rhigh, rppd, rsil
 
 # -- helpers ---------------------------------------------------------------
 
