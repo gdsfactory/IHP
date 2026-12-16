@@ -45,8 +45,10 @@ def test_lst_golden_via_stack(tmp_path) -> None:
     lst = written[0].read_text().splitlines()
     assert sum(line.startswith("C ") for line in lst) == 1
     assert sum(line.startswith("D ") for line in lst) >= 4
-    for path in written:  # gmsh's triangulation varies by platform: compare the surface
-        compare = panel_surface if path.suffix == ".txt" else normalise
+    # gmsh triangulates conductors differently per platform: compare their surface
+    conductors = {line.split()[1] for line in lst if line.startswith("C ")}
+    for path in written:
+        compare = panel_surface if path.name in conductors else normalise
         assert_golden(path, GOLDEN / "fastcap_via_stack" / path.name, compare)
 
 
