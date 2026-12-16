@@ -94,6 +94,9 @@ def test_flags_toggle(monkeypatch: pytest.MonkeyPatch) -> None:
             rules.build_lvs_config().electrical_connectivity_policies.galvanic_layers
             == frozenset()
         )
+        # nothing traced, so no pin layer to land on: none declared (gflvs would raise ValueError)
+        config = rules.build_lvs_config(name_nets_from_pins=True)
+        assert config.electrical_connectivity_policies.pin_layers == ()
 
     with monkeypatch.context() as m:
         m.setattr(rules, "ENABLE_DEVICE_EXTRACTION", False)
@@ -503,6 +506,10 @@ def test_nmos_lvs_clean(flavour: str, tmp_path: Path) -> None:
     assert not is_clean
     assert any("has no label" in item.comment for item in report.items), report.items
     flavour_rules.label_ports(library, component)
+    (top,) = [cell for cell in library.cells if cell.name == component.name]
+    # IHP's convention (fixed cells, KLayout deck): a pin's label on its metal's text layer, <metal>/25
+    metal1_text = (LAYER.Metal1text.layer, LAYER.Metal1text.datatype)
+    assert {(label.layer, label.texttype) for label in top.labels} == {metal1_text}
     is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
         schematic, library, config, topcell=component.name
     )

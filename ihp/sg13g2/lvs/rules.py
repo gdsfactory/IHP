@@ -383,7 +383,8 @@ def pin_layers(layers: Iterable[LayerKey]) -> tuple[PdkLayer, ...]:
 
 
 def label_ports(library: gdstk.Library, component: Any) -> gdstk.Library:
-    """*library* with each port of *component* on a metal pin layer labelled on that pin layer in the top cell
+    """*library* with each port of *component* on a metal pin layer labelled on that metal's text layer
+    (``<Metal>text``, datatype 25) in the top cell: IHP's convention, that of the fixed cells and the KLayout deck
     (gflvs reads a pin's label on any datatype of its layer number).
 
     Under ``PIN_NAMED_LVS_CONFIG`` gflvs reports an unlabelled top-level pin polygon as an error, which fails
@@ -391,16 +392,20 @@ def label_ports(library: gdstk.Library, component: Any) -> gdstk.Library:
     there, with its nets named after the ports.
     """
     (top,) = [cell for cell in library.cells if cell.name == component.name]
-    pins = {
-        (row.layer, row.datatype)
-        for row in pin_layers(_key(layer) for layer in cast(Iterable[Any], LAYER))
+    layers = cast(Iterable[Any], LAYER)
+    rows = set(pin_layers(_key(layer) for layer in layers))
+    text_by_pin = {
+        _key(layer): _key(getattr(LAYER, layer.name.removesuffix("pin") + "text"))
+        for layer in layers
+        if PdkLayer(*_key(layer), LayerPurpose.PIN) in rows
     }
     for port in component.ports:
         info = component.kcl.get_info(port.layer)
-        if (info.layer, info.datatype) in pins:
+        text_layer = text_by_pin.get((info.layer, info.datatype))
+        if text_layer:
             top.add(
                 gdstk.Label(
-                    port.name, port.center, layer=info.layer, texttype=info.datatype
+                    port.name, port.center, layer=text_layer[0], texttype=text_layer[1]
                 )
             )
     return library
@@ -1065,14 +1070,20 @@ def build_lvs_config(
             flag-enabled groups; another flavour passes its own.
         layer_connectivity: tracer connectivity instead of ``LAYER_CONNECTIVITY``.
         name_nets_from_pins: declare the metal pin layers (:func:`pin_layers`), so the top cell's labelled
-            pins name their nets; every top-level pin polygon then needs a label (:func:`label_ports`).
+            pins name their nets; every top-level pin polygon then needs a label (:func:`label_ports`). No
+            effect with ``ENABLE_ELECTRICAL_TRACING`` off: a pin lands only on a traced metal.
     """
     if templates is None:
         templates = [t for on, group in _groups() if on for t in group]
     if layer_connectivity is None:
         layer_connectivity = LAYER_CONNECTIVITY
-    # pin layers are logical: they stay out of galvanic_layers and layer_connectivity
-    declared_pins = pin_layers(layer_connectivity) if name_nets_from_pins else ()
+    # pin layers are logical: they stay out of galvanic_layers and layer_connectivity, and land on the traced
+    # metal of their number, so with tracing off there is nothing to declare (gflvs would raise ValueError)
+    declared_pins = (
+        pin_layers(layer_connectivity)
+        if name_nets_from_pins and ENABLE_ELECTRICAL_TRACING
+        else ()
+    )
     templates = (
         list(templates) if ENABLE_DEVICE_EXTRACTION else []
     ) + PASSTHROUGH_TEMPLATES
