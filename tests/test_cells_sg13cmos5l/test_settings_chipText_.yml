@@ -1,0 +1,9 @@
+info: {}
+name: chipText_TText_H50_LS2_LTopMetal1
+ports: {}
+settings:
+  height: 50
+  layers:
+  - TopMetal1
+  letter_spacing: 2
+  text: Text

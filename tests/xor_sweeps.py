@@ -7,16 +7,19 @@ Shared by ``scripts/generate_xor_refs.py`` (writes the refs) and
 
 * ``pycell``: upstream PyCell name (defaults to the sweep id),
 * ``module``: upstream ``<module>_code.py`` defining it (defaults to ``pycell``),
-* ``cell``: gdsfactory cell function name in ``ihp.sg13g2.cells``,
+* ``cell``: gdsfactory cell function name in ``ihp.<flavour>.cells``,
 * ``translate``: upstream param name -> (gdsfactory param name, converter),
 * ``kwargs``: fixed gdsfactory kwargs added to every case (optional),
 * ``params``: list of upstream param dicts (upstream naming and string
   values, as KLayout passes them); unset params take the PyCell defaults.
 
-``KNOWN_DIFFERENCES`` maps (sweep id, sweep index, (layer, datatype)) ->
-(measured XOR area in um^2, reason), marking that layer of that case as an
-expected failure. Entries are strict: the case must still differ on that
-layer by that area. Every entry needs a written reason.
+``FLAVOUR_SWEEPS`` holds the sweeps of each flavour (``XOR_SWEEPS`` for
+sg13g2, ``SG13CMOS5L_SWEEPS`` for sg13cmos5l).
+
+``FLAVOUR_KNOWN_DIFFERENCES[flavour]`` maps (sweep id, sweep index,
+(layer, datatype)) -> (measured XOR area in um^2, reason), marking that layer
+of that case as an expected failure. Entries are strict: the case must still
+differ on that layer by that area. Every entry needs a written reason.
 """
 
 from __future__ import annotations
@@ -462,15 +465,92 @@ XOR_SWEEPS |= {
 }
 
 
+# sg13cmos5l: the sg13g2 sweeps minus the devices the process lacks, with
+# parameters limited to its Metal1..Metal4 + TopMetal1 stack. The MoM PyCells
+# are named cap_cmomi/cap_cmomf there.
+SG13CMOS5L_ABSENT = {
+    "npn13G2",
+    "npn13G2L",
+    "npn13G2V",
+    "cmim",
+    "rfcmim",
+    "inductor2",
+    "inductor3",
+    "isolbox",
+    "schottky_nbl1",
+}
+SG13CMOS5L_SWEEPS: dict[str, dict] = {
+    name: sweep for name, sweep in XOR_SWEEPS.items() if name not in SG13CMOS5L_ABSENT
+} | {
+    "cmomi": XOR_SWEEPS["cmomi"] | {"pycell": "cap_cmomi"},
+    "cmomf": XOR_SWEEPS["cmomf"] | {"pycell": "cap_cmomf"},
+    "bondpad": XOR_SWEEPS["bondpad"]
+    | {
+        "params": [
+            {},
+            {"shape": "square", "diameter": "60u"},
+            {"shape": "circle"},
+            {"FlipChip": "yes", "bottomMetal": "1"},
+            {"shape": "circle", "diameter": "50u", "addFillerEx": "t"},
+            {
+                "shape": "square",
+                "stack": "nil",
+                "padType": "probepad",
+                "passEncl": "5u",
+            },
+            {"hwquota": "0.8", "addFillerEx": "t", "bottomMetal": "4"},
+        ],
+    },
+    "NoFillerStack": XOR_SWEEPS["NoFillerStack"]
+    | {
+        "params": [
+            {},
+            {"w": "5u", "l": "20u", "noGP": "No", "noM3": "No"},
+            {"w": "0.5u", "l": "1u", "noAct": "No", "noTM1": "No"},
+        ],
+    },
+    "via_stack": XOR_SWEEPS["via_stack"]
+    | {
+        "params": [
+            {},
+            {"b_layer": "Activ", "t_layer": "Metal3", "vn_columns": 3},
+            {"b_layer": "Metal1", "t_layer": "TopMetal1", "vt1_rows": 2},
+            {"b_layer": "Metal3", "t_layer": "TopMetal1", "vt1_columns": 3},
+        ],
+    },
+}
+
+FLAVOUR_SWEEPS: dict[str, dict[str, dict]] = {
+    "sg13g2": XOR_SWEEPS,
+    "sg13cmos5l": SG13CMOS5L_SWEEPS,
+}
+
+
+def known_differences(
+    reasons: dict[str, str],
+    measured: dict[str, dict[int, dict[tuple[int, int], float]]],
+) -> dict[tuple[str, int, tuple[int, int]], tuple[float, str]]:
+    """Flatten per-sweep measured XOR areas into KNOWN_DIFFERENCES entries."""
+    return {
+        (name, index, layer): (area, reasons[name])
+        for name, cases in measured.items()
+        for index, layers in cases.items()
+        for layer, area in layers.items()
+    }
+
+
 # Reviewed expected failures, per (sweep id, sweep index, layer): the XOR area
 # measured when the entry was added and the reason. test_xor_pcells fails if
 # a listed layer stops differing (stale entry) or its area changes.
 # Currently empty: every sweep case XORs to zero.
 REASONS: dict[str, str] = {}
 MEASURED_XOR_UM2: dict[str, dict[int, dict[tuple[int, int], float]]] = {}
-KNOWN_DIFFERENCES: dict[tuple[str, int, tuple[int, int]], tuple[float, str]] = {
-    (name, index, layer): (area, REASONS[name])
-    for name, cases in MEASURED_XOR_UM2.items()
-    for index, layers in cases.items()
-    for layer, area in layers.items()
+KNOWN_DIFFERENCES = known_differences(REASONS, MEASURED_XOR_UM2)
+
+SG13CMOS5L_REASONS: dict[str, str] = {}
+SG13CMOS5L_MEASURED_XOR_UM2: dict[str, dict[int, dict[tuple[int, int], float]]] = {}
+
+FLAVOUR_KNOWN_DIFFERENCES = {
+    "sg13g2": KNOWN_DIFFERENCES,
+    "sg13cmos5l": known_differences(SG13CMOS5L_REASONS, SG13CMOS5L_MEASURED_XOR_UM2),
 }

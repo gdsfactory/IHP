@@ -1,0 +1,90 @@
+info:
+  bottom_layer: Metal1
+  height: 10
+  n_layers: 2
+  top_layer: Metal2
+  width: 10
+name: sg13cmos5l_via_stack_BLMetal1_TLMetal2_S10_10_VC2_VR2_VC1_VR1
+ports:
+  Metal1_E:
+    center:
+    - 5
+    - 0
+    layer: Metal1pin
+    name: Metal1_E
+    orientation: 0
+    port_type: electrical
+    width: 10
+  Metal1_N:
+    center:
+    - 0
+    - 5
+    layer: Metal1pin
+    name: Metal1_N
+    orientation: 90
+    port_type: electrical
+    width: 10
+  Metal1_S:
+    center:
+    - 0
+    - -5
+    layer: Metal1pin
+    name: Metal1_S
+    orientation: 270
+    port_type: electrical
+    width: 10
+  Metal1_W:
+    center:
+    - -5
+    - 0
+    layer: Metal1pin
+    name: Metal1_W
+    orientation: 180
+    port_type: electrical
+    width: 10
+  Metal2_E:
+    center:
+    - 5
+    - 0
+    layer: Metal2pin
+    name: Metal2_E
+    orientation: 0
+    port_type: electrical
+    width: 10
+  Metal2_N:
+    center:
+    - 0
+    - 5
+    layer: Metal2pin
+    name: Metal2_N
+    orientation: 90
+    port_type: electrical
+    width: 10
+  Metal2_S:
+    center:
+    - 0
+    - -5
+    layer: Metal2pin
+    name: Metal2_S
+    orientation: 270
+    port_type: electrical
+    width: 10
+  Metal2_W:
+    center:
+    - -5
+    - 0
+    layer: Metal2pin
+    name: Metal2_W
+    orientation: 180
+    port_type: electrical
+    width: 10
+settings:
+  bottom_layer: Metal1
+  size:
+  - 10
+  - 10
+  top_layer: Metal2
+  vn_columns: 2
+  vn_rows: 2
+  vt1_columns: 1
+  vt1_rows: 1

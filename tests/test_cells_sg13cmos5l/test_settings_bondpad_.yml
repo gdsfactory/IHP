@@ -1,0 +1,26 @@
+info:
+  diameter: 80
+  shape: octagon
+  top_metal: TM1
+name: sg13cmos5l_bondpad_Soctagon_D80_STrue_FCFalse_H1_TMTM1__893ce6b5
+ports:
+  pad:
+    center:
+    - 0
+    - 0
+    layer: TopMetal1pin
+    name: pad
+    orientation: 0
+    port_type: electrical
+    width: 80
+settings:
+  add_filler_ex: false
+  bottom_metal: '3'
+  diameter: 80
+  flip_chip: false
+  hwquota: 1
+  pad_type: bondpad
+  pass_encl: 2.1
+  shape: octagon
+  stack: true
+  top_metal: TM1

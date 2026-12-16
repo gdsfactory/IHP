@@ -1,0 +1,18 @@
+info:
+  length: 1
+  type: ntap
+  width: 1
+name: sg13cmos5l_ntap1_W1_L1
+ports:
+  TAP:
+    center:
+    - 0.5
+    - 0.5
+    layer: Metal1pin
+    name: TAP
+    orientation: 90
+    port_type: electrical
+    width: 0.84
+settings:
+  length: 1
+  width: 1

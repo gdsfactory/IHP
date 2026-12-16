@@ -1,9 +1,10 @@
-"""XOR the gdsfactory sg13g2 PCells against the upstream IHP PyCell refs.
+"""XOR the gdsfactory PCells of every flavour against the upstream PyCell refs.
 
-The refs in ``tests/xor_ref/sg13g2`` are produced by
-``scripts/generate_xor_refs.py`` from the vendored upstream PyCells; the
-sweeps live in ``tests/xor_sweeps.py``. Every layer must XOR to zero except
-pin/text layers and the reviewed ``KNOWN_DIFFERENCES`` entries.
+The refs in ``tests/xor_ref/<flavour>`` are produced by
+``scripts/generate_xor_refs.py --flavour <flavour>`` from the vendored
+upstream PyCells; the sweeps live in ``tests/xor_sweeps.py``. Every layer
+must XOR to zero except pin/text layers and the reviewed
+``FLAVOUR_KNOWN_DIFFERENCES`` entries.
 """
 
 from __future__ import annotations
@@ -13,14 +14,23 @@ from pathlib import Path
 
 import klayout.db as kdb
 import pytest
-from xor_sweeps import KNOWN_DIFFERENCES, XOR_SWEEPS
+from xor_sweeps import FLAVOUR_KNOWN_DIFFERENCES, FLAVOUR_SWEEPS
 
-from ihp import PDK
-from ihp.sg13g2 import cells
+import ihp.sg13cmos5l
+import ihp.sg13g2
 
-REF_DIR = Path(__file__).parent / "xor_ref" / "sg13g2"
-PARAMS = json.loads((REF_DIR / "params.json").read_text())
-CASES = [(name, i) for name, sweep in PARAMS.items() for i in range(len(sweep))]
+FLAVOURS = {"sg13g2": ihp.sg13g2, "sg13cmos5l": ihp.sg13cmos5l}
+REF_ROOT = Path(__file__).parent / "xor_ref"
+PARAMS = {
+    flavour: json.loads((REF_ROOT / flavour / "params.json").read_text())
+    for flavour in FLAVOURS
+}
+CASES = [
+    (flavour, name, i)
+    for flavour, recorded in PARAMS.items()
+    for name, sweep in recorded.items()
+    for i in range(len(sweep))
+]
 
 
 def ignored(layer: tuple[int, int]) -> bool:
@@ -55,28 +65,33 @@ def xor_areas(ref: kdb.Cell, new: kdb.Cell) -> dict[tuple[int, int], float]:
     return areas
 
 
-def gf_kwargs(name: str, upstream: dict) -> dict:
+def gf_kwargs(flavour: str, name: str, upstream: dict) -> dict:
     """Translate the recorded upstream params to gdsfactory kwargs."""
-    translate = XOR_SWEEPS[name]["translate"]
-    return XOR_SWEEPS[name].get("kwargs", {}) | {
+    sweep = FLAVOUR_SWEEPS[flavour][name]
+    translate = sweep["translate"]
+    return sweep.get("kwargs", {}) | {
         gf_name: convert(upstream[up_name])
         for up_name, (gf_name, convert) in translate.items()
         if up_name in upstream
     }
 
 
-@pytest.mark.parametrize("name,index", CASES, ids=[f"{n}_{i}" for n, i in CASES])
-def test_xor_pcell(name: str, index: int) -> None:
-    PDK.activate()
+@pytest.mark.parametrize(
+    "flavour,name,index", CASES, ids=[f"{f}-{n}_{i}" for f, n, i in CASES]
+)
+def test_xor_pcell(flavour: str, name: str, index: int) -> None:
+    package = FLAVOURS[flavour]
+    package.PDK.activate()
     ref = kdb.Layout()
-    ref.read(str(REF_DIR / f"{name}_{index}.oas"))
-    kwargs = gf_kwargs(name, PARAMS[name][index])
-    new = getattr(cells, XOR_SWEEPS[name]["cell"])(**kwargs)
+    ref.read(str(REF_ROOT / flavour / f"{name}_{index}.oas"))
+    kwargs = gf_kwargs(flavour, name, PARAMS[flavour][name][index])
+    cell = FLAVOUR_SWEEPS[flavour][name]["cell"]
+    new = getattr(package.cells, cell)(**kwargs)
 
     areas = xor_areas(ref.top_cell(), new.kdb_cell)
     known = {
         layer: entry
-        for (n, i, layer), entry in KNOWN_DIFFERENCES.items()
+        for (n, i, layer), entry in FLAVOUR_KNOWN_DIFFERENCES[flavour].items()
         if (n, i) == (name, index)
     }
     failures = {k: v for k, v in areas.items() if k not in known}
@@ -95,13 +110,15 @@ def test_xor_pcell(name: str, index: int) -> None:
         pytest.xfail(f"{name}_{index}: {next(iter(known.values()))[1]}")
 
 
-def test_sweeps_match_refs() -> None:
+@pytest.mark.parametrize("flavour", FLAVOURS)
+def test_sweeps_match_refs(flavour: str) -> None:
     """Every sweep has its refs generated, and nothing stale is left over."""
-    assert {n: len(s["params"]) for n, s in XOR_SWEEPS.items()} == {
-        n: len(p) for n, p in PARAMS.items()
+    sweeps, recorded = FLAVOUR_SWEEPS[flavour], PARAMS[flavour]
+    assert {n: len(s["params"]) for n, s in sweeps.items()} == {
+        n: len(p) for n, p in recorded.items()
     }
-    for name, sweep in XOR_SWEEPS.items():
-        for override, recorded in zip(sweep["params"], PARAMS[name], strict=True):
-            assert override.items() <= recorded.items(), (name, override)
-    expected = {f"{n}_{i}.oas" for n, i in CASES}
-    assert {p.name for p in REF_DIR.glob("*.oas")} == expected
+    for name, sweep in sweeps.items():
+        for override, params in zip(sweep["params"], recorded[name], strict=True):
+            assert override.items() <= params.items(), (name, override)
+    expected = {f"{n}_{i}.oas" for f, n, i in CASES if f == flavour}
+    assert {p.name for p in (REF_ROOT / flavour).glob("*.oas")} == expected

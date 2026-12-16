@@ -881,12 +881,23 @@ def template_layers(templates: Iterable[DeviceTemplate]) -> frozenset[LayerKey]:
     )
 
 
-def build_lvs_config() -> LvsConfig:
-    """Build an LvsConfig from the module flags, read at call time."""
+def build_lvs_config(
+    templates: list[DeviceTemplate] | None = None,
+    layer_connectivity: dict[LayerKey, list[LayerKey]] | None = None,
+) -> LvsConfig:
+    """Build an LvsConfig from the module flags, read at call time.
+
+    Args:
+        templates: device templates (passthroughs excluded) instead of the
+            flag-enabled groups; another flavour passes its own.
+        layer_connectivity: tracer connectivity instead of ``LAYER_CONNECTIVITY``.
+    """
+    if templates is None:
+        templates = [t for on, group in _groups() if on for t in group]
+    if layer_connectivity is None:
+        layer_connectivity = LAYER_CONNECTIVITY
     templates = (
-        [t for on, group in _groups() if on for t in group]
-        if ENABLE_DEVICE_EXTRACTION
-        else []
+        list(templates) if ENABLE_DEVICE_EXTRACTION else []
     ) + PASSTHROUGH_TEMPLATES
     if not ENABLE_PARAMETER_CHECK:
         blackboxed = []
@@ -898,7 +909,7 @@ def build_lvs_config() -> LvsConfig:
         templates = blackboxed
     # routing metals, vias and GatPoly only: Activ/PolyRes/plates stay out or they short devices
     galvanic_layers = (
-        frozenset(LAYER_CONNECTIVITY) if ENABLE_ELECTRICAL_TRACING else frozenset()
+        frozenset(layer_connectivity) if ENABLE_ELECTRICAL_TRACING else frozenset()
     )
     return LvsConfig(
         device_templates=templates,
@@ -906,7 +917,7 @@ def build_lvs_config() -> LvsConfig:
         # `net_to_computed_layer_map` stays empty: only MOS have a bulk terminal (B), and only beside a drawn tap.
         # gflvs requires the same layer_connectivity on the tracer and the electrical policies
         netlist_tracer_config=NetlistTracerConfig(
-            layer_connectivity=LAYER_CONNECTIVITY
+            layer_connectivity=layer_connectivity
         ),
         electrical_connectivity_policies=ElectricalConnectivityPolicies(
             galvanic_layers=galvanic_layers,
