@@ -54,6 +54,13 @@ docs = [
   "mkdocstrings[python]>=0.27.0",
   "zensical>=0.0.40,<0.2.0"
 ]
+em = [
+  "gmsh>=4.13",
+  "meshio>=5.3",
+  "pyvista>=0.44",
+  "scikit-rf>=1.0.0",
+  "jaxfmm>=0.6"
+]
 gdsfactoryplus = ["gdsfactoryplus"]  # opt-in: pip install ihp-gdsfactory[gdsfactoryplus]
 
 [tool.codespell]
@@ -99,12 +106,17 @@ live_mode = true
 strict = true
 
 [tool.pytest.ini_options]
+# Expected: the default wilkinson/quarter-wave 70.71 ohm arm uses the 0.2 um
+# fallback width (asserted in tests/test_layer_stack.py).
+filterwarnings = ["ignore:Closed-form width:UserWarning"]
 # testpaths = ["IHP/samples", "tests"]
 # addopts = --tb=no
 # addopts = '--tb=short'
 # python_files = ["IHP/samples*.py", "tests/*.py"]
 markers = ["slow: long-running tests (deselect with -m 'not slow')"]
 python_files = ["tests/*.py"]
+# tests import the repo-root `tools/` scripts (outside the wheel)
+pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -131,6 +143,8 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"ihp/sg13cmos5l/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
+"ihp/sg13cmos5l/cells/sram.py" = ["F403"]  # re-exports the SG13G2 SRAM macros
 "ihp/sg13g2/cells/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 "ihp/sg13g2/models/__init__.py" = ["F403"]  # allowing star imports to aggregate cells
 

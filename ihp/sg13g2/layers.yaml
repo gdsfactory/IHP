@@ -1912,6 +1912,12 @@ LayerViews:
     hatch_pattern: hollow
     width: 1
     color: "#9900e6"
+  WAFER:
+    layer: [999, 0]
+    hatch_pattern: hollow
+    visible: false
+    width: 1
+    color: "#d0d0d0"
   prBoundaryboundary:
     layer: [189, 4]
     hatch_pattern: hollow

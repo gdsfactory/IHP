@@ -1,0 +1,4432 @@
+info: {}
+name: RM_IHPSG13_2P_1024x32_c2_bm_bist
+ports:
+  A_ADDR<0>:
+    center:
+    - 358.964
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<1>:
+    center:
+    - 359.476
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<2>:
+    center:
+    - 368.144
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<3>:
+    center:
+    - 367.124
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<4>:
+    center:
+    - 347.744
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<5>:
+    center:
+    - 346.724
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<6>:
+    center:
+    - 370.696
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<7>:
+    center:
+    - 369.676
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<8>:
+    center:
+    - 373.244
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_ADDR<9>:
+    center:
+    - 371.204
+    - 0.13
+    layer: Metal2pin
+    name: A_ADDR<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<0>:
+    center:
+    - 364.576
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<1>:
+    center:
+    - 365.084
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<2>:
+    center:
+    - 368.656
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<3>:
+    center:
+    - 367.636
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<4>:
+    center:
+    - 348.256
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<5>:
+    center:
+    - 347.236
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<6>:
+    center:
+    - 370.184
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<7>:
+    center:
+    - 369.164
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<8>:
+    center:
+    - 373.756
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_ADDR<9>:
+    center:
+    - 371.716
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_ADDR<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<0>:
+    center:
+    - 4.716
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<10>:
+    center:
+    - 181.514
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<11>:
+    center:
+    - 199.196
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<12>:
+    center:
+    - 216.876
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<13>:
+    center:
+    - 234.556
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<14>:
+    center:
+    - 252.236
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<15>:
+    center:
+    - 269.916
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<16>:
+    center:
+    - 415.576
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<17>:
+    center:
+    - 433.256
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<18>:
+    center:
+    - 450.936
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<19>:
+    center:
+    - 468.616
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<1>:
+    center:
+    - 22.396
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<20>:
+    center:
+    - 486.296
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<21>:
+    center:
+    - 503.976
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<22>:
+    center:
+    - 521.654
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<23>:
+    center:
+    - 539.336
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<24>:
+    center:
+    - 557.016
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<25>:
+    center:
+    - 574.696
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<26>:
+    center:
+    - 592.376
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<27>:
+    center:
+    - 610.056
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<28>:
+    center:
+    - 627.736
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<29>:
+    center:
+    - 645.416
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<2>:
+    center:
+    - 40.076
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<30>:
+    center:
+    - 663.096
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<31>:
+    center:
+    - 680.776
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<3>:
+    center:
+    - 57.754
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<4>:
+    center:
+    - 75.436
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<5>:
+    center:
+    - 93.116
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<6>:
+    center:
+    - 110.796
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<7>:
+    center:
+    - 128.474
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<8>:
+    center:
+    - 146.156
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_BM<9>:
+    center:
+    - 163.836
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_BM<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_CLK:
+    center:
+    - 355.904
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_CLK
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<0>:
+    center:
+    - 11.5
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<10>:
+    center:
+    - 188.3
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<11>:
+    center:
+    - 205.98
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<12>:
+    center:
+    - 223.66
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<13>:
+    center:
+    - 241.34
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<14>:
+    center:
+    - 259.02
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<15>:
+    center:
+    - 276.7
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<16>:
+    center:
+    - 408.79
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<17>:
+    center:
+    - 426.47
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<18>:
+    center:
+    - 444.15
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<19>:
+    center:
+    - 461.83
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<1>:
+    center:
+    - 29.18
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<20>:
+    center:
+    - 479.51
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<21>:
+    center:
+    - 497.19
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<22>:
+    center:
+    - 514.87
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<23>:
+    center:
+    - 532.55
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<24>:
+    center:
+    - 550.23
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<25>:
+    center:
+    - 567.91
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<26>:
+    center:
+    - 585.59
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<27>:
+    center:
+    - 603.27
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<28>:
+    center:
+    - 620.95
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<29>:
+    center:
+    - 638.63
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<2>:
+    center:
+    - 46.86
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<30>:
+    center:
+    - 656.31
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<31>:
+    center:
+    - 673.99
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<3>:
+    center:
+    - 64.54
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<4>:
+    center:
+    - 82.22
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<5>:
+    center:
+    - 99.9
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<6>:
+    center:
+    - 117.58
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<7>:
+    center:
+    - 135.26
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<8>:
+    center:
+    - 152.94
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_DIN<9>:
+    center:
+    - 170.62
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_DIN<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_EN:
+    center:
+    - 359.984
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_EN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_MEN:
+    center:
+    - 356.416
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_MEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_REN:
+    center:
+    - 362.536
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_REN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BIST_WEN:
+    center:
+    - 362.024
+    - 0.13
+    layer: Metal2pin
+    name: A_BIST_WEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<0>:
+    center:
+    - 3.34
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<10>:
+    center:
+    - 180.14
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<11>:
+    center:
+    - 197.82
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<12>:
+    center:
+    - 215.5
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<13>:
+    center:
+    - 233.18
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<14>:
+    center:
+    - 250.86
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<15>:
+    center:
+    - 268.54
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<16>:
+    center:
+    - 416.95
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<17>:
+    center:
+    - 434.63
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<18>:
+    center:
+    - 452.31
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<19>:
+    center:
+    - 469.99
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<1>:
+    center:
+    - 21.02
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<20>:
+    center:
+    - 487.67
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<21>:
+    center:
+    - 505.35
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<22>:
+    center:
+    - 523.03
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<23>:
+    center:
+    - 540.71
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<24>:
+    center:
+    - 558.39
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<25>:
+    center:
+    - 576.07
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<26>:
+    center:
+    - 593.75
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<27>:
+    center:
+    - 611.43
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<28>:
+    center:
+    - 629.11
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<29>:
+    center:
+    - 646.79
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<2>:
+    center:
+    - 38.7
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<30>:
+    center:
+    - 664.47
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<31>:
+    center:
+    - 682.15
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<3>:
+    center:
+    - 56.38
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<4>:
+    center:
+    - 74.06
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<5>:
+    center:
+    - 91.74
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<6>:
+    center:
+    - 109.42
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<7>:
+    center:
+    - 127.1
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<8>:
+    center:
+    - 144.78
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_BM<9>:
+    center:
+    - 162.46
+    - 0.13
+    layer: Metal2pin
+    name: A_BM<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_CLK:
+    center:
+    - 357.436
+    - 0.13
+    layer: Metal2pin
+    name: A_CLK
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<0>:
+    center:
+    - 12.01
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<10>:
+    center:
+    - 188.81
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<11>:
+    center:
+    - 206.49
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<12>:
+    center:
+    - 224.17
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<13>:
+    center:
+    - 241.85
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<14>:
+    center:
+    - 259.53
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<15>:
+    center:
+    - 277.21
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<16>:
+    center:
+    - 408.28
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<17>:
+    center:
+    - 425.96
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<18>:
+    center:
+    - 443.64
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<19>:
+    center:
+    - 461.32
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<1>:
+    center:
+    - 29.69
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<20>:
+    center:
+    - 479
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<21>:
+    center:
+    - 496.68
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<22>:
+    center:
+    - 514.36
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<23>:
+    center:
+    - 532.04
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<24>:
+    center:
+    - 549.72
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<25>:
+    center:
+    - 567.4
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<26>:
+    center:
+    - 585.08
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<27>:
+    center:
+    - 602.76
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<28>:
+    center:
+    - 620.44
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<29>:
+    center:
+    - 638.12
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<2>:
+    center:
+    - 47.37
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<30>:
+    center:
+    - 655.8
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<31>:
+    center:
+    - 673.48
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<3>:
+    center:
+    - 65.05
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<4>:
+    center:
+    - 82.73
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<5>:
+    center:
+    - 100.41
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<6>:
+    center:
+    - 118.09
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<7>:
+    center:
+    - 135.77
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<8>:
+    center:
+    - 153.45
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DIN<9>:
+    center:
+    - 171.13
+    - 0.13
+    layer: Metal2pin
+    name: A_DIN<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DLY:
+    center:
+    - 378.344
+    - 0.13
+    layer: Metal2pin
+    name: A_DLY
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<0>:
+    center:
+    - 19.15
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<10>:
+    center:
+    - 195.95
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<11>:
+    center:
+    - 213.63
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<12>:
+    center:
+    - 231.31
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<13>:
+    center:
+    - 248.99
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<14>:
+    center:
+    - 266.67
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<15>:
+    center:
+    - 284.35
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<16>:
+    center:
+    - 401.14
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<17>:
+    center:
+    - 418.82
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<18>:
+    center:
+    - 436.5
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<19>:
+    center:
+    - 454.18
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<1>:
+    center:
+    - 36.83
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<20>:
+    center:
+    - 471.86
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<21>:
+    center:
+    - 489.54
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<22>:
+    center:
+    - 507.22
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<23>:
+    center:
+    - 524.9
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<24>:
+    center:
+    - 542.58
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<25>:
+    center:
+    - 560.26
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<26>:
+    center:
+    - 577.94
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<27>:
+    center:
+    - 595.62
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<28>:
+    center:
+    - 613.3
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<29>:
+    center:
+    - 630.98
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<2>:
+    center:
+    - 54.51
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<30>:
+    center:
+    - 648.66
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<31>:
+    center:
+    - 666.34
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<3>:
+    center:
+    - 72.19
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<4>:
+    center:
+    - 89.87
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<5>:
+    center:
+    - 107.55
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<6>:
+    center:
+    - 125.23
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<7>:
+    center:
+    - 142.91
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<8>:
+    center:
+    - 160.59
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_DOUT<9>:
+    center:
+    - 178.27
+    - 0.13
+    layer: Metal2pin
+    name: A_DOUT<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_MEN:
+    center:
+    - 357.944
+    - 0.13
+    layer: Metal2pin
+    name: A_MEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_REN:
+    center:
+    - 361.004
+    - 0.13
+    layer: Metal2pin
+    name: A_REN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  A_WEN:
+    center:
+    - 360.496
+    - 0.13
+    layer: Metal2pin
+    name: A_WEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<0>:
+    center:
+    - 326.524
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<1>:
+    center:
+    - 326.016
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<2>:
+    center:
+    - 317.344
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<3>:
+    center:
+    - 318.364
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<4>:
+    center:
+    - 337.744
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<5>:
+    center:
+    - 338.764
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<6>:
+    center:
+    - 314.796
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<7>:
+    center:
+    - 315.816
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<8>:
+    center:
+    - 312.244
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_ADDR<9>:
+    center:
+    - 314.284
+    - 0.13
+    layer: Metal2pin
+    name: B_ADDR<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<0>:
+    center:
+    - 320.916
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<1>:
+    center:
+    - 320.404
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<2>:
+    center:
+    - 316.836
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<3>:
+    center:
+    - 317.856
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<4>:
+    center:
+    - 337.236
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<5>:
+    center:
+    - 338.256
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<6>:
+    center:
+    - 315.304
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<7>:
+    center:
+    - 316.324
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<8>:
+    center:
+    - 311.736
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_ADDR<9>:
+    center:
+    - 313.774
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_ADDR<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<0>:
+    center:
+    - 16.444
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<10>:
+    center:
+    - 193.244
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<11>:
+    center:
+    - 210.924
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<12>:
+    center:
+    - 228.604
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<13>:
+    center:
+    - 246.284
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<14>:
+    center:
+    - 263.964
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<15>:
+    center:
+    - 281.644
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<16>:
+    center:
+    - 403.844
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<17>:
+    center:
+    - 421.524
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<18>:
+    center:
+    - 439.206
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<19>:
+    center:
+    - 456.884
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<1>:
+    center:
+    - 34.124
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<20>:
+    center:
+    - 474.564
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<21>:
+    center:
+    - 492.244
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<22>:
+    center:
+    - 509.924
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<23>:
+    center:
+    - 527.604
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<24>:
+    center:
+    - 545.284
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<25>:
+    center:
+    - 562.964
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<26>:
+    center:
+    - 580.644
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<27>:
+    center:
+    - 598.324
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<28>:
+    center:
+    - 616.004
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<29>:
+    center:
+    - 633.684
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<2>:
+    center:
+    - 51.806
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<30>:
+    center:
+    - 651.364
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<31>:
+    center:
+    - 669.046
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<3>:
+    center:
+    - 69.484
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<4>:
+    center:
+    - 87.164
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<5>:
+    center:
+    - 104.844
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<6>:
+    center:
+    - 122.524
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<7>:
+    center:
+    - 140.204
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<8>:
+    center:
+    - 157.884
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_BM<9>:
+    center:
+    - 175.564
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_BM<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_CLK:
+    center:
+    - 329.586
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_CLK
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<0>:
+    center:
+    - 10.99
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<10>:
+    center:
+    - 187.79
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<11>:
+    center:
+    - 205.47
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<12>:
+    center:
+    - 223.15
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<13>:
+    center:
+    - 240.83
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<14>:
+    center:
+    - 258.51
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<15>:
+    center:
+    - 276.19
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<16>:
+    center:
+    - 409.3
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<17>:
+    center:
+    - 426.98
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<18>:
+    center:
+    - 444.66
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<19>:
+    center:
+    - 462.34
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<1>:
+    center:
+    - 28.67
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<20>:
+    center:
+    - 480.02
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<21>:
+    center:
+    - 497.7
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<22>:
+    center:
+    - 515.38
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<23>:
+    center:
+    - 533.06
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<24>:
+    center:
+    - 550.74
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<25>:
+    center:
+    - 568.42
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<26>:
+    center:
+    - 586.1
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<27>:
+    center:
+    - 603.78
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<28>:
+    center:
+    - 621.46
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<29>:
+    center:
+    - 639.14
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<2>:
+    center:
+    - 46.35
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<30>:
+    center:
+    - 656.82
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<31>:
+    center:
+    - 674.5
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<3>:
+    center:
+    - 64.03
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<4>:
+    center:
+    - 81.71
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<5>:
+    center:
+    - 99.39
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<6>:
+    center:
+    - 117.07
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<7>:
+    center:
+    - 134.75
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<8>:
+    center:
+    - 152.43
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_DIN<9>:
+    center:
+    - 170.11
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_DIN<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_EN:
+    center:
+    - 325.504
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_EN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_MEN:
+    center:
+    - 329.076
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_MEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_REN:
+    center:
+    - 322.956
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_REN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BIST_WEN:
+    center:
+    - 323.464
+    - 0.13
+    layer: Metal2pin
+    name: B_BIST_WEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<0>:
+    center:
+    - 17.976
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<10>:
+    center:
+    - 194.776
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<11>:
+    center:
+    - 212.456
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<12>:
+    center:
+    - 230.136
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<13>:
+    center:
+    - 247.816
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<14>:
+    center:
+    - 265.496
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<15>:
+    center:
+    - 283.176
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<16>:
+    center:
+    - 402.316
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<17>:
+    center:
+    - 419.996
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<18>:
+    center:
+    - 437.676
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<19>:
+    center:
+    - 455.356
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<1>:
+    center:
+    - 35.656
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<20>:
+    center:
+    - 473.036
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<21>:
+    center:
+    - 490.716
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<22>:
+    center:
+    - 508.396
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<23>:
+    center:
+    - 526.076
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<24>:
+    center:
+    - 543.756
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<25>:
+    center:
+    - 561.436
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<26>:
+    center:
+    - 579.116
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<27>:
+    center:
+    - 596.796
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<28>:
+    center:
+    - 614.476
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<29>:
+    center:
+    - 632.156
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<2>:
+    center:
+    - 53.336
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<30>:
+    center:
+    - 649.836
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<31>:
+    center:
+    - 667.516
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<3>:
+    center:
+    - 71.016
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<4>:
+    center:
+    - 88.694
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<5>:
+    center:
+    - 106.376
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<6>:
+    center:
+    - 124.056
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<7>:
+    center:
+    - 141.736
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<8>:
+    center:
+    - 159.416
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_BM<9>:
+    center:
+    - 177.096
+    - 0.13
+    layer: Metal2pin
+    name: B_BM<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_CLK:
+    center:
+    - 328.056
+    - 0.13
+    layer: Metal2pin
+    name: B_CLK
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<0>:
+    center:
+    - 9.46
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<10>:
+    center:
+    - 186.26
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<11>:
+    center:
+    - 203.94
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<12>:
+    center:
+    - 221.62
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<13>:
+    center:
+    - 239.3
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<14>:
+    center:
+    - 256.98
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<15>:
+    center:
+    - 274.66
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<16>:
+    center:
+    - 410.83
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<17>:
+    center:
+    - 428.51
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<18>:
+    center:
+    - 446.19
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<19>:
+    center:
+    - 463.87
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<1>:
+    center:
+    - 27.14
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<20>:
+    center:
+    - 481.55
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<21>:
+    center:
+    - 499.23
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<22>:
+    center:
+    - 516.91
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<23>:
+    center:
+    - 534.59
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<24>:
+    center:
+    - 552.27
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<25>:
+    center:
+    - 569.95
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<26>:
+    center:
+    - 587.63
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<27>:
+    center:
+    - 605.31
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<28>:
+    center:
+    - 622.99
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<29>:
+    center:
+    - 640.67
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<2>:
+    center:
+    - 44.82
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<30>:
+    center:
+    - 658.35
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<31>:
+    center:
+    - 676.03
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<3>:
+    center:
+    - 62.5
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<4>:
+    center:
+    - 80.18
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<5>:
+    center:
+    - 97.86
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<6>:
+    center:
+    - 115.54
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<7>:
+    center:
+    - 133.22
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<8>:
+    center:
+    - 150.9
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DIN<9>:
+    center:
+    - 168.58
+    - 0.13
+    layer: Metal2pin
+    name: B_DIN<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DLY:
+    center:
+    - 307.144
+    - 0.13
+    layer: Metal2pin
+    name: B_DLY
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<0>:
+    center:
+    - 2.32
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<0>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<10>:
+    center:
+    - 179.12
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<10>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<11>:
+    center:
+    - 196.8
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<11>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<12>:
+    center:
+    - 214.48
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<12>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<13>:
+    center:
+    - 232.16
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<13>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<14>:
+    center:
+    - 249.84
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<14>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<15>:
+    center:
+    - 267.52
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<15>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<16>:
+    center:
+    - 417.97
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<16>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<17>:
+    center:
+    - 435.65
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<17>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<18>:
+    center:
+    - 453.33
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<18>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<19>:
+    center:
+    - 471.01
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<19>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<1>:
+    center:
+    - 20
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<1>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<20>:
+    center:
+    - 488.69
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<20>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<21>:
+    center:
+    - 506.37
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<21>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<22>:
+    center:
+    - 524.05
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<22>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<23>:
+    center:
+    - 541.73
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<23>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<24>:
+    center:
+    - 559.41
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<24>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<25>:
+    center:
+    - 577.09
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<25>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<26>:
+    center:
+    - 594.77
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<26>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<27>:
+    center:
+    - 612.45
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<27>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<28>:
+    center:
+    - 630.13
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<28>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<29>:
+    center:
+    - 647.81
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<29>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<2>:
+    center:
+    - 37.68
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<2>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<30>:
+    center:
+    - 665.49
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<30>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<31>:
+    center:
+    - 683.17
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<31>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<3>:
+    center:
+    - 55.36
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<3>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<4>:
+    center:
+    - 73.04
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<4>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<5>:
+    center:
+    - 90.72
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<5>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<6>:
+    center:
+    - 108.4
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<6>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<7>:
+    center:
+    - 126.08
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<7>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<8>:
+    center:
+    - 143.76
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<8>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_DOUT<9>:
+    center:
+    - 161.44
+    - 0.13
+    layer: Metal2pin
+    name: B_DOUT<9>
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_MEN:
+    center:
+    - 327.544
+    - 0.13
+    layer: Metal2pin
+    name: B_MEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_REN:
+    center:
+    - 324.484
+    - 0.13
+    layer: Metal2pin
+    name: B_REN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  B_WEN:
+    center:
+    - 324.996
+    - 0.13
+    layer: Metal2pin
+    name: B_WEN
+    orientation: 270
+    port_type: electrical
+    width: 0.26
+  VDD!:
+    center:
+    - 8.356
+    - 23.522
+    layer: Metal4pin
+    name: VDD!
+    orientation: 180
+    port_type: electrical
+    width: 47.044
+  VDD!_10:
+    center:
+    - 167.476
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_10
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_11:
+    center:
+    - 185.156
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_11
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_12:
+    center:
+    - 202.836
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_12
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_13:
+    center:
+    - 220.514
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_13
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_14:
+    center:
+    - 238.196
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_14
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_15:
+    center:
+    - 255.876
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_15
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_16:
+    center:
+    - 273.556
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_16
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_17:
+    center:
+    - 411.936
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_17
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_18:
+    center:
+    - 429.616
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_18
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_19:
+    center:
+    - 447.296
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_19
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_2:
+    center:
+    - 26.036
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_2
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_20:
+    center:
+    - 464.976
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_20
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_21:
+    center:
+    - 482.654
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_21
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_22:
+    center:
+    - 500.336
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_22
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_23:
+    center:
+    - 518.016
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_23
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_24:
+    center:
+    - 535.694
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_24
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_25:
+    center:
+    - 553.376
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_25
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_26:
+    center:
+    - 571.056
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_26
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_27:
+    center:
+    - 588.736
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_27
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_28:
+    center:
+    - 606.416
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_28
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_29:
+    center:
+    - 624.096
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_29
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_3:
+    center:
+    - 43.716
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_3
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_30:
+    center:
+    - 641.776
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_30
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_31:
+    center:
+    - 659.454
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_31
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_32:
+    center:
+    - 677.136
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_32
+    orientation: 0
+    port_type: electrical
+    width: 47.044
+  VDD!_33:
+    center:
+    - 309.27
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_33
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_34:
+    center:
+    - 319.57
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_34
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_35:
+    center:
+    - 324.72
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_35
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_36:
+    center:
+    - 335.02
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_36
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_37:
+    center:
+    - 350.47
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_37
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_38:
+    center:
+    - 360.77
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_38
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_39:
+    center:
+    - 365.92
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_39
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_4:
+    center:
+    - 61.396
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_4
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_40:
+    center:
+    - 376.22
+    - 192.684
+    layer: Metal4pin
+    name: VDD!_40
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VDD!_5:
+    center:
+    - 79.074
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_5
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_6:
+    center:
+    - 96.756
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_6
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_7:
+    center:
+    - 114.436
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_7
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_8:
+    center:
+    - 132.116
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_8
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDD!_9:
+    center:
+    - 149.796
+    - 23.522
+    layer: Metal4pin
+    name: VDD!_9
+    orientation: 270
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!:
+    center:
+    - 8.356
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_10:
+    center:
+    - 167.476
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_10
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_11:
+    center:
+    - 185.156
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_11
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_12:
+    center:
+    - 202.836
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_12
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_13:
+    center:
+    - 220.514
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_13
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_14:
+    center:
+    - 238.196
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_14
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_15:
+    center:
+    - 255.876
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_15
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_16:
+    center:
+    - 273.556
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_16
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_17:
+    center:
+    - 411.936
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_17
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_18:
+    center:
+    - 429.616
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_18
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_19:
+    center:
+    - 447.296
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_19
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_2:
+    center:
+    - 26.036
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_2
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_20:
+    center:
+    - 464.976
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_20
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_21:
+    center:
+    - 482.654
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_21
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_22:
+    center:
+    - 500.336
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_22
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_23:
+    center:
+    - 518.016
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_23
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VDDARRAY!_24:
+    center:
+    - 535.694
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_24
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_25:
+    center:
+    - 553.376
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_25
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_26:
+    center:
+    - 571.056
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_26
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_27:
+    center:
+    - 588.736
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_27
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_28:
+    center:
+    - 606.416
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_28
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_29:
+    center:
+    - 624.096
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_29
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_3:
+    center:
+    - 43.716
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_3
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_30:
+    center:
+    - 641.776
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_30
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_31:
+    center:
+    - 659.454
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_31
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_32:
+    center:
+    - 677.136
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_32
+    orientation: 0
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_4:
+    center:
+    - 61.396
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_4
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_5:
+    center:
+    - 79.074
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_5
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_6:
+    center:
+    - 96.756
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_6
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_7:
+    center:
+    - 114.436
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_7
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_8:
+    center:
+    - 132.116
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_8
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VDDARRAY!_9:
+    center:
+    - 149.796
+    - 219.39
+    layer: Metal4pin
+    name: VDDARRAY!_9
+    orientation: 180
+    port_type: electrical
+    width: 331.96
+  VSS!:
+    center:
+    - 17.196
+    - 192.684
+    layer: Metal4pin
+    name: VSS!
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_10:
+    center:
+    - 176.316
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_10
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_11:
+    center:
+    - 193.996
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_11
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_12:
+    center:
+    - 211.676
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_12
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_13:
+    center:
+    - 229.356
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_13
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_14:
+    center:
+    - 247.036
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_14
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_15:
+    center:
+    - 264.716
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_15
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_16:
+    center:
+    - 282.396
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_16
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_17:
+    center:
+    - 304.12
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_17
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_18:
+    center:
+    - 314.42
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_18
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_19:
+    center:
+    - 329.87
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_19
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_2:
+    center:
+    - 34.876
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_2
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_20:
+    center:
+    - 340.17
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_20
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_21:
+    center:
+    - 345.32
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_21
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_22:
+    center:
+    - 355.62
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_22
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_23:
+    center:
+    - 371.07
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_23
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_24:
+    center:
+    - 381.37
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_24
+    orientation: 90
+    port_type: electrical
+    width: 2.81
+  VSS!_25:
+    center:
+    - 403.096
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_25
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_26:
+    center:
+    - 420.774
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_26
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_27:
+    center:
+    - 438.456
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_27
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_28:
+    center:
+    - 456.136
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_28
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_29:
+    center:
+    - 473.816
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_29
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_3:
+    center:
+    - 52.556
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_3
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_30:
+    center:
+    - 491.496
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_30
+    orientation: 90
+    port_type: electrical
+    width: 4.42
+  VSS!_31:
+    center:
+    - 509.176
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_31
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_32:
+    center:
+    - 526.856
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_32
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_33:
+    center:
+    - 544.536
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_33
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_34:
+    center:
+    - 562.216
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_34
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_35:
+    center:
+    - 579.896
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_35
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_36:
+    center:
+    - 597.576
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_36
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_37:
+    center:
+    - 615.256
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_37
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_38:
+    center:
+    - 632.934
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_38
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_39:
+    center:
+    - 650.616
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_39
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_4:
+    center:
+    - 70.236
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_4
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_40:
+    center:
+    - 668.296
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_40
+    orientation: 0
+    port_type: electrical
+    width: 385.37
+  VSS!_5:
+    center:
+    - 87.914
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_5
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_6:
+    center:
+    - 105.596
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_6
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_7:
+    center:
+    - 123.276
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_7
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_8:
+    center:
+    - 140.954
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_8
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+  VSS!_9:
+    center:
+    - 158.636
+    - 192.684
+    layer: Metal4pin
+    name: VSS!_9
+    orientation: 180
+    port_type: electrical
+    width: 385.37
+settings: {}

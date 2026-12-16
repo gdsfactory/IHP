@@ -1,12 +1,22 @@
 info:
-  vlsir:
-    model: isolbox
-    port_map: {}
-    port_order:
-    - isoub
-    - NWell
-    - bn
-    spice_lib: diodes.lib
-    spice_type: SUBCKT
-name: isolbox
-settings: {}
+  length: 3
+  type: isolbox
+  width: 3
+name: isolbox_L3_W3_WW1p05_DLTrue_CRnil_PW0
+ports:
+  I:
+    center:
+    - -0.525
+    - 1.71
+    layer: Activpin
+    name: I
+    orientation: 90
+    port_type: electrical
+    width: 0.57
+settings:
+  cont_ring: nil
+  diode_layer: true
+  length: 3
+  pwell_width: 0
+  well_width: 1.05
+  width: 3

@@ -875,10 +875,10 @@ def _rf_mos_core(
         port_type="electrical",
     )
 
-    # TIE port (guard ring)
+    # Bulk port B on the guard ring's TIE pin (no guard ring -> no B)
     if guard_ring != "No":
         c.add_port(
-            name="TIE",
+            name="B",
             center=((tie_pin_x1 + tie_pin_x2) / 2, (tie_pin_y1 + tie_pin_y2) / 2),
             width=_even_dbu(tie_pin_y2 - tie_pin_y1),
             orientation=270,
@@ -981,6 +981,8 @@ def rfnmos(
         met2_cont: Include Metal2-to-contact connections.
         gat_ring: Include gate ring around the transistor.
         guard_ring: Guard ring type: "Yes", "No", "U", or "Top+Bottom".
+            The bulk port ``B`` sits on the guard ring's TIE pin; with
+            "No" the bulk is not drawn and there is no ``B`` port.
         model: Device model name.
 
     Returns:
@@ -1097,6 +1099,8 @@ def rfpmos(
         met2_cont: Include Metal2-to-contact connections.
         gat_ring: Include gate ring around the transistor.
         guard_ring: Guard ring type: "Yes", "No", "U", or "Top+Bottom".
+            The bulk port ``B`` sits on the guard ring's TIE pin; with
+            "No" the bulk is not drawn and there is no ``B`` port.
         model: Device model name.
 
     Returns:
@@ -1213,6 +1217,8 @@ def rfnmos_hv(
         met2_cont: Include Metal2-to-contact connections.
         gat_ring: Include gate ring around the transistor.
         guard_ring: Guard ring type: "Yes", "No", "U", or "Top+Bottom".
+            The bulk port ``B`` sits on the guard ring's TIE pin; with
+            "No" the bulk is not drawn and there is no ``B`` port.
         model: Device model name.
 
     Returns:
@@ -1329,6 +1335,8 @@ def rfpmos_hv(
         met2_cont: Include Metal2-to-contact connections.
         gat_ring: Include gate ring around the transistor.
         guard_ring: Guard ring type: "Yes", "No", "U", or "Top+Bottom".
+            The bulk port ``B`` sits on the guard ring's TIE pin; with
+            "No" the bulk is not drawn and there is no ``B`` port.
         model: Device model name.
 
     Returns:

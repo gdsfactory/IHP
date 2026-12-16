@@ -1,11 +1,13 @@
-info:
-  vlsir:
-    model: dummy1
-    port_map: {}
-    port_order:
-    - W
-    - '2'
-    spice_lib: sg13g2_svaricaphv_mod.lib
-    spice_type: RESISTOR
+info: {}
 name: dummy1
+ports:
+  dummy1:
+    center:
+    - 0
+    - 0
+    layer: Metal1pin
+    name: dummy1
+    orientation: 180
+    port_type: electrical
+    width: 1
 settings: {}

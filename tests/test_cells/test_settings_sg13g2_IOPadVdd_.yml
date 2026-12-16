@@ -1,0 +1,202 @@
+info: {}
+name: sg13g2_IOPadVdd
+ports:
+  iovdd:
+    center:
+    - 40
+    - 78.75
+    layer: TopMetal1pin
+    name: iovdd
+    orientation: 270
+    port_type: electrical
+    width: 80
+  iovdd_2:
+    center:
+    - 40
+    - 106.25
+    layer: TopMetal1pin
+    name: iovdd_2
+    orientation: 90
+    port_type: electrical
+    width: 80
+  iovdd_3:
+    center:
+    - 1.95
+    - 78.75
+    layer: TopMetal2pin
+    name: iovdd_3
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovdd_4:
+    center:
+    - 78.05
+    - 78.75
+    layer: TopMetal2pin
+    name: iovdd_4
+    orientation: 0
+    port_type: electrical
+    width: 22.5
+  iovdd_5:
+    center:
+    - 1.95
+    - 106.25
+    layer: TopMetal2pin
+    name: iovdd_5
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovdd_6:
+    center:
+    - 78.05
+    - 106.25
+    layer: TopMetal2pin
+    name: iovdd_6
+    orientation: 0
+    port_type: electrical
+    width: 22.5
+  iovss:
+    center:
+    - 40
+    - 19.75
+    layer: TopMetal1pin
+    name: iovss
+    orientation: 270
+    port_type: electrical
+    width: 80
+  iovss_2:
+    center:
+    - 40
+    - 47.25
+    layer: TopMetal1pin
+    name: iovss_2
+    orientation: 270
+    port_type: electrical
+    width: 80
+  iovss_3:
+    center:
+    - 40
+    - 130
+    layer: TopMetal1pin
+    name: iovss_3
+    orientation: 90
+    port_type: electrical
+    width: 80
+  iovss_4:
+    center:
+    - 1.95
+    - 19.75
+    layer: TopMetal2pin
+    name: iovss_4
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovss_5:
+    center:
+    - 78.05
+    - 19.75
+    layer: TopMetal2pin
+    name: iovss_5
+    orientation: 0
+    port_type: electrical
+    width: 22.5
+  iovss_6:
+    center:
+    - 1.95
+    - 47.25
+    layer: TopMetal2pin
+    name: iovss_6
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovss_7:
+    center:
+    - 78.05
+    - 47.25
+    layer: TopMetal2pin
+    name: iovss_7
+    orientation: 0
+    port_type: electrical
+    width: 22.5
+  iovss_8:
+    center:
+    - 1.95
+    - 130
+    layer: TopMetal2pin
+    name: iovss_8
+    orientation: 180
+    port_type: electrical
+    width: 5
+  iovss_9:
+    center:
+    - 78.05
+    - 130
+    layer: TopMetal2pin
+    name: iovss_9
+    orientation: 0
+    port_type: electrical
+    width: 5
+  vdd:
+    center:
+    - 40
+    - 169
+    layer: Metal3pin
+    name: vdd
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vdd_2:
+    center:
+    - 40
+    - 147.9
+    layer: Metal4pin
+    name: vdd_2
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vdd_3:
+    center:
+    - 40
+    - 1.5
+    layer: TopMetal2pin
+    name: vdd_3
+    orientation: 270
+    port_type: electrical
+    width: 70
+  vdd_4:
+    center:
+    - 40
+    - 149
+    layer: TopMetal2pin
+    name: vdd_4
+    orientation: 90
+    port_type: electrical
+    width: 65
+  vss:
+    center:
+    - 40
+    - 149
+    layer: Metal3pin
+    name: vss
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vss_2:
+    center:
+    - 40
+    - 170.1
+    layer: Metal4pin
+    name: vss_2
+    orientation: 90
+    port_type: electrical
+    width: 80
+  vss_3:
+    center:
+    - 40
+    - 169
+    layer: TopMetal1pin
+    name: vss_3
+    orientation: 90
+    port_type: electrical
+    width: 80
+settings: {}

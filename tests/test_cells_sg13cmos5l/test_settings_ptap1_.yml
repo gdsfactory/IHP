@@ -1,0 +1,24 @@
+info:
+  length: 1
+  type: ptap
+  width: 1
+name: sg13cmos5l_ptap1_W1_L1_LAActivdrawing_LPpSDdrawing_LCCo_f4fd3708
+ports:
+  TIE:
+    center:
+    - 0.5
+    - 0.5
+    layer: Metal1pin
+    name: TIE
+    orientation: 90
+    port_type: electrical
+    width: 0.84
+settings:
+  layer_activ: Activdrawing
+  layer_cont: Contdrawing
+  layer_metal1: Metal1drawing
+  layer_metal1_pin: Metal1pin
+  layer_psd: pSDdrawing
+  layer_substrate: Substratedrawing
+  length: 1
+  width: 1

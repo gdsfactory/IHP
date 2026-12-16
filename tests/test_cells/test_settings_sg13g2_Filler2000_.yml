@@ -1,0 +1,157 @@
+info: {}
+name: sg13g2_Filler2000
+ports:
+  iovdd:
+    center:
+    - 1.776
+    - 31.412
+    layer: Metal1pin
+    name: iovdd
+    orientation: 270
+    port_type: electrical
+    width: 1.3
+  iovdd_2:
+    center:
+    - 1.892
+    - 59.372
+    layer: Metal1pin
+    name: iovdd_2
+    orientation: 270
+    port_type: electrical
+    width: 1.224
+  iovdd_3:
+    center:
+    - 5
+    - 78.75
+    layer: TopMetal2pin
+    name: iovdd_3
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovdd_4:
+    center:
+    - 5
+    - 106.25
+    layer: TopMetal2pin
+    name: iovdd_4
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovss:
+    center:
+    - 3.04
+    - 88.01
+    layer: Metal1pin
+    name: iovss
+    orientation: 270
+    port_type: electrical
+    width: 1.2
+  iovss_2:
+    center:
+    - 3.04
+    - 112.92
+    layer: Metal1pin
+    name: iovss_2
+    orientation: 90
+    port_type: electrical
+    width: 1.2
+  iovss_3:
+    center:
+    - 3.04
+    - 139.236
+    layer: Metal1pin
+    name: iovss_3
+    orientation: 90
+    port_type: electrical
+    width: 1.2
+  iovss_4:
+    center:
+    - 5
+    - 19.75
+    layer: TopMetal2pin
+    name: iovss_4
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovss_5:
+    center:
+    - 5
+    - 47.25
+    layer: TopMetal2pin
+    name: iovss_5
+    orientation: 180
+    port_type: electrical
+    width: 22.5
+  iovss_6:
+    center:
+    - 5
+    - 130
+    layer: TopMetal2pin
+    name: iovss_6
+    orientation: 90
+    port_type: electrical
+    width: 10
+  vdd:
+    center:
+    - 5
+    - 169
+    layer: Metal3pin
+    name: vdd
+    orientation: 180
+    port_type: electrical
+    width: 18
+  vdd_2:
+    center:
+    - 5
+    - 147.9
+    layer: Metal4pin
+    name: vdd_2
+    orientation: 180
+    port_type: electrical
+    width: 15.8
+  vdd_3:
+    center:
+    - 5
+    - 149
+    layer: TopMetal1pin
+    name: vdd_3
+    orientation: 180
+    port_type: electrical
+    width: 18
+  vss:
+    center:
+    - 3.52
+    - 157
+    layer: Metal1pin
+    name: vss
+    orientation: 90
+    port_type: electrical
+    width: 0.45
+  vss_2:
+    center:
+    - 5
+    - 149
+    layer: Metal3pin
+    name: vss_2
+    orientation: 180
+    port_type: electrical
+    width: 18
+  vss_3:
+    center:
+    - 5
+    - 170.1
+    layer: Metal4pin
+    name: vss_3
+    orientation: 180
+    port_type: electrical
+    width: 15.8
+  vss_4:
+    center:
+    - 5
+    - 169
+    layer: TopMetal1pin
+    name: vss_4
+    orientation: 180
+    port_type: electrical
+    width: 18
+settings: {}

@@ -20,7 +20,7 @@ from gdsfactory.cross_section import (
     port_types_electrical,
     xsection,
 )
-from gdsfactory.technology import LayerLevel, LayerMap, LayerStack
+from gdsfactory.technology import LayerMap, LayerStack
 from gdsfactory.typings import Layer, LayerSpec
 from pydantic import BaseModel
 
@@ -309,6 +309,7 @@ class LayerMapIHP(LayerMap):
     Recogesd: Layer = (99, 30)
     Recogiprobe: Layer = (99, 33)
     Recogmom: Layer = (99, 39)
+    Recogmomf: Layer = (99, 40)
     Recogotp: Layer = (99, 37)
     Recogpcm: Layer = (99, 100)
     Recogpdiode: Layer = (99, 38)
@@ -408,9 +409,16 @@ class LayerMapIHP(LayerMap):
     prBoundaryboundary: Layer = (189, 4)
     prBoundarydrawing: Layer = (189, 0)
     prBoundarylabel: Layer = (189, 1)
+    # Not a mask layer: the full-area layer of the background dielectric
+    # levels (gdsfactory/gplugins convention, padded around a component).
+    WAFER: Layer = (999, 0)
 
 
 LAYER = LayerMapIHP
+
+# The stack is built from the vendored upstream files; it needs LAYER above.
+from ihp.sg13g2.layer_stack import LAYER_STACK as LAYER_STACK  # noqa: E402
+from ihp.sg13g2.layer_stack import get_layer_stack  # noqa: E402
 
 
 def add_labels_to_ports_optical(
@@ -468,331 +476,6 @@ def get_routing_stack() -> LayerStack:
             for k, v in full.layers.items()
             if k in _routing_keys.keys()
         }
-    )
-
-
-def get_layer_stack(
-    thickness_gatpoly: float = 0.16,  # GatPoly thickness (160nm from process spec)
-    thickness_cont: float = 0.64,  # Activ-M1 Cont thickness (640nm from process spec)
-    thickness_metal1: float = 0.42,  # Metal1 thickness (420 nm from process specs)
-    thickness_metal: float = 0.49,  # Metal2-5 thickness (490 nm from process specs)
-    thickness_via: float = 0.54,  # Via1-4 thickness (540 nm from process specs)
-    thickness_mim_diel: float = 0.04,  # MIM layer dielectric thickness (40 nm from process specs, see https://github.com/IHP-GmbH/IHP-Open-PDK/blob/main/ihp-sg13g2/libs.tech/klayout/tech/xsect/sg13g2_for_EM.xs)
-    thickness_mim_top: float = 0.15,  # MIM metal layer thickness (150 nm from process specs, see https://github.com/IHP-GmbH/IHP-Open-PDK/blob/main/ihp-sg13g2/libs.tech/klayout/tech/xsect/sg13g2_for_EM.xs)
-    thickness_topvia1: float = 0.85,  # TopVia1 thickness (850 nm from process specs)
-    thickness_topmetal1: float = 2.0,  # TopMetal1 thickness (2000 nm from process specs)
-    thickness_topvia2: float = 2.8,  # TopVia2 thickness (2800 nm from process specs)
-    thickness_topmetal2: float = 3.0,  # TopMetal2 thickness (3000 nm from process specs)
-) -> LayerStack:
-    """Returns IHP PDK LayerStack for 3D visualization and simulation.
-
-    Layer thicknesses are based on the IHP SG13 process specifications.
-    Reference: https://ihp-open-pdk-docs.readthedocs.io/en/latest/process_specs/01_01_main_process_cross_sec.html
-
-    Args:
-        thickness_gatepoly: Gate Oxide thickness in um (default: 0.16)
-        thickness_cont: Activ-Metal1 Cont thickness in um (default: 0.64)
-        thickness_metal1: Metal1 layer thickness in um (default: 0.42).
-        thickness_metal: Metal2-5 layer thickness in um (default: 0.49).
-        thickness_via: Via1-4 layer thickness in um (default: 0.54).
-        thickness_topvia1: TopVia1 layer thickness in um (default: 0.85).
-        thickness_topmetal1: TopMetal1 layer thickness in um (default: 2.0).
-        thickness_topvia2: TopVia2 layer thickness in um (default: 2.8).
-        thickness_topmetal2: TopMetal2 layer thickness in um (default: 3.0).
-
-    Returns:
-        LayerStack for IHP PDK with properly connected metal and via layers.
-    """
-
-    # Common z-reference: active surface at z=0.2
-    z_active_top = 0.2
-
-    # BEOL base: top of cont layer
-    z_m1 = z_active_top + thickness_cont
-    z_beol = z_m1 + thickness_metal1  # top of Metal1
-
-    # Accumulate BEOL z for Metal2-5
-    z_m5_top = (
-        z_beol
-        + 4 * thickness_via  # Via1-4
-        + 3 * thickness_metal  # Metal2-4
-        + thickness_metal
-    )  # Metal5
-    z_tv1_top = z_m5_top + thickness_topvia1
-    z_tm1_top = z_tv1_top + thickness_topmetal1
-    z_tv2_top = z_tm1_top + thickness_topvia2
-    z_tm2_top = z_tv2_top + thickness_topmetal2
-
-    z_mim_diel_top = z_m5_top + thickness_mim_diel
-
-    mim_top_layer_level = LayerLevel(  # Ensuring backwards compatibility
-        layer=LAYER.MIMdrawing,
-        thickness=thickness_mim_top,  # 150 nm MIM top-plate metal
-        zmin=z_mim_diel_top,
-        material="sg13g2_mim",
-        info={"mesh_order": 23, "layer_type": "conductor"},
-    )
-
-    return LayerStack(
-        layers=dict(
-            # ============ Sub-surface ============
-            # PWell - p-type well implant
-            pwell=LayerLevel(
-                layer=LAYER.PWelldrawing,
-                thickness=1.5,
-                zmin=-1.32,
-                material="si",
-                info={"mesh_order": 97},
-            ),
-            # NWell - deep n-type well implant (for pmos)
-            nwell=LayerLevel(
-                layer=LAYER.NWelldrawing,
-                thickness=1.5,
-                zmin=-1.30,
-                material="si",
-                info={"mesh_order": 98},
-            ),
-            # ============ Active surface ============
-            # Active silicon
-            active=LayerLevel(
-                layer=LAYER.Activdrawing,
-                thickness=0.201,
-                zmin=0.0,
-                material="si",
-                info={"mesh_order": 1},
-            ),
-            # nSD - n+ source/drain implant (shallow, jittered +0.01 above active base)
-            nsd=LayerLevel(
-                layer=LAYER.nSDdrawing,
-                thickness=0.2,
-                zmin=0.0,
-                material="si",
-                info={"mesh_order": 2},
-            ),
-            # pSD - p+ source/drain implant (shallow, jittered +0.02)
-            psd=LayerLevel(
-                layer=LAYER.pSDdrawing,
-                thickness=0.199,
-                zmin=0.0,
-                material="si",
-                info={"mesh_order": 3},
-            ),
-            # SalBlock - salicide block (thin marker on active surface)
-            salblock=LayerLevel(
-                layer=LAYER.SalBlockdrawing,
-                thickness=0.02,
-                zmin=z_active_top,
-                material="sin",
-                info={"mesh_order": 4},
-            ),
-            # ThickGateOx - HV gate oxide ~7.3nm (TGOX1NW/TGOX1PW)
-            thickgateox=LayerLevel(
-                layer=LAYER.ThickGateOxdrawing,
-                thickness=0.0073,
-                zmin=z_active_top,
-                material="sio2",
-                info={"mesh_order": 5},
-            ),
-            # ============ Poly / emitter ============
-            # GatPoly - polysilicon gate
-            poly=LayerLevel(
-                layer=LAYER.GatPolydrawing,
-                thickness=thickness_gatpoly,
-                zmin=z_active_top,
-                material="poly_si",
-                info={"mesh_order": 6},
-            ),
-            # PolyRes - polysilicon resistor body (same z as gate poly)
-            polyres=LayerLevel(
-                layer=LAYER.PolyResdrawing,
-                thickness=thickness_gatpoly,
-                zmin=z_active_top,
-                material="poly_si",
-                info={"mesh_order": 7},
-            ),
-            # EXTBlock - extension implant block (marker on poly)
-            extblock=LayerLevel(
-                layer=LAYER.EXTBlockdrawing,
-                thickness=0.02,
-                zmin=z_active_top + thickness_gatpoly,
-                material="sin",
-                info={"mesh_order": 8},
-            ),
-            # EmWind - bipolar emitter window (on poly surface)
-            emwind=LayerLevel(
-                layer=LAYER.EmWinddrawing,
-                thickness=0.03,
-                zmin=z_active_top + thickness_gatpoly,
-                material="poly_si",
-                info={"mesh_order": 9},
-            ),
-            # EmWiHV - bipolar HV emitter window
-            emwihv=LayerLevel(
-                layer=LAYER.EmWiHVdrawing,
-                thickness=0.03,
-                zmin=z_active_top + thickness_gatpoly,
-                material="poly_si",
-                info={"mesh_order": 10},
-            ),
-            # HeatTrans - heater/thermal layer (on top of poly)
-            heattrans=LayerLevel(
-                layer=LAYER.HeatTransdrawing,
-                thickness=0.05,
-                zmin=z_active_top + thickness_gatpoly,
-                material="TiN",
-                info={"mesh_order": 11},
-            ),
-            # HeatRes - heater resistor body
-            heatres=LayerLevel(
-                layer=LAYER.HeatResdrawing,
-                thickness=0.05,
-                zmin=z_active_top + thickness_gatpoly,
-                material="TiN",
-                info={"mesh_order": 12},
-            ),
-            # ============ Contact ============
-            # Cont - effective contact-plug model (Activ/Poly to Metal1)
-            cont=LayerLevel(
-                layer=LAYER.Contdrawing,
-                thickness=thickness_cont,
-                zmin=z_active_top,
-                material="sg13g2_cont",
-                info={"mesh_order": 13},
-            ),
-            # ============ BEOL metals and vias ============
-            # Metal 1
-            metal1=LayerLevel(
-                layer=LAYER.Metal1drawing,
-                thickness=thickness_metal1,
-                zmin=z_m1,
-                material="alcu_sg13g2_metal1",
-                info={"mesh_order": 14},
-            ),
-            # Via 1
-            via1=LayerLevel(
-                layer=LAYER.Via1drawing,
-                thickness=thickness_via,
-                zmin=z_beol,
-                material="tungsten_sg13g2_via1",
-                info={"mesh_order": 15},
-            ),
-            # Metal 2
-            metal2=LayerLevel(
-                layer=LAYER.Metal2drawing,
-                thickness=thickness_metal,
-                zmin=z_beol + thickness_via,
-                material="alcu_sg13g2_metal2",
-                info={"mesh_order": 16},
-            ),
-            # Via 2
-            via2=LayerLevel(
-                layer=LAYER.Via2drawing,
-                thickness=thickness_via,
-                zmin=z_beol + thickness_via + thickness_metal,
-                material="tungsten_sg13g2_via2",
-                info={"mesh_order": 17},
-            ),
-            # Metal 3
-            metal3=LayerLevel(
-                layer=LAYER.Metal3drawing,
-                thickness=thickness_metal,
-                zmin=z_beol + 2 * thickness_via + thickness_metal,
-                material="alcu_sg13g2_metal3",
-                info={"mesh_order": 18},
-            ),
-            # Via 3
-            via3=LayerLevel(
-                layer=LAYER.Via3drawing,
-                thickness=thickness_via,
-                zmin=z_beol + 2 * thickness_via + 2 * thickness_metal,
-                material="tungsten_sg13g2_via3",
-                info={"mesh_order": 19},
-            ),
-            # Metal 4
-            metal4=LayerLevel(
-                layer=LAYER.Metal4drawing,
-                thickness=thickness_metal,
-                zmin=z_beol + 3 * thickness_via + 2 * thickness_metal,
-                material="alcu_sg13g2_metal4",
-                info={"mesh_order": 20},
-            ),
-            # Via 4
-            via4=LayerLevel(
-                layer=LAYER.Via4drawing,
-                thickness=thickness_via,
-                zmin=z_beol + 3 * thickness_via + 3 * thickness_metal,
-                material="tungsten_sg13g2_via4",
-                info={"mesh_order": 21},
-            ),
-            # Metal 5
-            metal5=LayerLevel(
-                layer=LAYER.Metal5drawing,
-                thickness=thickness_metal,
-                zmin=z_beol + 4 * thickness_via + 3 * thickness_metal,
-                material="alcu_sg13g2_metal5",
-                info={"mesh_order": 22},
-            ),
-            # MIM capacitor - dielectric 40nm (TISMIM) + top plate 150nm (TMIMTOP)
-            # Sits on top of Metal5
-            mim_diel=LayerLevel(
-                layer=LAYER.MIMdrawing,
-                thickness=thickness_mim_diel,  # 40 nm MIM dielectric
-                zmin=z_m5_top,
-                material="sin",  # high-k nitride, εᵣ ≈ 7.5
-                info={"mesh_order": 23},
-            ),
-            # mim_top=mim_top_layer_level, # Alias, breaks extrusion - extruded layout duplicates MIM layer in its metal section.
-            mim=mim_top_layer_level,  # Ensure backwards compatibility
-            # Vmim - MIM via (connects MIM top plate to TopMetal1)
-            vmim=LayerLevel(
-                layer=LAYER.Vmimdrawing,
-                thickness=thickness_topvia1 - (thickness_mim_diel + thickness_mim_top),
-                zmin=z_m5_top + thickness_mim_diel + thickness_mim_top,  # + 0.01,
-                material="sg13g2_vmim",
-                info={"mesh_order": 24},
-            ),
-            # TopVia1
-            topvia1=LayerLevel(
-                layer=LAYER.TopVia1drawing,
-                thickness=thickness_topvia1,
-                zmin=z_m5_top,
-                material="tungsten_sg13g2_topvia1",
-                info={"mesh_order": 25},
-            ),
-            # TopMetal1
-            topmetal1=LayerLevel(
-                layer=LAYER.TopMetal1drawing,
-                thickness=thickness_topmetal1,
-                zmin=z_tv1_top,
-                material="alcu_sg13g2_topmetal1",
-                info={"mesh_order": 26},
-            ),
-            # TopVia2
-            topvia2=LayerLevel(
-                layer=LAYER.TopVia2drawing,
-                thickness=thickness_topvia2,
-                zmin=z_tm1_top,
-                material="tungsten_sg13g2_topvia2",
-                info={"mesh_order": 27},
-            ),
-            # TopMetal2
-            topmetal2=LayerLevel(
-                layer=LAYER.TopMetal2drawing,
-                thickness=thickness_topmetal2,
-                zmin=z_tv2_top,
-                material="alcu_sg13g2_topmetal2",
-                info={"mesh_order": 28},
-            ),
-            # ============ Passivation / pad ============
-            # Passivation (TPASS1=1500nm + TPASS2=400nm)
-            passiv=LayerLevel(
-                layer=LAYER.Passivdrawing,
-                thickness=1.5 + 0.4,
-                zmin=z_tm2_top,
-                material="sin",
-                info={"mesh_order": 29},
-            ),
-        )
     )
 
 
@@ -858,11 +541,14 @@ class TechIHP(BaseModel):
     gatpoly_activ_over: float = 0.18  # Gat_c
     gat_d: float = 0.07  # Gat_d
     psd_activ_over: float = 0.18  # pSD_c
+    psd_activ_over_pwell: float = 0.03  # pSD_c1 (p+ tie in PWell)
     psd_gate_over_lv: float = 0.3  # pSD_i
     pSD_a: float = 0.31
     psd_gate_over_hv: float = 0.4  # pSD_i1
     nw_activ_over_lv: float = 0.31  # NW_c
     nw_activ_over_hv: float = 0.62  # NW_c1
+    nw_tie_over: float = 0.24  # NW_e (NWell tie)
+    nbulay_min_width: float = 1.0  # NBL_a
     tgo_activ: float = 0.27  # TGO_a
     tgo_gatpoly: float = 0.34  # TGO_c
     m1_over: float = 0.0  # M1_c
@@ -1033,13 +719,12 @@ class TechIHP(BaseModel):
 
     # Sealring
     sealring_min_width: float = 150.0
-    sealring_max_width: float = 32000.0
+    sealring_max_width: float = 25000.0
     sealring_min_height: float = 150.0
-    sealring_max_height: float = 25000.0
+    sealring_max_height: float = 32000.0
 
 
 TECH = TechIHP()
-LAYER_STACK = get_layer_stack()
 ROUTING_STACK = get_routing_stack()
 LAYER_VIEWS = gf.technology.LayerViews(PATH.lyp_yaml)
 

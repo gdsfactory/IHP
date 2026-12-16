@@ -1,5 +1,6 @@
 """Primitives."""
 
+import warnings
 from math import exp, isfinite, log, sqrt
 
 import gdsfactory as gf
@@ -24,24 +25,16 @@ def _get_stack_geometry(
         Tuple of (stack_height, signal_layer_thickness) in um.
     """
     layers = gf.get_active_pdk().get_layer_stack().layers
-
-    keys = list(layers.keys())
-    start = keys.index(ground_cross_section.split("_")[0])
-    end = keys.index(signal_cross_section.split("_")[0])
-
-    if start < end:
-        stack_height = 0
-        for k in keys[start + 1 : end]:
-            stack_height += layers[k].thickness
-
-        signal_layer_thickness = layers[keys[end]].thickness
-
+    signal = layers[signal_cross_section.split("_")[0]]
+    ground = layers[ground_cross_section.split("_")[0]]
+    signal_top = signal.zmin + signal.thickness
+    ground_top = ground.zmin + ground.thickness
+    # Dielectric gap between the facing surfaces, ground below or above.
+    if ground.zmin < signal.zmin:
+        stack_height = signal.zmin - ground_top
     else:
-        stack_height = 0
-        for k in keys[end + 1 : start]:
-            stack_height += layers[k].thickness
-
-        signal_layer_thickness = layers[keys[end]].thickness
+        stack_height = ground.zmin - signal_top
+    signal_layer_thickness = signal.thickness
 
     return stack_height, signal_layer_thickness
 
@@ -68,16 +61,12 @@ def _calculate_effective_dielectric_constant(
     h_p, t = _get_stack_geometry(signal_cross_section, ground_cross_section)
 
     # calculate distance from signal layer to surface
-    signal_layer_name = signal_cross_section.split("_")[0]
-    if signal_layer_name == "topmetal2":
-        h_above = 1.5  # passivation/overcoat estimate for topmost metal
-    else:
-        layers = gf.get_active_pdk().get_layer_stack().layers
-        keys = list(layers.keys())
-        signal_idx = keys.index(signal_layer_name)
-        h_above = sum(
-            layers[keys[i]].thickness for i in range(signal_idx + 1, len(keys))
-        )
+    layers = gf.get_active_pdk().get_layer_stack().layers
+    signal = layers[signal_cross_section.split("_")[0]]
+    passivation = layers["passivation_nitride"]
+    h_above = (passivation.zmin + passivation.thickness) - (
+        signal.zmin + signal.thickness
+    )
 
     e_eff = e_r * (1 - exp(-1.55 * (h_p + t + h_above) / h_p))
 
@@ -136,6 +125,13 @@ def _calculate_width_from_Z0(
     if (not isfinite(width)) or width <= 0:
         # Fallback to a conservative, manufacturable width when the closed-form
         # approximation is out of range for the selected stack and impedance.
+        warnings.warn(
+            f"Closed-form width {width:.4g} um for Z0={Z0:.4g} ohm (signal "
+            f"{signal_cross_section!r}, ground {ground_cross_section!r}) is out "
+            "of range; using 0.2 um.",
+            UserWarning,
+            stacklevel=2,
+        )
         width = 0.2
 
     width = width - width % (
