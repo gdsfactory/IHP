@@ -104,10 +104,6 @@ def extract_nets(component: gf.Component, flavour: str) -> Nets:
     geometry_by_layer: dict[str, dict[str, Any]] = {}
     for key in lvs.LAYER_CONNECTIVITY:
         layer = name_by_key[key]
-        if not layer.endswith(
-            "drawing"
-        ):  # pin layers repeat their drawing layer's shapes
-            continue
         net_geometry = gflvs.layout_to_netlist_net_polygons(
             layout_to_netlist, layer=key
         )

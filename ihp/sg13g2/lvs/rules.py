@@ -16,15 +16,20 @@ Which config:
 - ``DEFAULT_LVS_CONFIG``: nets are numbered (``electrical_Net$k``). Use it for LVS, also of flattened layouts
   (the route to a MOS bulk on a tap, IHP#302): a flattened PCell's pin polygons are just geometry.
 - ``PIN_NAMED_LVS_CONFIG`` (``build_lvs_config(name_nets_from_pins=True)``): every metal pin polygon (datatype
-  2) of the top cell is a pin named by the text (datatype 25) inside it, and names its net. gflvs reports an
-  unlabelled top-level pin polygon as an error, which fails ``run_lvs``; PCells draw pin polygons without text,
-  so label the top cell's ports with :func:`label_ports` first, and don't flatten PCells into it. Use it when the
-  net names matter (EM net extraction, ``tools/common/nets.py``).
+  2) of the top cell is a pin named by the label inside it (on any datatype of the metal's layer number), lands
+  on the metal under it and names its net. gflvs reports an unlabelled top-level pin polygon as an error, which
+  fails ``run_lvs``; PCells draw pin polygons without text, so label the top cell's ports with
+  :func:`label_ports` first, and don't flatten PCells into it. Use it when the net names matter (EM net
+  extraction, ``tools/common/nets.py``).
+
+Either way gflvs anchors the reference's top-level ports to the layout's pins: a schematic port with no
+labelled pin is ``LVS/missing_pin``, a pin with no schematic port ``LVS/extra_pin``. Under
+``DEFAULT_LVS_CONFIG`` the layout has no pins, so the schematic declares no top-level ports.
 
 Flip the flags below and call ``build_lvs_config()`` for a variant config.
 
-Targets gflvs 0.3 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies``,
-``ElectricalDeviceExtractionConfig``) with templates built from ``gfschema`` protos. Verbosity is
+Targets gflvs 0.4 (``LvsConfig``, ``NetlistTracerConfig``, ``ElectricalConnectivityPolicies`` with
+``PdkLayer`` pin rows, ``ElectricalDeviceExtractionConfig``) with templates built from ``gfschema`` protos. Verbosity is
 global: ``gflvs.set_verbosity("info")``.
 
 gflvs extracts a device only from the polygons a cell draws itself (``depth=0``), so every device
@@ -44,10 +49,11 @@ from gflvs import (
     DEVICE_TEMPLATE_BLACKBOX_PROPERTY,
     ElectricalConnectivityPolicies,
     ElectricalDeviceExtractionConfig,
+    LayerPurpose,
     LvsConfig,
     LvsRunMode,
     NetlistTracerConfig,
-    PinLayerDeclaration,
+    PdkLayer,
     passthrough_template_from_name,
 )
 from gfschema import (
@@ -357,46 +363,44 @@ SCHOTTKY_TIE_REACH = (
 )
 
 
-def pin_layers(layers: Iterable[LayerKey]) -> list[tuple[LayerKey, LayerKey, LayerKey]]:
-    """(drawing, pin, text) of every drawing layer in *layers* with a pin (datatype 2) and a text (datatype 25)
-    layer: Metal1..TopMetal2. GatPoly has no text layer, so a gate pin names no net."""
+def pin_layers(layers: Iterable[LayerKey]) -> tuple[PdkLayer, ...]:
+    """The gflvs pin rows (datatype 2) of the metals among the drawing layers *layers*: those with a pin and a
+    text (datatype 25) layer, Metal1..TopMetal2. GatPoly has a pin layer but no text layer: a gate pin stays
+    geometry and names no net."""
     keys = set(layers)
     found = []
     for layer in cast(Iterable[Any], LAYER):
         base = layer.name.removesuffix("drawing")
         pin_layer = getattr(LAYER, f"{base}pin", None)
-        text_layer = getattr(LAYER, f"{base}text", None)
         if (
             layer.name.endswith("drawing")
             and _key(layer) in keys
             and pin_layer
-            and text_layer
+            and getattr(LAYER, f"{base}text", None)
         ):
-            found.append((_key(layer), _key(pin_layer), _key(text_layer)))
-    return found
+            found.append(PdkLayer(*_key(pin_layer), LayerPurpose.PIN))
+    return tuple(found)
 
 
 def label_ports(library: gdstk.Library, component: Any) -> gdstk.Library:
-    """*library* with each port of *component* labelled on its pin layer's text layer in the top cell.
+    """*library* with each port of *component* on a metal pin layer labelled on that pin layer in the top cell
+    (gflvs reads a pin's label on any datatype of its layer number).
 
     Under ``PIN_NAMED_LVS_CONFIG`` gflvs reports an unlabelled top-level pin polygon as an error, which fails
     ``run_lvs``, and a PCell draws pin polygons but no labels: labelling its ports makes a bare PCell LVS-able
     there, with its nets named after the ports.
     """
     (top,) = [cell for cell in library.cells if cell.name == component.name]
-    text_by_pin = {
-        pin_layer: text_layer
-        for _, pin_layer, text_layer in pin_layers(
-            _key(layer) for layer in cast(Iterable[Any], LAYER)
-        )
+    pins = {
+        (row.layer, row.datatype)
+        for row in pin_layers(_key(layer) for layer in cast(Iterable[Any], LAYER))
     }
     for port in component.ports:
         info = component.kcl.get_info(port.layer)
-        text_layer = text_by_pin.get((info.layer, info.datatype))
-        if text_layer:
+        if (info.layer, info.datatype) in pins:
             top.add(
                 gdstk.Label(
-                    port.name, port.center, layer=text_layer[0], texttype=text_layer[1]
+                    port.name, port.center, layer=info.layer, texttype=info.datatype
                 )
             )
     return library
@@ -412,18 +416,6 @@ def tracer_connectivity(
         # ponytail: 2-tuple (direct conductor-conductor) specs are skipped; ihp declares none
         if len(chain) == 3 and "Activdrawing" not in chain
     )
-
-
-def with_pin_layers(
-    layer_connectivity: dict[LayerKey, list[LayerKey]],
-) -> dict[LayerKey, list[LayerKey]]:
-    """*layer_connectivity* plus each traced layer's pin layer touching it: gflvs names a net only from a traced
-    pin layer."""
-    traced = {layer: list(adjacent) for layer, adjacent in layer_connectivity.items()}
-    for drawing, pin_layer, _ in pin_layers(layer_connectivity):
-        traced[drawing].append(pin_layer)
-        traced[pin_layer] = [drawing]
-    return traced
 
 
 # Tracer connectivity: the PDK's own `connectivity`, minus Activ.
@@ -1072,20 +1064,15 @@ def build_lvs_config(
         templates: device templates (passthroughs excluded) instead of the
             flag-enabled groups; another flavour passes its own.
         layer_connectivity: tracer connectivity instead of ``LAYER_CONNECTIVITY``.
-        name_nets_from_pins: declare and trace the metal pin layers, so the top cell's labelled pins name
-            their nets; every top-level pin polygon then needs a label (:func:`label_ports`).
+        name_nets_from_pins: declare the metal pin layers (:func:`pin_layers`), so the top cell's labelled
+            pins name their nets; every top-level pin polygon then needs a label (:func:`label_ports`).
     """
     if templates is None:
         templates = [t for on, group in _groups() if on for t in group]
     if layer_connectivity is None:
         layer_connectivity = LAYER_CONNECTIVITY
-    declared_pins = ()
-    if name_nets_from_pins:
-        layer_connectivity = with_pin_layers(layer_connectivity)
-        declared_pins = tuple(
-            PinLayerDeclaration(pin_layer, text_layer)
-            for _, pin_layer, text_layer in pin_layers(layer_connectivity)
-        )
+    # pin layers are logical: they stay out of galvanic_layers and layer_connectivity
+    declared_pins = pin_layers(layer_connectivity) if name_nets_from_pins else ()
     templates = (
         list(templates) if ENABLE_DEVICE_EXTRACTION else []
     ) + PASSTHROUGH_TEMPLATES
@@ -1106,12 +1093,14 @@ def build_lvs_config(
         # TODO(gflvs): no substrate net (R6). The deck puts bulk/BN/TIE on one substrate net; here
         # `net_to_computed_layer_map` stays empty: only MOS have a bulk terminal (B), and only beside a drawn tap.
         # gflvs requires the same layer_connectivity on the tracer and the electrical policies
-        # declared pin (datatype 2) + text (datatype 25) layers name the nets, else gflvs numbers them
         netlist_tracer_config=NetlistTracerConfig(
-            layer_connectivity=layer_connectivity, pin_layers=declared_pins
+            layer_connectivity=layer_connectivity
         ),
+        # declared pin layers (datatype 2) name the nets from their labels, else gflvs numbers them
         electrical_connectivity_policies=ElectricalConnectivityPolicies(
-            galvanic_layers=galvanic_layers, layer_connectivity=layer_connectivity
+            galvanic_layers=galvanic_layers,
+            layer_connectivity=layer_connectivity,
+            pin_layers=declared_pins,
         ),
         electrical_device_extraction_config=ElectricalDeviceExtractionConfig(
             galvanic_drawing_layers=template_layers(templates),

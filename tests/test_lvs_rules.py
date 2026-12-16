@@ -413,8 +413,9 @@ def extract_devices(
     return devices
 
 
-def inverter_schematic(name: str) -> oxymorph.Circuit:
-    """The stdcell inverter: nmos Y/A/VSS/VSS (0.74/0.13) and pmos Y/A/VDD/VDD (1.12/0.13), as its CDL."""
+def inverter_schematic(name: str, ports: bool = True) -> oxymorph.Circuit:
+    """The stdcell inverter: nmos Y/A/VSS/VSS (0.74/0.13) and pmos Y/A/VDD/VDD (1.12/0.13), as its CDL; its nets
+    are top-level ports unless *ports* is False (a layout without pins, gflvs anchoring every port to a pin)."""
     module = oxymorph.module(name)
     for instance, transistor, width in (("MN0", "nmos", 0.74), ("MP0", "pmos", 1.12)):
         module.add(
@@ -431,7 +432,7 @@ def inverter_schematic(name: str) -> oxymorph.Circuit:
         "VDD": [("MP0", "S"), ("MP0", "B")],
     }
     for net, terminals in nets.items():
-        module.connect(net, *terminals, ("", net))
+        module.connect(net, *terminals, *([("", net)] if ports else []))
     schematic = oxymorph.Circuit(name=name, top_module=name)
     schematic.add(module)
     return schematic
@@ -440,16 +441,20 @@ def inverter_schematic(name: str) -> oxymorph.Circuit:
 @pytest.mark.parametrize("flavour", FLAVOURS)
 def test_inverter_lvs_clean(flavour: str, tmp_path: Path) -> None:
     """The stdcell inverter is LVS clean under both configs; the opt-in pin layers name its nets after the
-    cell's own pin labels."""
+    cell's own pin labels and anchor the schematic's ports A/Y/VDD/VSS to them. Without pin layers the layout
+    has no pins, so that schematic declares no ports."""
     package, flavour_rules = activate(flavour)
     component = getattr(package.cells, f"{flavour}_inv_1")()
     library = gflvs.layout_component_to_gdstk_library(component, tmp_path)
-    for config in (
-        flavour_rules.DEFAULT_LVS_CONFIG,
-        flavour_rules.PIN_NAMED_LVS_CONFIG,
+    for config, ports in (
+        (flavour_rules.DEFAULT_LVS_CONFIG, False),
+        (flavour_rules.PIN_NAMED_LVS_CONFIG, True),
     ):
         is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
-            inverter_schematic(component.name), library, config, topcell=component.name
+            inverter_schematic(component.name, ports),
+            library,
+            config,
+            topcell=component.name,
         )
         assert is_clean, [item.comment for item in report.items]
     pins = {
@@ -460,30 +465,43 @@ def test_inverter_lvs_clean(flavour: str, tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("flavour", FLAVOURS)
 def test_nmos_lvs_clean(flavour: str, tmp_path: Path) -> None:
-    """A lone nmos PCell is LVS clean against its one-device schematic (no tap, so no bulk terminal)."""
+    """A lone nmos PCell is LVS clean against its one-device schematic (no tap, so no bulk terminal): portless
+    without pin layers, and with ports D/S on its labelled Metal1 pins under the opt-in pin layers (G is on
+    GatPoly.pin, not a pin layer: no port)."""
     package, flavour_rules = activate(flavour)
     component = package.cells.nmos()
-    module = oxymorph.module(component.name)
-    module.add(
-        oxymorph.module_reference(
-            "fet", "nmos", parameters=[("width", 0.15), ("length", 0.13), ("nf", 1.0)]
+
+    def schematic_with_ports(*ports: str) -> oxymorph.Circuit:
+        module = oxymorph.module(component.name)
+        module.add(
+            oxymorph.module_reference(
+                "fet",
+                "nmos",
+                parameters=[("width", 0.15), ("length", 0.13), ("nf", 1.0)],
+            )
         )
-    )
-    for terminal in ("D", "G", "S"):
-        module.connect(terminal, ("fet", terminal), ("", terminal))
-    schematic = oxymorph.Circuit(name=component.name, top_module=component.name)
-    schematic.add(module)
+        for port in ports:  # the other terminals stay unconnected
+            module.connect(port, ("fet", port), ("", port))
+        schematic = oxymorph.Circuit(name=component.name, top_module=component.name)
+        schematic.add(module)
+        return schematic
+
     library = gflvs.layout_component_to_gdstk_library(component, tmp_path)
     is_clean, _, _, report = gflvs.run_lvs(
-        schematic, library, flavour_rules.DEFAULT_LVS_CONFIG, topcell=component.name
+        schematic_with_ports(),
+        library,
+        flavour_rules.DEFAULT_LVS_CONFIG,
+        topcell=component.name,
     )
     assert is_clean, [item.comment for item in report.items]
     # opt-in: unlabelled PCell pins fail; label_ports names the Metal1 pin nets after the ports
     config = flavour_rules.PIN_NAMED_LVS_CONFIG
+    schematic = schematic_with_ports("D", "S")
     is_clean, _, _, report = gflvs.run_lvs(
         schematic, library, config, topcell=component.name
     )
     assert not is_clean
+    assert any("has no label" in item.comment for item in report.items), report.items
     flavour_rules.label_ports(library, component)
     is_clean, _, layout_to_netlist, report = gflvs.run_lvs(
         schematic, library, config, topcell=component.name
@@ -492,13 +510,14 @@ def test_nmos_lvs_clean(flavour: str, tmp_path: Path) -> None:
     pins = {
         t.name: t.parent_net.net_name for t in layout_to_netlist.devices[0].terminals
     }
-    assert pins == {"S": "S", "D": "D"}  # G is on GatPoly.pin, which has no text layer
+    assert pins == {"S": "S", "D": "D"}  # G is on GatPoly.pin, not a pin layer
 
 
 @pytest.mark.parametrize("flavour", FLAVOURS)
 def test_flattened_design_lvs_clean(flavour: str, tmp_path: Path) -> None:
     """Two nmos PCells flattened into one cell (the route to a MOS bulk on a tap, IHP#302) are LVS clean under
-    DEFAULT_LVS_CONFIG: their unlabelled pin polygons are plain geometry there."""
+    DEFAULT_LVS_CONFIG: their unlabelled pin polygons are plain geometry there, so the schematic declares no
+    ports (gflvs anchors each port to a pin) and leaves the terminals unconnected."""
     package, flavour_rules = activate(flavour)
     layout = gf.Component()
     for x in (0.0, 5.0):
@@ -511,10 +530,6 @@ def test_flattened_design_lvs_clean(flavour: str, tmp_path: Path) -> None:
                 fet, "nmos", parameters=[("width", 0.15), ("length", 0.13), ("nf", 1.0)]
             )
         )
-        for terminal in ("D", "G", "S"):
-            module.connect(
-                f"{fet}_{terminal}", (fet, terminal), ("", f"{fet}_{terminal}")
-            )
     schematic = oxymorph.Circuit(name=layout.name, top_module=layout.name)
     schematic.add(module)
     library = gflvs.layout_component_to_gdstk_library(layout, tmp_path)
