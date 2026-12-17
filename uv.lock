@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -12,9 +12,9 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
+gflvs = false
 gfpex = false
 gfschema = false
-gflvs = false
 oxymorph = false
 
 [manifest]
@@ -1098,6 +1098,7 @@ version = "2.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "gdsfactory" },
+    { name = "gdsfactoryplus" },
     { name = "gflvs" },
     { name = "gfpex" },
     { name = "gfschema" },
@@ -1154,6 +1155,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "gdsfactory", specifier = "~=9.51.0" },
+    { name = "gdsfactoryplus" },
     { name = "gdsfactoryplus", marker = "extra == 'gdsfactoryplus'" },
     { name = "gflvs", specifier = ">=0.4.1" },
     { name = "gfpex", specifier = ">=0.5.0" },
