@@ -74,7 +74,7 @@ NGSPICE_MODELS = {
 PDK_ROOT = Path(
     ihp.__file__
 ).parent.parent  # the model libraries are relative to it
-PSP103_VA = Path(ihp.__file__).parent / "models/ngspice/va/psp103/psp103.va"
+PSP103_VA = Path(ihp.__file__).parent / "sg13g2/models/vacask/va/psp103/psp103.va"
 DRC_RULE_SET = "ihp"
 DRCTESTING_PROJECT = Path(
     os.environ.get(
@@ -253,7 +253,7 @@ print(spice_deck(schematic, "ac", trip_point_v=0.6))
     XN1 out in gnd gnd nmos width=0.3 length=0.13 nf=1
     XP1 out in vdd vdd pmos width=0.6 length=0.13 nf=1
     .ends inverter
-    .lib 'ihp/models/ngspice/models/cornerMOSlv.lib' mos_tt
+    .lib 'ihp/sg13g2/models/spice/ngspice/cornerMOSlv.lib' mos_tt
     .subckt nmos D G S B width=1 length=1 nf=1 m=1
     X0 D G S B sg13_lv_nmos w={width * 1e-6} l={length * 1e-6} ng={nf} m={m}
     .ends nmos
@@ -354,9 +354,9 @@ pd.Series(pre_layout, name="pre-layout")
 
     trip_point_v       0.618674
     swing_v            1.200000
-    bandwidth_mhz    102.028994
+    bandwidth_mhz    102.029024
     fall_delay_ps     92.014582
-    rise_delay_ps     86.082590
+    rise_delay_ps     86.082589
     Name: pre-layout, dtype: float64
 
 
@@ -462,9 +462,10 @@ def inverter_layout() -> gf.Component:
     gnd_y = -TAP_GAP - TAP_HEIGHT / 2
     tap_length = 2 * (CELL_HALF_WIDTH - NWELL_ENCLOSURE_OF_ACTIV)
     for tap, y in ((ntap1, vdd_y), (ptap1, gnd_y)):
-        component.add_ref(
-            tap(width=TAP_HEIGHT, length=tap_length, cols=4)
-        ).dmovey(y)
+        # the tap's Activ starts at (0, 0): centre it on x = 0 and on the rail
+        component.add_ref(tap(width=tap_length, length=TAP_HEIGHT)).dmove(
+            (-tap_length / 2, y - TAP_HEIGHT / 2)
+        )
         rail = (-CELL_HALF_WIDTH, y - RAIL_HEIGHT / 2)
         rail += (CELL_HALF_WIDTH, y + RAIL_HEIGHT / 2)
         rectangle(component, rail, "Metal1drawing")
@@ -537,7 +538,7 @@ plt.savefig(BUILD / "inverter.png", dpi=200)
 print(f"cell size: {layout.dxsize:.2f} um x {layout.dysize:.2f} um")
 ```
 
-    cell size: 2.40 um x 4.17 um
+    cell size: 2.40 um x 4.10 um
 
 
 
@@ -936,14 +937,14 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
     .subckt inverter in out vdd gnd
     XN1 N1/D N1/G N1/S gnd nmos width=0.3 length=0.13 nf=1
     XP1 P1/D N1/G P1/S vdd pmos width=0.6 length=0.13 nf=1
-    Rgnd_0 gnd N1/S 17.4721970800479
+    Rgnd_0 gnd N1/S 17.39853180981358
     Rin_0 in N1/G 16.140366070752506
     Rout_0 out N1/D 17.262886084527864
     Rout_1 out P1/D 17.38495565816476
-    Rvdd_0 vdd P1/S 17.502403922508233
-    C0 gnd 0 1.783563050386158e-16
-    C1 gnd in 1.2873574809957701e-17
-    C2 gnd N1/G 1.0681646541208497e-17
+    Rvdd_0 vdd P1/S 17.531673716412513
+    C0 gnd 0 1.9621778638810772e-16
+    C1 gnd in 1.3582715938517183e-17
+    C2 gnd N1/G 1.6666343995236922e-17
     ...
     gfpex warnings:
       none
@@ -1000,7 +1001,7 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
       <td>gnd</td>
       <td>gnd</td>
       <td>N1/S</td>
-      <td>17.47</td>
+      <td>17.40</td>
     </tr>
     <tr>
       <th>1</th>
@@ -1035,7 +1036,7 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
       <td>vdd</td>
       <td>vdd</td>
       <td>P1/S</td>
-      <td>17.50</td>
+      <td>17.53</td>
     </tr>
   </tbody>
 </table>
@@ -1071,19 +1072,19 @@ display(capacitance.sum().round(3).to_frame("total capacitance (fF)"))
   <tbody>
     <tr>
       <th>gnd</th>
-      <td>0.311</td>
+      <td>0.321</td>
     </tr>
     <tr>
       <th>in</th>
-      <td>0.411</td>
+      <td>0.410</td>
     </tr>
     <tr>
       <th>out</th>
-      <td>0.142</td>
+      <td>0.141</td>
     </tr>
     <tr>
       <th>vdd</th>
-      <td>0.207</td>
+      <td>0.213</td>
     </tr>
   </tbody>
 </table>
@@ -1159,20 +1160,20 @@ comparison.round(3)
     <tr>
       <th>bandwidth_mhz</th>
       <td>102.029</td>
-      <td>99.295</td>
-      <td>-2.680</td>
+      <td>99.322</td>
+      <td>-2.653</td>
     </tr>
     <tr>
       <th>fall_delay_ps</th>
       <td>92.015</td>
-      <td>94.834</td>
-      <td>3.064</td>
+      <td>94.816</td>
+      <td>3.044</td>
     </tr>
     <tr>
       <th>rise_delay_ps</th>
       <td>86.083</td>
-      <td>88.806</td>
-      <td>3.164</td>
+      <td>88.791</td>
+      <td>3.146</td>
     </tr>
   </tbody>
 </table>

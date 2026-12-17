@@ -1,0 +1,11 @@
+info:
+  edge_box: 25
+  height: 400
+  type: sealring
+  width: 400
+name: sg13cmos5l_sealring_W400_H400_EB25
+ports: {}
+settings:
+  edge_box: 25
+  height: 400
+  width: 400

@@ -1,0 +1,37 @@
+info:
+  dy: 1
+  length: 1.663
+  min_bend_radius: 0.706
+  radius: 1
+  route_info_length: 1.663
+  route_info_metal_routing_length: 1.663
+  route_info_min_bend_radius: 0.706
+  route_info_n_bend_90: 1
+  route_info_type: metal_routing
+  route_info_weight: 1.663
+  width: 1
+name: bend_euler_RNone_A90_P0p5_WNone_CStopmetal1_routing_AMRVFalse
+ports:
+  e1:
+    center:
+    - 0
+    - 0
+    layer: TopMetal1drawing
+    name: e1
+    orientation: 180
+    port_type: electrical
+    width: 1
+  e2:
+    center:
+    - 1
+    - 1
+    layer: TopMetal1drawing
+    name: e2
+    orientation: 90
+    port_type: electrical
+    width: 1
+settings:
+  allow_min_radius_violation: false
+  angle: 90
+  cross_section: topmetal1_routing
+  p: 0.5

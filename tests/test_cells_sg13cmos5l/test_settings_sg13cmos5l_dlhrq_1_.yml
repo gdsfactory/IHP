@@ -1,0 +1,58 @@
+info: {}
+name: sg13cmos5l_dlhrq_1
+ports:
+  D:
+    center:
+    - 0.45
+    - 1.76
+    layer: Metal1pin
+    name: D
+    orientation: 180
+    port_type: electrical
+    width: 0.48
+  GATE:
+    center:
+    - 1.356
+    - 1.752
+    layer: Metal1pin
+    name: GATE
+    orientation: 180
+    port_type: electrical
+    width: 0.494
+  Q:
+    center:
+    - 6.704
+    - 2.618
+    layer: Metal1pin
+    name: Q
+    orientation: 0
+    port_type: electrical
+    width: 1.084
+  RESET_B:
+    center:
+    - 5.856
+    - 1.784
+    layer: Metal1pin
+    name: RESET_B
+    orientation: 0
+    port_type: electrical
+    width: 0.43
+  VDD:
+    center:
+    - 3.6
+    - 3.78
+    layer: Metal1pin
+    name: VDD
+    orientation: 90
+    port_type: electrical
+    width: 7.2
+  VSS:
+    center:
+    - 3.6
+    - 0
+    layer: Metal1pin
+    name: VSS
+    orientation: 270
+    port_type: electrical
+    width: 7.2
+settings: {}

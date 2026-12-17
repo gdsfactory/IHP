@@ -7,7 +7,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 
 from ihp import PDK
-from ihp.config import PATH
+from ihp.sg13g2.config import PATH
 from ihp.tech import LAYER_STACK, LAYER_VIEWS
 
 mpl.use("Agg")

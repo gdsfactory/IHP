@@ -1,0 +1,28 @@
+info:
+  model: cap_cmomf
+name: cmomf_W5_L5_M1_M5_SFalse
+ports:
+  MINUS:
+    center:
+    - 2.775
+    - 5
+    layer: Metal5pin
+    name: MINUS
+    orientation: 90
+    port_type: electrical
+    width: 0.2
+  PLUS:
+    center:
+    - 0.1
+    - 2.6
+    layer: Metal5pin
+    name: PLUS
+    orientation: 90
+    port_type: electrical
+    width: 0.2
+settings:
+  length: 5
+  mmax: 5
+  mmin: 1
+  subblock: false
+  width: 5

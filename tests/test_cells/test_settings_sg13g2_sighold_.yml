@@ -5,16 +5,16 @@ ports:
     center:
     - 1.924
     - 1.682
-    layer: Metal1drawing
+    layer: Metal1pin
     name: SH
     orientation: 0
     port_type: electrical
-    width: 0.24
+    width: 1.456
   VDD:
     center:
     - 1.2
     - 3.78
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VDD
     orientation: 90
     port_type: electrical
@@ -23,7 +23,7 @@ ports:
     center:
     - 1.2
     - 0
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VSS
     orientation: 270
     port_type: electrical

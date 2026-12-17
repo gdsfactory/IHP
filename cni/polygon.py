@@ -46,7 +46,8 @@ class Polygon(Shape):
         self.__internalInit(arg3)
 
     def __internalInit(self, layer: Layer):
-        super().__init__(layer, self._polygon.bbox())
+        bbox = self._polygon.bbox()
+        super().__init__(layer, Box(bbox.left, bbox.bottom, bbox.right, bbox.top))
         self.set_shape(Shape.getCell().shapes(layer.number).insert(self._polygon))
 
     def addToRegion(self, region: pya.Region, filter: ShapeFilter):

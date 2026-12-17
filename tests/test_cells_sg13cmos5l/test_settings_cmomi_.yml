@@ -1,0 +1,29 @@
+info:
+  model: cap_cmomi
+name: sg13cmos5l_cmomi_W5_L5_M1_M4_Fdouble_SFalse
+ports:
+  MINUS:
+    center:
+    - 2.7
+    - 0.105
+    layer: Metal4pin
+    name: MINUS
+    orientation: 90
+    port_type: electrical
+    width: 0.2
+  PLUS:
+    center:
+    - -2.7
+    - 0.105
+    layer: Metal4pin
+    name: PLUS
+    orientation: 90
+    port_type: electrical
+    width: 0.2
+settings:
+  feed: double
+  length: 5
+  mmax: 4
+  mmin: 1
+  subblock: false
+  width: 5

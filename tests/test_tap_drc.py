@@ -46,6 +46,6 @@ def test_drc_catches_a_narrow_metal1(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("tap", [ptap1, ntap1])
 def test_tap_drc_clean(tap, tmp_path: Path) -> None:
-    """The size the tutorial uses: minimum height, four contacts."""
+    """The size the tutorial uses: a 1.78 um long tap at the minimum height."""
     PDK.activate()
-    assert drc_violations(tap(width=0.78, length=1.78, cols=4), tmp_path) == {}
+    assert drc_violations(tap(width=1.78, length=0.78), tmp_path) == {}

@@ -1,0 +1,8 @@
+Row 2:  n3  to  n4, port name: q
+Row 1:  n1  to  n2, port name: p
+Impedance matrix for frequency = 1e+06 2 x 2
+     0.5 +0.00062832j        -0.01 -0.0001j
+   -0.01 -0.0001j          0.4 +0.0005j
+Impedance matrix for frequency = 1e+09 2 x 2
+     0.6 +0.6j        -0.01 -0.12j
+   -0.01 -0.12j          0.5 +0.5j

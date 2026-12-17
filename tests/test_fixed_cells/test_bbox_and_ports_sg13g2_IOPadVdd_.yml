@@ -1,0 +1,28 @@
+bbox:
+- -0.62
+- 0.0
+- 80.62
+- 180.0
+ports:
+- iovdd
+- iovdd_2
+- iovdd_3
+- iovdd_4
+- iovdd_5
+- iovdd_6
+- iovss
+- iovss_2
+- iovss_3
+- iovss_4
+- iovss_5
+- iovss_6
+- iovss_7
+- iovss_8
+- iovss_9
+- vdd
+- vdd_2
+- vdd_3
+- vdd_4
+- vss
+- vss_2
+- vss_3
