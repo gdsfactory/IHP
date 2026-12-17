@@ -1,0 +1,157 @@
+info: {}
+name: sg13g2_Filler10000
+ports:
+  iovdd:
+    center:
+    - 12.082
+    - 29.88
+    layer: Metal1pin
+    name: iovdd
+    orientation: 270
+    port_type: electrical
+    width: 3.554
+  iovdd_2:
+    center:
+    - 10.33
+    - 57.23
+    layer: Metal1pin
+    name: iovdd_2
+    orientation: 270
+    port_type: electrical
+    width: 3.29
+  iovdd_3:
+    center:
+    - 25
+    - 78.75
+    layer: TopMetal2pin
+    name: iovdd_3
+    orientation: 270
+    port_type: electrical
+    width: 50
+  iovdd_4:
+    center:
+    - 25
+    - 106.25
+    layer: TopMetal2pin
+    name: iovdd_4
+    orientation: 90
+    port_type: electrical
+    width: 50
+  iovss:
+    center:
+    - 10.088
+    - 85.73
+    layer: Metal1pin
+    name: iovss
+    orientation: 270
+    port_type: electrical
+    width: 3.704
+  iovss_2:
+    center:
+    - 10.088
+    - 110.36
+    layer: Metal1pin
+    name: iovss_2
+    orientation: 90
+    port_type: electrical
+    width: 3.704
+  iovss_3:
+    center:
+    - 10.088
+    - 136.716
+    layer: Metal1pin
+    name: iovss_3
+    orientation: 90
+    port_type: electrical
+    width: 3.704
+  iovss_4:
+    center:
+    - 25
+    - 19.75
+    layer: TopMetal2pin
+    name: iovss_4
+    orientation: 270
+    port_type: electrical
+    width: 50
+  iovss_5:
+    center:
+    - 25
+    - 47.25
+    layer: TopMetal2pin
+    name: iovss_5
+    orientation: 270
+    port_type: electrical
+    width: 50
+  iovss_6:
+    center:
+    - 25
+    - 130
+    layer: TopMetal2pin
+    name: iovss_6
+    orientation: 90
+    port_type: electrical
+    width: 50
+  vdd:
+    center:
+    - 25
+    - 169
+    layer: Metal3pin
+    name: vdd
+    orientation: 90
+    port_type: electrical
+    width: 50
+  vdd_2:
+    center:
+    - 25
+    - 147.9
+    layer: Metal4pin
+    name: vdd_2
+    orientation: 90
+    port_type: electrical
+    width: 50
+  vdd_3:
+    center:
+    - 25
+    - 149
+    layer: TopMetal1pin
+    name: vdd_3
+    orientation: 90
+    port_type: electrical
+    width: 50
+  vss:
+    center:
+    - 1.816
+    - 156.998
+    layer: Metal1pin
+    name: vss
+    orientation: 90
+    port_type: electrical
+    width: 0.21
+  vss_2:
+    center:
+    - 25
+    - 149
+    layer: Metal3pin
+    name: vss_2
+    orientation: 90
+    port_type: electrical
+    width: 50
+  vss_3:
+    center:
+    - 25
+    - 170.1
+    layer: Metal4pin
+    name: vss_3
+    orientation: 90
+    port_type: electrical
+    width: 50
+  vss_4:
+    center:
+    - 25
+    - 169
+    layer: TopMetal1pin
+    name: vss_4
+    orientation: 90
+    port_type: electrical
+    width: 50
+settings: {}

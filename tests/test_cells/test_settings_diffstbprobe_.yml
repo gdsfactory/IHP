@@ -1,3 +1,40 @@
 info: {}
 name: diffstbprobe
+ports:
+  IN1:
+    center:
+    - -0.4
+    - 13
+    layer: Metal1pin
+    name: IN1
+    orientation: 180
+    port_type: electrical
+    width: 2
+  IN2:
+    center:
+    - -0.4
+    - 1
+    layer: Metal1pin
+    name: IN2
+    orientation: 180
+    port_type: electrical
+    width: 2
+  OUT1:
+    center:
+    - 0.4
+    - 13
+    layer: Metal1pin
+    name: OUT1
+    orientation: 0
+    port_type: electrical
+    width: 2
+  OUT2:
+    center:
+    - 0.4
+    - 1
+    layer: Metal1pin
+    name: OUT2
+    orientation: 0
+    port_type: electrical
+    width: 2
 settings: {}

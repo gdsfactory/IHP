@@ -8,7 +8,7 @@ import yaml
 # --- CONFIG ---
 
 IHPS_DIRS = [
-    "ihp/cells",
+    "ihp/sg13g2/cells",
     "ihp/cells2",
 ]  # Prioritize cells (which has more complete layer specs)
 YAML_FILE = "ihp_sch_param_descriptions.yml"

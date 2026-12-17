@@ -124,15 +124,28 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
+### Core dependencies
+
+`gflvs`, `gfschema`, `oxymorph` and `gfpex` (LVS and parasitic extraction) are mandatory dependencies, installed with the package from public PyPI.
+
+`gdsfactoryplus` (proprietary) is an opt-in extra (`pip install ihp-gdsfactory[gdsfactoryplus]`); GDSFactory+ CI opts in explicitly, and a plain install never pulls it or `gsim`.
+
+```bash
+pip install ihp-gdsfactory                    # the PDK; never installs gdsfactoryplus
+pip install "ihp-gdsfactory[gdsfactoryplus]"  # opt-in: GDSFactory+ integration (proprietary SDK, Python 3.12 wheels)
+```
+
 ### Installation for contributors
 
 ```bash
 git clone https://github.com/gdsfactory/ihp.git
 cd ihp
 uv venv --python 3.12
-uv sync --extra docs --extra dev
+uv sync --extra docs --extra dev --extra em
 python install_tech.py
 ```
+
+`uv sync` and `make install` do not install `gdsfactoryplus`; use `uv sync --extra gdsfactoryplus` to run `gfp` locally.
 
 ## Running tests
 

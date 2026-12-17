@@ -1,3 +1,22 @@
 info: {}
 name: iprobe
+ports:
+  MINUS:
+    center:
+    - 0.55
+    - 2.5
+    layer: Metal1pin
+    name: MINUS
+    orientation: 0
+    port_type: electrical
+    width: 5
+  PLUS:
+    center:
+    - -0.55
+    - 2.5
+    layer: Metal1pin
+    name: PLUS
+    orientation: 180
+    port_type: electrical
+    width: 5
 settings: {}

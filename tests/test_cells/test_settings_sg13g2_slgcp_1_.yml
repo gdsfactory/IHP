@@ -5,7 +5,7 @@ ports:
     center:
     - 5.738
     - 1.78
-    layer: Metal1drawing
+    layer: Metal1pin
     name: CLK
     orientation: 270
     port_type: electrical
@@ -14,7 +14,7 @@ ports:
     center:
     - 1.172
     - 2.1
-    layer: Metal1drawing
+    layer: Metal1pin
     name: GATE
     orientation: 90
     port_type: electrical
@@ -23,25 +23,25 @@ ports:
     center:
     - 7.642
     - 2.62
-    layer: Metal1drawing
+    layer: Metal1pin
     name: GCLK
     orientation: 0
     port_type: electrical
-    width: 0.394
+    width: 1.12
   SCE:
     center:
     - 0.484
     - 1.828
-    layer: Metal1drawing
+    layer: Metal1pin
     name: SCE
     orientation: 180
     port_type: electrical
-    width: 0.26
+    width: 0.636
   VDD:
     center:
     - 4.08
     - 3.78
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VDD
     orientation: 90
     port_type: electrical
@@ -50,7 +50,7 @@ ports:
     center:
     - 4.08
     - 0
-    layer: Metal1drawing
+    layer: Metal1pin
     name: VSS
     orientation: 270
     port_type: electrical

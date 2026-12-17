@@ -188,8 +188,10 @@ cython_debug/
 *.DS_Store
 .DS_Store
 *Thumbs.db
-.pre-commit-config.yaml
 
 # LLM
 .agents
 .cursor
+
+# OSDI built by `make osdi`
+ihp/*/models/vacask/osdi/

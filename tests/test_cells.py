@@ -11,10 +11,12 @@ import jsondiff
 import numpy as np
 import pytest
 from gdsfactory.difftest import difftest
+from gdsfactory.get_factories import get_cells
 from pytest_regressions.data_regression import DataRegressionFixture
 from pytest_regressions.ndarrays_regression import NDArraysRegressionFixture
 
 from ihp import PDK
+from ihp.sg13g2.cells import io, sram
 
 
 @pytest.fixture(autouse=True)
@@ -31,12 +33,14 @@ skip_test = {
     "pack_doe_grid",
     "import_gds",
     "subckt",  # requires mocking with model and ports
-    "svaricap",
-    "SVaricap",
-    "guard_ring",  # Requires bbox or path argument
     "via_stack_with_pads",  # GDS geometry mismatch - pre-existing issue
 }
 
+
+# Fixed IO pads and SRAM macros: a GDS ref would be 0.05-11 MB each (most over the
+# 500 KB check-added-large-files limit). Their geometry is the checksummed vendored
+# OASIS; tests/test_fixed_cells.py checks their bbox and port names instead.
+skip_test_gds = set(get_cells(io)) | set(get_cells(sram))
 
 cell_names = cells.keys() - skip_test
 cell_names = [name for name in cell_names if not name.startswith("_")]
@@ -86,6 +90,8 @@ def test_cell_in_pdk(name):
 @pytest.mark.parametrize("component_name", cell_names)
 def test_gds(component_name: str) -> None:
     """Avoid regressions in GDS geometry shapes and layers."""
+    if component_name in skip_test_gds:
+        pytest.skip(f"{component_name}: GDS ref too large, see skip_test_gds")
     component = cells[component_name]()
     difftest(component, test_name=component_name, dirpath=dirpath)
 
