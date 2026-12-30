@@ -604,7 +604,6 @@ RF_MOSFET_TEMPLATES = _extract(
 #   npn13G2V = EmWiHV & Activ, not Activmask/nSDblock. All inside TRANS. (HeatTrans is on all three.)
 # E sits on the Metal2 strap over the emitters, where the E port is.
 # CONFIDENCE: HIGH
-# TODO(https://github.com/gdsfactory/IHP/issues/302): npn13G2 ignores `Ny` (one emitter window row only).
 # TODO(https://github.com/gdsfactory/IHP/issues/302): the BN (substrate) pin is never drawn.
 # TODO(https://github.com/gdsfactory/IHP/issues/302): npn13G2 draws a 0.7 um emitter; the deck needs 0.07-0.9 um bbox, 0.063 um2 (P1).
 # TODO(gflvs): the B and C ports sit on Metal1 straps outside these clipped regions, so a route landing there
