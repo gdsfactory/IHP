@@ -280,6 +280,13 @@ class TestNpn13G2:
         with pytest.raises(ValueError, match="npn13G2 Nx"):
             npn13G2(Nx=0)
 
+    @pytest.mark.parametrize("ny", [0, -1, 2, 3])
+    def test_ny_not_one_raises(self, ny):
+        from ihp.cells.bjt_transistors import npn13G2
+
+        with pytest.raises(ValueError, match="npn13G2.*Ny"):
+            npn13G2(Ny=ny)
+
 
 class TestNpn13G2L:
     def test_default_params(self):

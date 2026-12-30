@@ -135,10 +135,11 @@ def npn13G2(
     Raises:
         ValueError: If finger count is outside allowed range.
     """
-    total_nx = Nx * Ny
-    if total_nx < _TECH.npn_min_nx or total_nx > _TECH.npn_max_nx:
+    if Ny != 1:
+        raise ValueError(f"npn13G2 only supports Ny=1, got Ny={Ny}")
+    if Nx < _TECH.npn_min_nx or Nx > _TECH.npn_max_nx:
         raise ValueError(
-            f"npn13G2 Nx*Ny={total_nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
+            f"npn13G2 Nx={Nx} out of range [{_TECH.npn_min_nx}, {_TECH.npn_max_nx}]"
         )
 
     c = gf.Component()
