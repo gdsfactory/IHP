@@ -4,7 +4,7 @@ ports:
   GND:
     center:
     - 0
-    - -2.5
+    - -3.25
     layer: Metal1pin
     name: GND
     orientation: 270
