@@ -370,6 +370,17 @@ def esd_nmos(
 
     # Create multi-finger ESD structure
     finger_pitch = gate_length + 2 * active_ext + 0.5
+    n_cont_y = max(1, int((gate_width - cont_size) / cont_spacing) + 1)
+    y_bot_cont = -gate_width / 2 + cont_enc
+    y_top_cont = y_bot_cont + (n_cont_y - 1) * cont_spacing + cont_size
+
+    bus_width = nf * finger_pitch
+    source_rail_height = 1.0
+    source_rail_top = -gate_width / 2 - 0.25
+    source_rail_bottom = source_rail_top - source_rail_height
+    drain_bus_bottom = gate_width / 2 + 1.0
+    drain_bus_height = 1.0
+    m1_finger_width = cont_size + 2 * metal_enc
 
     for i in range(nf):
         x_offset = (i - nf / 2 + 0.5) * finger_pitch
@@ -399,10 +410,11 @@ def esd_nmos(
         nsd_ref.move((x_offset - gate_length / 2 - active_ext, -gate_width / 2))
 
         # Source/Drain contacts
-        n_cont_y = int((gate_width - cont_size) / cont_spacing) + 1
+        x_s = x_offset - gate_length / 2 - active_ext + cont_enc
+        x_d = x_offset + gate_length / 2 + cont_enc
 
         for j in range(n_cont_y):
-            y_pos = -gate_width / 2 + cont_enc + j * cont_spacing
+            y_pos = y_bot_cont + j * cont_spacing
 
             # Source contact
             cont_s = gf.components.rectangle(
@@ -410,7 +422,7 @@ def esd_nmos(
                 layer=layer_cont,
             )
             cont_s_ref = c.add_ref(cont_s)
-            cont_s_ref.move((x_offset - gate_length / 2 - active_ext + cont_enc, y_pos))
+            cont_s_ref.move((x_s, y_pos))
 
             # Drain contact
             cont_d = gf.components.rectangle(
@@ -418,46 +430,89 @@ def esd_nmos(
                 layer=layer_cont,
             )
             cont_d_ref = c.add_ref(cont_d)
-            cont_d_ref.move((x_offset + gate_length / 2 + cont_enc, y_pos))
+            cont_d_ref.move((x_d, y_pos))
+
+        # Source Metal1 finger (connects source contacts to bottom ground rail)
+        src_m1 = gf.components.rectangle(
+            size=(m1_finger_width, (y_top_cont + metal_enc) - source_rail_top),
+            layer=layer_metal1,
+        )
+        src_m1_ref = c.add_ref(src_m1)
+        src_m1_ref.move((x_s - metal_enc, source_rail_top))
+
+        # Drain Metal1 finger (connects drain contacts to top drain rail)
+        drn_m1 = gf.components.rectangle(
+            size=(m1_finger_width, drain_bus_bottom - (y_bot_cont - metal_enc)),
+            layer=layer_metal1,
+        )
+        drn_m1_ref = c.add_ref(drn_m1)
+        drn_m1_ref.move((x_d - metal_enc, y_bot_cont - metal_enc))
 
     # Metal bus connections
     # Source bus (connected to ground)
     source_bus = gf.components.rectangle(
-        size=(nf * finger_pitch, gate_width + 2 * metal_enc),
+        size=(bus_width, source_rail_height),
         layer=layer_metal1,
     )
     source_bus_ref = c.add_ref(source_bus)
-    source_bus_ref.move((-nf * finger_pitch / 2, -gate_width / 2 - metal_enc))
+    source_bus_ref.move((-bus_width / 2, source_rail_bottom))
 
-    # Drain bus (connected to I/O pad)
+    # Drain Metal1 bus (under Metal2 PAD bus)
+    drain_m1_bus = gf.components.rectangle(
+        size=(bus_width, drain_bus_height),
+        layer=layer_metal1,
+    )
+    drain_m1_bus_ref = c.add_ref(drain_m1_bus)
+    drain_m1_bus_ref.move((-bus_width / 2, drain_bus_bottom))
+
+    # Drain Metal2 bus (connected to I/O pad)
     drain_bus = gf.components.rectangle(
-        size=(nf * finger_pitch, 1.0),
+        size=(bus_width, drain_bus_height),
         layer=layer_metal2,
     )
     drain_bus_ref = c.add_ref(drain_bus)
-    drain_bus_ref.move((-nf * finger_pitch / 2, gate_width / 2 + 1.0))
+    drain_bus_ref.move((-bus_width / 2, drain_bus_bottom))
+
+    # Via1 array connecting drain Metal1 bus to Metal2 PAD bus
+    via1_size = 0.19
+    via1_pitch = 0.48
+    via1_enc = 0.1
+    n_via_x = max(1, int((bus_width - 2 * via1_enc - via1_size) / via1_pitch) + 1)
+    via_span = (n_via_x - 1) * via1_pitch + via1_size
+    via_x0 = -via_span / 2
+    via_y = drain_bus_bottom + (drain_bus_height - via1_size) / 2
+    for k in range(n_via_x):
+        via1 = gf.components.rectangle(
+            size=(via1_size, via1_size),
+            layer="Via1drawing",
+        )
+        via1_ref = c.add_ref(via1)
+        via1_ref.move((via_x0 + k * via1_pitch, via_y))
 
     # Gate bus (can be tied to source or left floating)
     gate_bus = gf.components.rectangle(
-        size=(nf * finger_pitch, 0.5),
+        size=(bus_width, 0.5),
         layer=layer_gatpoly,
     )
     gate_bus_ref = c.add_ref(gate_bus)
-    gate_bus_ref.move((-nf * finger_pitch / 2, -gate_width / 2 - gate_ext - 0.5))
+    gate_bus_ref.move((-bus_width / 2, -gate_width / 2 - gate_ext - 0.5))
 
     # ESD marker
     esd_mark = gf.components.rectangle(
-        size=(nf * finger_pitch + 1.0, gate_width + 3.0),
+        size=(bus_width + 1.0, gate_width + 3.0),
         layer=layer_esd,
         centered=True,
     )
     c.add_ref(esd_mark)
 
+    # Device model text on TEXTdrawing (63/0) for LVS deck recognition
+    c.add_label(model, position=(0, 0), layer="TEXTdrawing")
+
     # Add ports
     c.add_port(
         name="PAD",
-        center=(0, gate_width / 2 + 1.5),
-        width=nf * finger_pitch,
+        center=(0, drain_bus_bottom + drain_bus_height / 2),
+        width=bus_width,
         orientation=90,
         layer=layer_metal2_pin,
         port_type="electrical",
@@ -465,8 +520,8 @@ def esd_nmos(
 
     c.add_port(
         name="GND",
-        center=(0, -gate_width / 2),
-        width=nf * finger_pitch,
+        center=(0, source_rail_bottom + source_rail_height / 2),
+        width=bus_width,
         orientation=270,
         layer=layer_metal1_pin,
         port_type="electrical",
