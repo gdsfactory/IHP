@@ -813,8 +813,8 @@ VARACTOR_TEMPLATES = _extract(
 # ESD clamp, keyed like the deck's nmoscl (esd_derivations.lvs): gates inside Recogesd. ESD diodes have
 # Recogesd but no gate. PAD on Metal2 (-> VDD), GND on Metal1 (-> VSS).
 # CONFIDENCE: LOW (length not drawn)
-# TODO(https://github.com/gdsfactory/IHP/issues/302): GatPoly covers all of Activ, one Metal1 spans S and D, and the Metal2 PAD has no Via1;
-# no 63/0 "nmoscl_2" text, so the deck skips it (P3).
+# TODO(https://github.com/gdsfactory/IHP/issues/302): GatPoly still spans the gate fingers without a separate gate tie;
+# Metal1 S/D combs, Via1 to Metal2 PAD, and the 63/0 "nmoscl_2" text are drawn.
 # TODO(gflvs): the deck tells nmoscl_2/_4 apart by a 63/0 text; gflvs can't key on text.
 _esd_gate = Activ & GatPoly & Recogesd
 ESD_TEMPLATES = _extract(
@@ -823,7 +823,7 @@ ESD_TEMPLATES = _extract(
             "esd_nmos",
             [
                 pin("PAD", Metal2 & Recogesd & grow(_esd_gate, ESD_REACH)),
-                pin("GND", Metal1 & Recogesd & grow(_esd_gate, ESD_REACH)),
+                pin("GND", Metal1 & (GatPoly - Activ) & Recogesd),
             ],
             [
                 par("width", _esd_gate),

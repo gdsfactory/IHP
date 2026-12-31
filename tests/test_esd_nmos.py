@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from pathlib import Path
+
+import gdstk
+import gflvs
 import klayout.db as kdb
 import pytest
 
 import ihp
+import ihp.sg13cmos5l
 from ihp import cells
 from ihp.sg13cmos5l import cells as cmos5l_cells
+from ihp.sg13cmos5l.lvs import rules as cmos5l_lvs_rules
+from ihp.sg13g2.lvs import rules as sg13g2_lvs_rules
 
 CONT = (6, 0)
 M1 = (8, 0)
@@ -77,3 +85,33 @@ def test_esd_nmos_metal1_combs_via1_and_label(factory, kwargs) -> None:
     # Model text label on TEXTdrawing (63/0) for LVS deck recognition.
     expected_model = kwargs.get("model", "nmoscl_2")
     assert expected_model in _text_labels(c, TEXT)
+
+
+@pytest.mark.parametrize(
+    ("pdk", "factory", "lvs_config"),
+    [
+        (ihp.PDK, cells.esd_nmos, sg13g2_lvs_rules.DEFAULT_LVS_CONFIG),
+        (
+            ihp.sg13cmos5l.PDK,
+            cmos5l_cells.esd_nmos,
+            cmos5l_lvs_rules.DEFAULT_LVS_CONFIG,
+        ),
+    ],
+    ids=["sg13g2", "sg13cmos5l"],
+)
+def test_esd_nmos_lvs_pad_and_gnd_distinct_nets(
+    pdk, factory, lvs_config, tmp_path: Path
+) -> None:
+    pdk.activate()
+    c = factory()
+    gds = tmp_path / f"{c.name}.gds"
+    c.write_gds(gds)
+    library = gdstk.read_gds(str(gds))
+    library.remove(*[cell for cell in library.cells if cell.name.startswith("$$$")])
+
+    _, l2n, _ = gflvs.layout_to_netlist(library, replace(lvs_config, topcell=c.name))
+    esd_devices = [d for d in l2n.devices[1:] if d.class_name == "esd_nmos"]
+    assert len(esd_devices) == 1, esd_devices
+    nets = {t.name: t.parent_net.net_name for t in esd_devices[0].terminals}
+    assert sorted(nets) == ["GND", "PAD"], nets
+    assert nets["PAD"] != nets["GND"], f"PAD and GND shorted to {nets['PAD']}"
