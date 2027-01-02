@@ -1,5 +1,5 @@
 info: {}
-name: tline_bend_euler_R10_A90_SCStopmetal2_routing_GCStopmet_c5c040a9
+name: tline_bend_euler_R10_A90_SCStopmetal2_routing_GCStopmet_eba00d01
 ports:
   e1:
     center:
@@ -21,6 +21,7 @@ ports:
     width: 2
 settings:
   angle: 90
+  e_r: 4.1
   ground_cross_section: topmetal1_routing
   radius: 10
   signal_cross_section: topmetal2_routing

@@ -1,5 +1,5 @@
 info: {}
-name: tline_bend_s_S11_1p8_SCStopmetal2_routing_GCStopmetal1__1bbeb7c7
+name: tline_bend_s_S11_1p8_SCStopmetal2_routing_GCStopmetal1__683a7689
 ports:
   e1:
     center:
@@ -20,6 +20,7 @@ ports:
     port_type: electrical
     width: 2
 settings:
+  e_r: 4.1
   ground_cross_section: topmetal1_routing
   signal_cross_section: topmetal2_routing
   size:

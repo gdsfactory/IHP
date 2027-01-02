@@ -1,5 +1,5 @@
 info: {}
-name: tline_L10_SCStopmetal2_routing_GCStopmetal1_routing_WNo_18c7e8da
+name: tline_L10_SCStopmetal2_routing_GCStopmetal1_routing_WNo_dcf6dd18
 ports:
   e1:
     center:
@@ -20,6 +20,7 @@ ports:
     port_type: electrical
     width: 2
 settings:
+  e_r: 4.1
   ground_cross_section: topmetal1_routing
   length: 10
   npoints: 2

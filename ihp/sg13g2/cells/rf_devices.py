@@ -375,6 +375,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_piece_upper_left.connect("e2", branch_left_up.ports["e2"])
@@ -395,6 +396,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_piece_lower_left.connect("e1", branch_left_down.ports["e2"])
@@ -426,6 +428,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
 
@@ -447,6 +450,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_piece_lower_right.connect("e1", branch_bottom.ports["e2"])
@@ -467,6 +471,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_output_p2.connect("e1", branch_right_down.ports["e2"])
@@ -476,6 +481,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_output_p3.connect("e2", branch_right_up.ports["e2"])
@@ -533,6 +539,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_piece_upper_left.connect("e2", branch_left_up.ports["e2"])
@@ -553,6 +560,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_piece_lower_left.connect("e1", branch_left_down.ports["e2"])
@@ -584,6 +592,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_output_p2.connect("e1", branch_top.ports["e2"])
@@ -593,6 +602,7 @@ def wilkinson_power_divider(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0 * sqrt(2),
+                e_r=e_r,
             )
         )
         corner_output_p3.connect("e2", branch_bottom.ports["e2"])
@@ -698,6 +708,7 @@ def directional_coupler(
             length=quater_wave_length,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
 
@@ -708,6 +719,7 @@ def directional_coupler(
             Z0=Z0,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
     connection_port1.connect("e1", coupled_lines.ports["e1"])
@@ -718,6 +730,7 @@ def directional_coupler(
             Z0=Z0,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
     connection_port2.connect("e1", coupled_lines.ports["e2"])
@@ -727,6 +740,7 @@ def directional_coupler(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
 
@@ -737,6 +751,7 @@ def directional_coupler(
             Z0=Z0,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
 
@@ -745,6 +760,7 @@ def directional_coupler(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
     connection_port4.connect("e1", corner_left.ports["e2"])
@@ -756,6 +772,7 @@ def directional_coupler(
             Z0=Z0,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
     connection_port3.connect("e1", corner_right.ports["e4"])
@@ -816,6 +833,7 @@ def quarter_wave_transformer(
             Z0=Z0_transformer,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
 
@@ -825,6 +843,7 @@ def quarter_wave_transformer(
             Z0=Z_in,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
 
@@ -838,6 +857,7 @@ def quarter_wave_transformer(
             Z0=Z_L,
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
+            e_r=e_r,
         )
     )
 
@@ -994,6 +1014,7 @@ def coupled_line_bandpass_filter(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
 
@@ -1003,6 +1024,7 @@ def coupled_line_bandpass_filter(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
 
@@ -1016,6 +1038,7 @@ def coupled_line_bandpass_filter(
                 length=segment_length,
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
+                e_r=e_r,
             )
         )
         section_i.connect("e4", previous_section.ports["e2"], allow_width_mismatch=True)
@@ -1194,6 +1217,7 @@ def hairpin_coupled_line_bandpass_filter(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
 
@@ -1203,6 +1227,7 @@ def hairpin_coupled_line_bandpass_filter(
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
         Z0=Z0,
+        e_r=e_r,
     ).copy()
     # copy to be able to add port
 
@@ -1238,6 +1263,7 @@ def hairpin_coupled_line_bandpass_filter(
                 - 2 * width_Z0,  # adjust length to account for the port at the end
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
+                e_r=e_r,
             )
         )
         corner_l = c.add_ref(
@@ -1257,6 +1283,7 @@ def hairpin_coupled_line_bandpass_filter(
                 signal_cross_section=signal_cross_section,
                 ground_cross_section=ground_cross_section,
                 Z0=Z0,
+                e_r=e_r,
             )
         )
 
@@ -1298,6 +1325,7 @@ def hairpin_coupled_line_bandpass_filter(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
 
@@ -1317,6 +1345,7 @@ def hairpin_coupled_line_bandpass_filter(
             signal_cross_section=signal_cross_section,
             ground_cross_section=ground_cross_section,
             Z0=Z0,
+            e_r=e_r,
         )
     )
 

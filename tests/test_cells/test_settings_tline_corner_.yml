@@ -1,5 +1,5 @@
 info: {}
-name: tline_corner_L10_SCStopmetal2_routing_GCStopmetal1_rout_aa16dbcf
+name: tline_corner_L10_SCStopmetal2_routing_GCStopmetal1_rout_3475fe86
 ports:
   e1:
     center:
@@ -38,6 +38,7 @@ ports:
     port_type: electrical
     width: 2
 settings:
+  e_r: 4.1
   ground_cross_section: topmetal1_routing
   length: 10
   signal_cross_section: topmetal2_routing
