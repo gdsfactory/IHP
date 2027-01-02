@@ -1,5 +1,5 @@
 info: {}
-name: tline_bend_circular_R10_A90_SCStopmetal2_routing_GCStop_6a05903a
+name: tline_bend_circular_R10_A90_SCStopmetal2_routing_GCStop_38d3a1e3
 ports:
   e1:
     center:
@@ -21,6 +21,7 @@ ports:
     width: 2
 settings:
   angle: 90
+  e_r: 4.1
   ground_cross_section: topmetal1_routing
   radius: 10
   signal_cross_section: topmetal2_routing

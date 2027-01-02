@@ -207,6 +207,7 @@ def _resolve_tline_width_and_Z0(
     Z0: float | None,
     signal_cross_section: CrossSectionSpec,
     ground_cross_section: CrossSectionSpec | list[CrossSectionSpec],
+    e_r: float = 4.1,
 ) -> tuple[float, float | None]:
     """Resolve width/Z0 inputs for transmission-line helpers.
 
@@ -214,6 +215,15 @@ def _resolve_tline_width_and_Z0(
     - width only: derive Z0 from width.
     - Z0 only: derive width from Z0.
     - neither: use signal cross-section default width and derive Z0.
+
+    Args:
+        width: Signal line width (um). Mutually exclusive with Z0.
+        Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
+        signal_cross_section: Cross-section for the signal line.
+        ground_cross_section: Cross-section for the ground line, or a two-element
+            list ``[lower, upper]`` for stripline.
+        e_r: Relative permittivity of the substrate. Defaults to 4.1 for silicon
+            dioxide.
 
     Raises:
         ValueError: If both width and Z0 are provided.
@@ -229,6 +239,7 @@ def _resolve_tline_width_and_Z0(
                 Z0=Z0,
                 ground_cross_section=ground_cross_section,
                 signal_cross_section=signal_cross_section,
+                e_r=e_r,
             )
 
     if Z0 is None:
@@ -236,6 +247,7 @@ def _resolve_tline_width_and_Z0(
             width=width,
             ground_cross_section=ground_cross_section,
             signal_cross_section=signal_cross_section,
+            e_r=e_r,
         )
 
     return width, Z0
@@ -459,6 +471,7 @@ def tline(
     width: float | None = None,
     Z0: float | None = None,
     npoints: int = 2,
+    e_r: float = 4.1,
 ) -> gf.Component:
     """Return a straight coplanar transmission line.
 
@@ -477,6 +490,8 @@ def tline(
         Z0: Target characteristic impedance (ohms). Mutually exclusive
             with width.
         npoints: Number of points used to draw the straights.
+        e_r: Relative permittivity of the substrate. Defaults to 4.1 for
+            silicon dioxide.
 
     Returns:
         A Component containing signal and ground lines.
@@ -489,6 +504,7 @@ def tline(
         Z0=Z0,
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
+        e_r=e_r,
     )
 
     c = gf.Component()
@@ -545,6 +561,7 @@ def tline_bend_circular(
     ground_cross_section: CrossSectionSpec = "topmetal1_routing",
     width: float | None = None,
     Z0: float | None = None,
+    e_r: float = 4.1,
 ) -> gf.Component:
     """Returns a circular bend coplanar transmission line.
 
@@ -557,6 +574,8 @@ def tline_bend_circular(
         ground_cross_section: Cross-section for the ground line.
         width: Line width (µm). Mutually exclusive with Z0.
         Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
+        e_r: Relative permittivity of the substrate. Defaults to 4.1 for silicon
+            dioxide.
     """
 
     width, Z0 = _resolve_tline_width_and_Z0(
@@ -564,6 +583,7 @@ def tline_bend_circular(
         Z0=Z0,
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
+        e_r=e_r,
     )
 
     c = gf.Component()
@@ -621,6 +641,7 @@ def tline_bend_euler(
     ground_cross_section: CrossSectionSpec = "topmetal1_routing",
     width: float | None = None,
     Z0: float | None = None,
+    e_r: float = 4.1,
 ) -> gf.Component:
     """Returns an euler bend coplanar transmission line.
 
@@ -633,6 +654,8 @@ def tline_bend_euler(
         ground_cross_section: Cross-section for the ground line.
         width: Line width (µm). Mutually exclusive with Z0.
         Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
+        e_r: Relative permittivity of the substrate. Defaults to 4.1 for silicon
+            dioxide.
     """
 
     width, Z0 = _resolve_tline_width_and_Z0(
@@ -640,6 +663,7 @@ def tline_bend_euler(
         Z0=Z0,
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
+        e_r=e_r,
     )
 
     c = gf.Component()
@@ -696,6 +720,7 @@ def tline_bend_s(
     ground_cross_section: CrossSectionSpec = "topmetal1_routing",
     width: float | None = None,
     Z0: float | None = None,
+    e_r: float = 4.1,
 ) -> gf.Component:
     """Returns an S bend coplanar transmission line.
 
@@ -707,6 +732,8 @@ def tline_bend_s(
         ground_cross_section: Cross-section for the ground line.
         width: Line width (µm). Mutually exclusive with Z0.
         Z0: Target characteristic impedance (ohms). Mutually exclusive with width.
+        e_r: Relative permittivity of the substrate. Defaults to 4.1 for silicon
+            dioxide.
     """
 
     width, Z0 = _resolve_tline_width_and_Z0(
@@ -714,6 +741,7 @@ def tline_bend_s(
         Z0=Z0,
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
+        e_r=e_r,
     )
 
     c = gf.Component()
@@ -748,6 +776,7 @@ def tline_corner(
     | list[CrossSectionSpec] = "topmetal1_routing",
     width: float | None = None,
     Z0: float | None = None,
+    e_r: float = 4.1,
 ) -> gf.Component:
     """Return a right-angle corner transition for a transmission line.
 
@@ -759,6 +788,8 @@ def tline_corner(
         width: Signal width in um. Mutually exclusive with ``Z0``.
         Z0: Target characteristic impedance in ohms. Mutually exclusive
             with ``width``.
+        e_r: Relative permittivity of the substrate. Defaults to 4.1 for
+            silicon dioxide.
 
     Returns:
         A corner component with four electrical ports.
@@ -768,6 +799,7 @@ def tline_corner(
         Z0=Z0,
         signal_cross_section=signal_cross_section,
         ground_cross_section=ground_cross_section,
+        e_r=e_r,
     )
 
     c = gf.Component()
